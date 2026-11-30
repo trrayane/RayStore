@@ -2011,7 +2011,7 @@ function viewHome(){
   if(!ITEMS.length) return hero+marquee()+emptyState();
   return hero+marquee()
    +rowSec('sec_popular',popular,{href:'#/catalogue',tag:'tag_popular',title:'all_popular'})
-    +(HOMESEC.promo?rowSec('sec_promo',pick(i=>i.old),{href:'#/catalogue?promo=1',tag:'tag_promo',title:'all_promo'}):'')
+    +(HOMESEC.promo?rowSec('sec_promo',pick(i=>i.old&&+i.s.stock>0),{href:'#/catalogue?promo=1',tag:'tag_promo',title:'all_promo'}):'')
    +(HOMESEC.manga?rowSec('sec_manga',pick(i=>i.s.type==='manga'),{href:'#/catalogue?type=manga',tag:'tag_manga',title:'all_manga'}):'')
    +(HOMESEC.manhwa?rowSec('sec_manhwa',pick(i=>i.s.type==='manhwa'),{href:'#/catalogue?type=manhwa',tag:'tag_manhwa',title:'all_manhwa'}):'')
    +(HOMESEC.novel?rowSec('sec_novel',pick(i=>i.s.type==='novel'),{href:'#/catalogue?type=novel',tag:'tag_novel',title:'all_novel'}):'')
@@ -2046,7 +2046,7 @@ function filtered(){
   const q=F.q.trim();
   let l=ITEMS.filter(it=>
     (F.type==='all'||it.s.type===F.type||(F.type==='goods'&&isGood(it.s.type)))&&(F.lang==='all'||it.s.lang===F.lang)&&(F.series==='all'||it.s.k===F.series)
-    &&(!F.genre.length||F.genre.some(g=>it.s.genres.includes(g)))&&it.price<=F.max&&it.price>=F.min&&(!F.promo||it.old)
+    &&(!F.genre.length||F.genre.some(g=>it.s.genres.includes(g)))&&it.price<=F.max&&it.price>=F.min&&(!F.promo||(it.old&&+it.s.stock>0))
     &&(!q||qHit(itemHay(it),q)));
   const inStock=it=>+it.s.stock>0?1:0;
   if(F.sort==='new') l.sort((a,b)=>inStock(b)-inStock(a)||b.order-a.order);
