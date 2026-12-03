@@ -545,7 +545,7 @@ html[dir="rtl"] #smlist li[data-i][aria-selected="true"]{box-shadow:inset -3px 0
 
 /* ===== Admin — sidebar flottante qui s'ouvre au survol ===== */
 .adm .hdr,.adm .foot,.adm .wa{display:none}
-.hide-wa .wa{display:none}
+@media (max-width:1023px){.hide-fab-m .wa{display:none}}
 .mono{font-family:var(--mono)}
 .mut{color:var(--muted)}
 .adm-shell{min-height:100vh}
@@ -896,7 +896,7 @@ img,video,svg{max-width:100%}
   .foot-b{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:flex-start}
 
   /* ---- Flottants ---- */
-  .wa{width:48px;height:48px;inset-inline-end:auto;inset-inline-start:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .wa{width:48px;height:48px;inset-inline-end:14px;inset-inline-start:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   .wa svg{width:26px;height:26px}
   .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:10px 18px;font-size:14px}
 
@@ -3047,7 +3047,7 @@ function render(){
   clearInterval(flipT);
   document.body.classList.remove('flock');
   document.body.classList.toggle('adm',isAd);
-  document.body.classList.toggle('hide-wa',p==='/cart'||p==='/checkout');
+  document.body.classList.toggle('hide-fab-m',p==='/catalogue'||p==='/favorites'||p==='/cart'||p==='/checkout');
   document.title=isAd?'Admin \u2014 '+STORE.name:t('title');
   /* Premier chargement sans cache : squelette, jamais le catalogue de démo. */
   if(!isAd && !BOOTED && !HAS_CACHE){
