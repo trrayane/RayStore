@@ -31,7 +31,7 @@
    La palette claire est la base ; les variables ci-dessous pilotent tout le style. */
 :root{
   --bg:#f5efeb; --surface:#ffffff; --hi:#eef3f7; --hst:#e2eaf1; --line:#d3dfe9;
-  --ink:#2f4156; --muted:#567c8d;
+  --ink:#2f4156; --muted:#4a6b7c;
   --pri:#2f4156; --mag:#567c8d; --lime:#bef264; --yel:#fde047; --pos:#4ade80; --err:#b91c1c;
   --on-acc:#ffffff; --focus:#2f4156;   --wa:#25D366;
   --art-filter:grayscale(1) contrast(1.05); --art-op:.36;
@@ -545,6 +545,7 @@ html[dir="rtl"] #smlist li[data-i][aria-selected="true"]{box-shadow:inset -3px 0
 
 /* ===== Admin — sidebar flottante qui s'ouvre au survol ===== */
 .adm .hdr,.adm .foot,.adm .wa{display:none}
+.hide-wa .wa{display:none}
 .mono{font-family:var(--mono)}
 .mut{color:var(--muted)}
 .adm-shell{min-height:100vh}
@@ -895,7 +896,7 @@ img,video,svg{max-width:100%}
   .foot-b{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:flex-start}
 
   /* ---- Flottants ---- */
-  .wa{width:52px;height:52px;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .wa{width:48px;height:48px;inset-inline-end:auto;inset-inline-start:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   .wa svg{width:26px;height:26px}
   .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:10px 18px;font-size:14px}
 
@@ -1583,7 +1584,7 @@ fr:{
   fav_title:'Favoris', fav_sub:'Volumes enregistrés pour plus tard ({n})', fav_empty:'Aucun favori pour l\u2019instant', fav_empty_d:'Parcours le catalogue et enregistre les volumes que tu veux retrouver.', browse_manga:'Voir les mangas',
   sm_ph:'Chercher un manga, un goodie…', sm_nav:'↑ ↓ pour naviguer', sm_open:'Entrée pour ouvrir', sm_none:'Aucun résultat pour « {q} ».', sm_close:'Fermer', sm_sug:'Suggestions',
   toast_cart:'Ajouté au panier', toast_fav:'Ajouté aux favoris', toast_unfav:'Retiré des favoris',
-  p_add:'Ajouter au panier', p_added:'Ajouté', p_fav:'Favori', p_more:'Dans la même série', p_lang:'Langue', p_type:'Type', p_genre:'Genre', p_back:'Catalogue',
+  p_add:'Ajouter au panier', p_added:'Ajouté', p_fav:'Favori', p_more:'Dans la même série', p_also:'Vous aimerez aussi', p_lang:'Langue', p_type:'Type', p_genre:'Genre', p_back:'Catalogue',
   cr_home:'Accueil', cr_nav:'Fil d\u2019Ariane', p_syn:'Synopsis', p_sheet:'Fiche technique', p_nod:'Pas encore de description pour ce volume.', p_qty:'Quantité', p_author:'Auteur',
   sh_title:'Livraison & paiement', sh_rates:'Tarifs estimés',
   s1t:'Commande', s1d:'Ajoute tes volumes au panier et envoie ta commande.', s2t:'Confirmation', s2d:'On t\u2019écrit sur WhatsApp pour vérifier la commande avec toi.', s3t:'Réception', s3d:'Tu paies quand le colis arrive chez toi.'
@@ -1619,7 +1620,7 @@ ar:{
   fav_title:'المفضلة', fav_sub:'مجلدات حفظتها لوقت لاحق ({n})', fav_empty:'لا توجد مفضلات بعد', fav_empty_d:'تصفّح الكتالوج واحفظ المجلدات التي تريد العودة إليها.', browse_manga:'تصفّح المانجا',
   sm_ph:'ابحث عن مانجا أو سلسلة…', sm_nav:'استخدم ↑ ↓ للتنقل', sm_open:'Enter للفتح', sm_none:'لا نتائج لـ «{q}».', sm_close:'إغلاق', sm_sug:'اقتراحات',
   toast_cart:'أُضيف إلى السلة', toast_fav:'أُضيف إلى المفضلة', toast_unfav:'أُزيل من المفضلة',
-  p_add:'أضف إلى السلة', p_added:'تمت الإضافة', p_fav:'المفضلة', p_more:'من نفس السلسلة', p_lang:'اللغة', p_type:'الفئة', p_genre:'التصنيف', p_back:'الكتالوج',
+  p_add:'أضف إلى السلة', p_added:'تمت الإضافة', p_fav:'المفضلة', p_more:'من نفس السلسلة', p_also:'قد يعجبك أيضاً', p_lang:'اللغة', p_type:'الفئة', p_genre:'التصنيف', p_back:'الكتالوج',
   cr_home:'الرئيسية', cr_nav:'مسار التنقل', p_syn:'الملخص', p_sheet:'البطاقة التقنية', p_nod:'لا يوجد وصف لهذا المجلد بعد.', p_qty:'الكمية', p_author:'المؤلف',
   sh_title:'التوصيل والدفع', sh_rates:'التكلفة التقديرية',
   s1t:'الطلب', s1d:'أضف المجلدات إلى السلة وأرسل طلبك.', s2t:'التأكيد', s2d:'نراسلك على واتساب لمراجعة الطلب معك.', s3t:'الاستلام', s3d:'تدفع عند وصول الطرد إلى بيتك.'
@@ -1922,10 +1923,10 @@ function card(it){
    +'</div></div></div></article>';
 }
 function allCard(href,tagK,titleK,items){
-  const a=items[0], b=items[1]||items[0], c=items[2]||items[1]||items[0];
+  const a=items[0];
   return '<div class="allw">'
    +'<a class="card" href="'+href+'"><div class="all-img"><div class="ghost">'+itemCover(a)+'</div><span class="circ">'+IC.arrow+'</span><span class="all-l">'+esc(t(titleK))+'</span></div>'
-   +'<div class="c-body"><p class="c-ser">'+t(tagK)+'</p><h3 class="c-t">'+esc(t(titleK).replace(/^Voir /,'').replace(/^كل /,''))+'</h3><p class="c-note">'+t('all_note')+'</p></div></a></div>';
+   +'<div class="c-body"><p class="c-ser">'+t(tagK)+'</p><p class="c-note">'+t('all_note')+'</p></div></a></div>';
 }
 function rowSec(secK,items,all){
   if(!items.length) return '';
@@ -2004,8 +2005,12 @@ function viewHome(){
     +'<a class="btn" style="margin-top:clamp(16px,2vw,26px)" href="#/catalogue">'+t('hero_cta')+IC.arrow+'</a></div>'+fan+'</section>';
   const pick=(fn,n=4)=>ITEMS.filter(fn).slice(0,n);
   const pickGoods=(n=4)=>ITEMS.filter(i=>isGood(i.s.type)).slice(0,n);
-  const pop=SERIES.filter(s=>s.feat&&s.vols.length).map(s=>byId(s.k+'-'+s.vols[0])).filter(Boolean).slice(0,4);
-  const popular=pop.length?pop:ITEMS.slice(0,4);
+  const inStock=it=>it&&+it.s.stock>0;
+  const pop=[];
+  SERIES.filter(s=>s.feat&&s.vols.length).forEach(s=>{ const it=s.vols.map(v=>byId(s.k+'-'+v)).find(inStock); if(it) pop.push(it); });
+  const seen=new Set(pop.map(x=>x.id));
+  ITEMS.forEach(it=>{ if(pop.length<4&&inStock(it)&&!seen.has(it.id)){ pop.push(it); seen.add(it.id); } });
+  const popular=pop.length?pop.slice(0,4):ITEMS.slice(0,4);
   const soon=SOON.length?'<section class="sec"><div class="sec-in pad w-lg"><div class="sec-top"><h2 class="sec-h">'+t('sec_soon')+'</h2><a class="lnk" href="#/catalogue?type=manga">'+t('all_manga')+IC.arrow+'</a></div><div class="row four">'
     +SOON.map(s=>'<article class="card soon"><div class="c-img">'+cover({title:s.name,vol:null,style:s.style,a:s.a,b:s.b,img:s.img})+'<span class="pillb y">'+t('soon')+'</span></div><div class="c-body"><h3 class="c-t">'+esc(s.name)+'</h3></div></article>').join('')+'</div></div></section>':'';
   if(!ITEMS.length) return hero+marquee()+emptyState();
@@ -2156,7 +2161,7 @@ function viewProduct(id){
    +'<div class="pd-panel" role="tabpanel" id="pdsyn" aria-labelledby="pdt-s"><p class="pd-desc">'+(it.s.desc?esc(it.s.desc).replace(/\n/g,'<br>'):t('p_nod'))+'</p></div>'
    +'<div class="pd-panel" role="tabpanel" id="pdsheet" aria-labelledby="pdt-t" hidden>'+sheet+'</div>'
    +'</div></div>'
-   +(more.length?'<h2 class="sec-h more-h">'+t('p_more')+'</h2><div class="grid mini">'+more.map(card).join('')+'</div>':'')+'</section>';
+   +(more.length?'<h2 class="sec-h more-h">'+t(more.every(x=>x.s===it.s)?'p_more':'p_also')+'</h2><div class="grid mini">'+more.map(card).join('')+'</div>':'')+'</section>';
 }
 
 /* ---- Panier ---- */
@@ -3042,6 +3047,7 @@ function render(){
   clearInterval(flipT);
   document.body.classList.remove('flock');
   document.body.classList.toggle('adm',isAd);
+  document.body.classList.toggle('hide-wa',p==='/cart'||p==='/checkout');
   document.title=isAd?'Admin \u2014 '+STORE.name:t('title');
   /* Premier chargement sans cache : squelette, jamais le catalogue de démo. */
   if(!isAd && !BOOTED && !HAS_CACHE){
