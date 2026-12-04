@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 
-Sitemap: https://raystore-black.vercel.app/sitemap.xml
+Sitemap: https://raystore.space/sitemap.xml

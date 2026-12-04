@@ -24,7 +24,26 @@ app.disable('x-powered-by');
    jamais de HTML/JSON périmé en cache (navigateur, proxy, CDN). */
 const NO_CACHE = { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0', 'Pragma': 'no-cache', 'Expires': '0' };
 
-app.use(cors());
+const ALLOWED_ORIGINS = [
+  'https://raystore.space',
+  'https://www.raystore.space',
+  'https://raystore-black.vercel.app',
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173'
+];
+if (process.env.PUBLIC_URL) {
+  try { ALLOWED_ORIGINS.push(new URL(process.env.PUBLIC_URL).origin); } catch (e) {}
+}
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin || ALLOWED_ORIGINS.indexOf(origin) >= 0) return cb(null, true);
+    return cb(null, false);
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -42,16 +61,22 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/export', exportRoutes);
 app.use('/api/stock', stockRoutes);
 
-app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now() }));
-
-app.use(express.static(path.join(__dirname), {
-  index: 'index.html',
-  setHeaders(res, filePath) {
-    /* HTML : jamais mis en cache, sinon un visiteur peut recevoir une ancienne
-       version du site après une mise à jour. */
-    if (/\.html?$/i.test(filePath)) res.set(NO_CACHE);
+app.get('/api/health', async (req, res) => {
+  try {
+    await dbReady;
+    await query('SELECT 1');
+    res.json({ ok: true, db: 'up', ts: Date.now() });
+  } catch (e) {
+    res.status(503).json({ ok: false, db: 'down', error: 'Base de données indisponible', ts: Date.now() });
   }
-}));
+});
+
+/* Seuls les fichiers publics sont exposés : plus aucun code source
+   (server.js, db.js, routes/, .env…) ne peut être téléchargé. */
+app.use('/p', express.static(path.join(__dirname, 'p'), { maxAge: '7d' }));
+app.get('/logo.png', (req, res) => res.sendFile(path.join(__dirname, 'logo.png')));
+app.get('/favicon.png', (req, res) => res.sendFile(path.join(__dirname, 'favicon.png')));
+app.get('/robots.txt', (req, res) => res.sendFile(path.join(__dirname, 'robots.txt')));
 
 const PUBLIC = process.env.PUBLIC_URL || 'https://raystore.space';
 const OG_IMG = PUBLIC + '/p/og-banner.png?v=4';
@@ -177,6 +202,7 @@ async function buildSeo(req) {
       ]);
       return { title: base + ' | RayStore', desc: desc, url: url, img: img, ld: [ld, bc], type: 'product' };
     }
+    return { notFound: true };
   }
   if (req.path === '/admin' || req.path.indexOf('/admin/') === 0) {
     return { title: 'Admin — RayStore', desc: 'Administration RayStore', url: url, noindex: true };
@@ -235,14 +261,59 @@ app.get('/sitemap.xml', async (req, res, next) => {
   }
 });
 
+const SPA_PATHS = new Set(['/', '/catalogue', '/cart', '/checkout', '/favorites', '/shipping']);
+const ADMIN_PATHS = new Set([
+  '/admin', '/admin/products', '/admin/new', '/admin/new/book', '/admin/new/goods',
+  '/admin/promos', '/admin/soon', '/admin/orders', '/admin/movements', '/admin/settings'
+]);
+
+function isKnownSpaPath(p) {
+  const clean = p.length > 1 ? p.replace(/\/+$/, '') : p;
+  if (SPA_PATHS.has(clean) || ADMIN_PATHS.has(clean)) return true;
+  if (clean.indexOf('/admin/edit/') === 0 && clean.length > '/admin/edit/'.length) return true;
+  return false;
+}
+
+function notFoundSeo(req) {
+  return {
+    title: 'Page introuvable — RayStore',
+    desc: "La page demandée n'existe pas ou n'est plus disponible.",
+    url: PUBLIC + req.path,
+    img: '',
+    noindex: true
+  };
+}
+
 app.get('*', async (req, res, next) => {
   if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
+  const isProduct = /^\/p\/[^/]+\/?$/.test(req.path);
+  const known = isProduct || isKnownSpaPath(req.path);
+  let seo = known ? DEFAULT_SEO : notFoundSeo(req);
+  let status = known ? 200 : 404;
   try {
-    const seo = await buildSeo(req);
+    const built = await buildSeo(req);
+    if ((built && built.notFound) || !known) {
+      seo = notFoundSeo(req);
+      status = 404;
+    } else {
+      seo = built;
+      status = 200;
+    }
+  } catch (e) {
+    console.error('[seo]', e.message);
+    /* Base momentanément indisponible : on sert la coquille SPA pour les
+       routes connues (le client réessaiera ses appels API), et un 404 franc
+       pour une URL inconnue. */
+    if (!known) {
+      seo = notFoundSeo(req);
+      status = 404;
+    }
+  }
+  try {
     const html = readIndexHtml()
       .replace(/<!--SEO-START-->[\s\S]*?<!--SEO-END-->/, () => seoBlock(seo))
       .replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + esc(seo.title) + '</title>');
-    res.status(200).type('html').set(NO_CACHE).send(html);
+    res.status(status).type('html').set(NO_CACHE).send(html);
   } catch (e) {
     console.error('[seo]', e.message);
     res.set(NO_CACHE);
@@ -255,12 +326,11 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: err.message || 'Erreur serveur' });
 });
 
-dbReady.then(() => {
-  if (require.main === module) {
-    app.listen(PORT, () => {
-      console.log(`✅ Raystore backend lancé sur http://localhost:${PORT}`);
-    });
-  }
-});
+dbReady.catch((e) => console.error('[db] démarrage:', e && e.message));
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`✅ Raystore backend lancé sur http://localhost:${PORT}`);
+  });
+}
 
 module.exports = app;

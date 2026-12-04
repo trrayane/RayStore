@@ -1,7 +1,7 @@
 const { query, safeParse } = require('./db');
 const { notifyStock } = require('./telegram');
 
-const PUBLIC = process.env.PUBLIC_URL || 'https://raystore-black.vercel.app';
+const PUBLIC = process.env.PUBLIC_URL || 'https://raystore.space';
 
 async function checkStockAlert(k) {
   k = String(k || '');

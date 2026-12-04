@@ -1,7 +1,9 @@
 /* Préchauffe le cache CDN : télécharge une fois chaque image du catalogue pour qu'elles
    soient servies en HIT dès la première visite. Les URLs exactes de prod sont utilisées. */
+require('dotenv').config();
 (async () => {
-  const res = await fetch('https://raystore.space/api/products');
+  const base = (process.env.PUBLIC_URL || 'https://raystore.space').replace(/\/$/, '');
+  const res = await fetch(base + '/api/products');
   const list = await res.json();
   const urls = new Set();
   for (const s of list) {

@@ -16,11 +16,11 @@ const upload = multer({
   storage,
   limits: { fileSize: 4 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const allowed = /jpeg|jpg|png|webp|avif|gif|svg/;
+    const allowed = /jpeg|jpg|png|webp|avif|gif/;
     const ext = path.extname(file.originalname).toLowerCase();
     const mime = file.mimetype.toLowerCase();
     if (allowed.test(ext) && allowed.test(mime)) return cb(null, true);
-    cb(new Error("Format d'image non autorisé (JPG, PNG, WebP, AVIF, GIF, SVG)"));
+    cb(new Error("Format d'image non autorisé (JPG, PNG, WebP, AVIF, GIF)"));
   }
 });
 
@@ -74,7 +74,10 @@ router.get('/img/:id', async (req, res) => {
       }
       memCache.set(id, row);
     }
-    res.set('Content-Type', row.mime_type || 'image/jpeg');
+    const mime = String(row.mime_type || 'image/jpeg').toLowerCase();
+    if (mime.indexOf('svg') >= 0) return res.status(415).json({ error: 'Type de fichier non autorisé' });
+    res.set('Content-Type', mime);
+    res.set('X-Content-Type-Options', 'nosniff');
     res.set('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable, stale-while-revalidate=2592000');
     res.send(Buffer.from(row.data));
   } catch (err) {

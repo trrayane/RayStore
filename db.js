@@ -1,4 +1,5 @@
 const { Pool } = require('pg');
+const crypto = require('crypto');
 require('dotenv').config();
 
 const DATABASE_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL;
@@ -156,6 +157,7 @@ async function initDb() {
     );
     CREATE INDEX IF NOT EXISTS idx_stock_movements_k ON stock_movements(k);
     CREATE INDEX IF NOT EXISTS idx_stock_movements_created ON stock_movements(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at DESC);
   `);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS carrier TEXT`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking TEXT`);
@@ -192,8 +194,7 @@ const defaults = {
   homesec_manhwa: 1,
   homesec_novel: 1,
   homesec_goods: 1,
-  admin_password_hash: null,
-  jwt_secret: process.env.JWT_SECRET || 'raystore-super-secret-change-this'
+  admin_password_hash: null
 };
 
 async function getSetting(key, fallback = null) {
@@ -220,10 +221,23 @@ async function initDefaults() {
       await setSetting(k, v);
     }
   }
+  /* Secret JWT : la variable d'environnement est prioritaire. Sinon on génère
+     un secret aléatoire stocké en base (jamais de valeur codée en dur). */
+  if (process.env.JWT_SECRET) {
+    await setSetting('jwt_secret', process.env.JWT_SECRET);
+  } else {
+    const current = await getSetting('jwt_secret', '__missing__');
+    if (current === '__missing__' || !current || current === 'raystore-super-secret-change-this') {
+      await setSetting('jwt_secret', crypto.randomBytes(48).toString('hex'));
+    }
+  }
 }
 
-const ready = initDb().then(initDefaults).catch((err) => {
-  console.error('Erreur initialisation DB Neon:', err);
+const ready = initDb().then(initDefaults);
+/* On journalise l'échec sans masquer l'état de la promesse : les appelants
+   (api/index.js, /api/health) doivent pouvoir constater la panne. */
+ready.catch((err) => {
+  console.error('Erreur initialisation DB Neon:', err && err.message ? err.message : err);
 });
 
 module.exports = { query, pool, getSetting, setSetting, safeParse, safeStringify, ready };

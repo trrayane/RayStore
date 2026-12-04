@@ -19,7 +19,7 @@ RayStore est une boutique en ligne complète, déployée sur Vercel :
 - **Côté admin** : tableau de bord avec graphiques, gestion des produits/volumes, promotions, commandes, journal des mouvements de stock, colis transporteurs.
 - **Côté serveur** : API Express + PostgreSQL (Neon), rendu SEO côté serveur, notifications Telegram (commandes **avec photo des articles** + alertes de stock).
 
-**URL de production** : <https://raystore-black.vercel.app>
+**URL de production** : <https://raystore.space>
 
 ## Fonctionnalités
 

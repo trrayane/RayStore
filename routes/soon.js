@@ -43,7 +43,7 @@ router.put('/replace', authRequired, async (req, res) => {
     await client.query('DELETE FROM soon');
     for (let i = 0; i < clean.length; i++) {
       const n = clean[i];
-      await client.query('INSERT INTO soon (name,a,b,style,img,sort_order,active) VALUES ($1,$2,$3,$4,$5,$6,$7)', [n.name, n.a, n.b, n.style, n.img, i, true]);
+      await client.query('INSERT INTO soon (name,a,b,style,img,sort_order,active) VALUES ($1,$2,$3,$4,$5,$6,$7)', [n.name, n.a, n.b, n.style, n.img, i, n.active]);
     }
     await client.query('COMMIT');
     res.json({ success: true, count: clean.length });

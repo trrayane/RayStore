@@ -1,5 +1,5 @@
 const express = require('express');
-const { query, pool, safeParse, safeStringify } = require('../db');
+const { query, pool, getSetting, safeParse, safeStringify } = require('../db');
 const { generateRef, generateId } = require('../utils');
 const { authRequired } = require('../middleware/auth');
 const { notifyNewOrder } = require('../telegram');
@@ -7,6 +7,7 @@ const { checkStockAlerts } = require('../stock_alerts');
 const { logMovement } = require('../stock_journal');
 const carriers = require('../carriers');
 const { rateLimit } = require('../middleware/ratelimit');
+const { computeShipCost } = require('../shipping');
 
 const router = express.Router();
 
@@ -38,7 +39,9 @@ function buildWaUrl({ ref, storeWhatsapp, name, phone, wilaya, addr, shipMethod,
 }
 
 router.get('/', authRequired, async (req, res) => {
-  const result = await query(`SELECT id, ref, name, phone, wilaya, com, addr, ship_method, ship_cost, sub_total, total, status, notes, wa_url, lines, carrier, tracking, tracking_status, label_url, created_at, updated_at FROM orders ORDER BY created_at DESC`);
+  const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
+  const offset = Math.max(0, Number(req.query.offset) || 0);
+  const result = await query(`SELECT id, ref, name, phone, wilaya, com, addr, ship_method, ship_cost, sub_total, total, status, notes, wa_url, lines, carrier, tracking, tracking_status, label_url, created_at, updated_at FROM orders ORDER BY created_at DESC LIMIT $1 OFFSET $2`, [limit, offset]);
   res.json(result.rows.map((r) => ({ ...r, ship_cost: Number(r.ship_cost), sub_total: Number(r.sub_total), total: Number(r.total), lines: safeParse(r.lines, []) })));
 });
 
@@ -171,75 +174,88 @@ async function createAndSave(res, carrier, op, opts, orderId) {
 }
 
 router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), async (req, res) => {
-  const body = req.body || {};
-  const { name, phone, wilaya, com, addr, shipMethod, shipCost, subTotal, total, lines, notes, storeWhatsapp } = body;
-  if (!name || !phone || !wilaya || !shipMethod || !Array.isArray(lines) || !lines.length) return res.status(400).json({ error: 'Données incomplètes' });
-  const id = generateId();
-  const ref = body.ref || generateRef();
-  const cleanLines = lines.map((l) => ({
-    id: l.id,
-    k: serKey(l),
-    title: String(l.title || ''),
-    qty: Math.max(1, Number(l.qty) || 1),
-    price: Math.max(0, Number(l.price) || 0),
-    img: String(l.img || '').slice(0, 2000000),
-    style: String(l.style || ''),
-    a: String(l.a || ''),
-    b: String(l.b || ''),
-    vol: l.vol == null ? '' : l.vol,
-    short: String(l.short || ''),
-    author: String(l.author || '')
-  }));
-  const sc = Math.max(0, Number(shipCost)||0);
-  const st = Math.max(0, Number(subTotal)||0);
-  const tt = Math.max(0, Number(total)||st+sc);
-  const wa = buildWaUrl({ ref, storeWhatsapp, name, phone, wilaya, addr: addr||'', shipMethod, shipCost: sc, subTotal: st, total: tt, lines: cleanLines });
-  let need = new Map();
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    const existing = await client.query('SELECT id, ref, wa_url FROM orders WHERE ref=$1', [ref]);
-    if (existing.rows.length) {
-      await client.query('ROLLBACK');
-      return res.json({ success: true, id: existing.rows[0].id, ref, wa_url: existing.rows[0].wa_url, duplicate: true });
-    }
-    need = aggLines(cleanLines);
-    const bad = [];
-    for (const [k, q] of need) {
-      const r = await client.query('SELECT stock FROM series WHERE k=$1 FOR UPDATE', [k]);
-      if (!r.rows.length) { bad.push(k); continue; }
-      if ((Number(r.rows[0].stock) || 0) < q) bad.push(k);
-    }
-    if (bad.length) {
-      await client.query('ROLLBACK');
-      return res.status(409).json({ error: 'Stock insuffisant ou produit indisponible', items: bad });
-    }
-    for (const [k, q] of need) {
-      const up = await client.query('UPDATE series SET stock=stock-$1 WHERE k=$2 RETURNING stock, name', [q, k]);
-      if (up.rows[0]) {
-        await logMovement(client, { k, name: up.rows[0].name, delta: -q, stock_after: up.rows[0].stock, reason: 'Commande', ref });
+    const body = req.body || {};
+    const { name, phone, wilaya, com, addr, shipMethod, lines, notes } = body;
+    if (!name || !phone || !wilaya || !shipMethod || !Array.isArray(lines) || !lines.length) return res.status(400).json({ error: 'Données incomplètes' });
+    if (shipMethod !== 'home' && shipMethod !== 'stopdesk') return res.status(400).json({ error: 'Mode de livraison invalide' });
+    const id = generateId();
+    const ref = body.ref || generateRef();
+    const cleanLines = lines.map((l) => ({
+      id: l.id,
+      k: serKey(l),
+      title: String(l.title || ''),
+      qty: Math.max(1, Math.min(999, Number(l.qty) || 1)),
+      price: 0,
+      img: String(l.img || '').slice(0, 2000000),
+      style: String(l.style || ''),
+      a: String(l.a || ''),
+      b: String(l.b || ''),
+      vol: l.vol == null ? '' : l.vol,
+      short: String(l.short || ''),
+      author: String(l.author || '')
+    }));
+    /* Les montants ne viennent jamais du client : prix relus en base, frais de
+       livraison recalculés avec la grille serveur. */
+    const storeWhatsapp = await getSetting('store_whatsapp');
+    const sc = await computeShipCost(shipMethod, wilaya);
+    let need = new Map();
+    let finalLines = cleanLines;
+    let st = 0, tt = 0, wa = '';
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const existing = await client.query('SELECT id, ref, wa_url FROM orders WHERE ref=$1', [ref]);
+      if (existing.rows.length) {
+        await client.query('ROLLBACK');
+        return res.json({ success: true, id: existing.rows[0].id, ref, wa_url: existing.rows[0].wa_url, duplicate: true });
       }
+      need = aggLines(cleanLines);
+      const bad = [];
+      const priceByKey = new Map();
+      for (const [k, q] of need) {
+        const r = await client.query('SELECT price, stock FROM series WHERE k=$1 FOR UPDATE', [k]);
+        if (!r.rows.length || (Number(r.rows[0].stock) || 0) < q) { bad.push(k); continue; }
+        priceByKey.set(k, Math.max(0, Number(r.rows[0].price) || 0));
+      }
+      if (bad.length) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'Stock insuffisant ou produit indisponible', items: bad });
+      }
+      finalLines = cleanLines.map((l) => Object.assign({}, l, { price: priceByKey.get(l.k) || 0 }));
+      st = finalLines.reduce((a, l) => a + l.price * l.qty, 0);
+      tt = st + sc;
+      wa = buildWaUrl({ ref, storeWhatsapp, name, phone, wilaya, addr: addr || '', shipMethod, shipCost: sc, subTotal: st, total: tt, lines: finalLines });
+      for (const [k, q] of need) {
+        const up = await client.query('UPDATE series SET stock=stock-$1 WHERE k=$2 RETURNING stock, name', [q, k]);
+        if (up.rows[0]) {
+          await logMovement(client, { k, name: up.rows[0].name, delta: -q, stock_after: up.rows[0].stock, reason: 'Commande', ref });
+        }
+      }
+      await client.query(
+        `INSERT INTO orders (id,ref,name,phone,wilaya,com,addr,ship_method,ship_cost,sub_total,total,status,notes,wa_url,lines,stock_done) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'new',$12,$13,$14,TRUE)`,
+        [id, ref, name, phone, String(wilaya), String(com||''), addr||'', shipMethod, sc, st, tt, String(notes||''), wa, safeStringify(finalLines)]
+      );
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      return res.status(500).json({ error: err.message || 'Erreur serveur' });
+    } finally {
+      client.release();
     }
-    await client.query(
-      `INSERT INTO orders (id,ref,name,phone,wilaya,com,addr,ship_method,ship_cost,sub_total,total,status,notes,wa_url,lines,stock_done) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'new',$12,$13,$14,TRUE)`,
-      [id, ref, name, phone, String(wilaya), String(com||''), addr||'', shipMethod, sc, st, tt, String(notes||''), wa, safeStringify(cleanLines)]
-    );
-    await client.query('COMMIT');
+    await Promise.all([
+      notifyNewOrder({
+        ref, name, phone, wilaya: String(wilaya), com: String(com||''), addr: addr||'',
+        notes: String(notes||''), shipMethod, shipCost: sc, subTotal: st, total: tt,
+        lines: finalLines, created: new Date().toISOString()
+      }).catch((e) => console.error('[telegram] :', e && e.message)),
+      checkStockAlerts([...need.keys()])
+    ]);
+    return res.status(201).json({ success: true, id, ref, wa_url: wa, subTotal: st, shipCost: sc, total: tt });
   } catch (err) {
-    await client.query('ROLLBACK').catch(() => {});
-    return res.status(500).json({ error: err.message || 'Erreur serveur' });
-  } finally {
-    client.release();
+    console.error('[orders]', err && err.message);
+    return res.status(500).json({ error: 'Erreur serveur' });
   }
-  await Promise.all([
-    notifyNewOrder({
-      ref, name, phone, wilaya: String(wilaya), com: String(com||''), addr: addr||'',
-      notes: String(notes||''), shipMethod, shipCost: sc, subTotal: st, total: tt,
-      lines: cleanLines, created: new Date().toISOString()
-    }).catch((e) => console.error('[telegram] :', e && e.message)),
-    checkStockAlerts([...need.keys()])
-  ]);
-  res.status(201).json({ success: true, id, ref, wa_url: wa });
 });
 
 router.patch('/:id/status', authRequired, async (req, res) => {

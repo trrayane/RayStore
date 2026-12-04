@@ -87,7 +87,7 @@
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "index.html"
+      "includeFiles": "{index.html,logo.png,favicon.png,robots.txt,p/**}"
     }
   }
 }

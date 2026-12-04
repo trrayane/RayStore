@@ -10,7 +10,7 @@ async function authRequired(req, res, next) {
   }
 
   try {
-    const secret = await getSetting('jwt_secret');
+    const secret = process.env.JWT_SECRET || await getSetting('jwt_secret');
     const decoded = jwt.verify(token, secret);
     req.user = decoded;
     next();

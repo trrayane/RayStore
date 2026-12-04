@@ -30,12 +30,12 @@
 /* Tokens du thème : couleurs, typos, arrondis et ombres.
    La palette claire est la base ; les variables ci-dessous pilotent tout le style. */
 :root{
-  --bg:#f5efeb; --surface:#ffffff; --hi:#eef3f7; --hst:#e2eaf1; --line:#d3dfe9;
-  --ink:#2f4156; --muted:#4a6b7c;
-  --pri:#2f4156; --mag:#567c8d; --lime:#bef264; --yel:#fde047; --pos:#4ade80; --err:#b91c1c;
-  --on-acc:#ffffff; --focus:#2f4156;   --wa:#25D366;
+  --bg:#f5efeb; --surface:#ffffff; --hi:#f2f0ee; --hst:#e9e5e1; --line:#e3ded9;
+  --ink:#1a1a1a; --muted:#6b6b6b;
+  --pri:#111111; --mag:#111111; --lime:#bef264; --yel:#fde047; --pos:#4ade80; --err:#b91c1c;
+  --on-acc:#ffffff; --focus:#111111;   --wa:#25D366;
   --art-filter:grayscale(1) contrast(1.05); --art-op:.36;
-  --gh-a:#e9eff4; --gh-b:#dbe5ee; --gh-k:rgba(47,65,86,.10);
+  --gh-a:#f0eeec; --gh-b:#e4e0dc; --gh-k:rgba(0,0,0,.10);
 
   --disp:"Unbounded","Cairo",system-ui,sans-serif;
   --body:"Manrope","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -44,11 +44,11 @@
   --spring:cubic-bezier(.34,1.56,.64,1);
   --snap:.25s; --move:.4s; --brand:.7s;
 
-  --e1:0 2px 6px rgba(47,65,86,.10);
-  --e2:0 8px 20px rgba(47,65,86,.12);
-  --e3:0 16px 36px rgba(47,65,86,.14);
-  --e4:0 28px 60px rgba(47,65,86,.18);
-  --glow:0 0 0 1px rgba(86,124,141,.45),0 14px 44px rgba(86,124,141,.22);
+  --e1:0 2px 6px rgba(0,0,0,.10);
+  --e2:0 8px 20px rgba(0,0,0,.12);
+  --e3:0 16px 36px rgba(0,0,0,.14);
+  --e4:0 28px 60px rgba(0,0,0,.18);
+  --glow:0 0 0 1px rgba(0,0,0,.45),0 14px 44px rgba(0,0,0,.22);
 
   --r16:16px; --r20:20px; --r24:24px; --r28:28px; --r32:32px;
   --pad:clamp(16px,4vw,56px);
@@ -358,7 +358,7 @@ html[dir="rtl"] .circ svg{transform:scaleX(-1)}
 .rng2{position:relative;direction:ltr;margin-top:2px}
 .rng-vals{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:2px}
 .rngf{display:inline-flex;align-items:center;gap:6px;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:12px;background:var(--hi);padding:0 12px;transition:border-color var(--snap),box-shadow var(--snap)}
-.rngf:focus-within{border-color:var(--pri);box-shadow:0 0 0 4px rgba(47,65,86,.20)}
+.rngf:focus-within{border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,0,0,.20)}
 .rngf input{width:100%;min-width:0;border:0;background:none;font-family:var(--mono);font-weight:700;font-size:13.5px;padding:0;color:var(--ink);outline:none;-moz-appearance:textfield;appearance:textfield}
 .rngf input::-webkit-outer-spin-button,.rngf input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .rngf>span{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--muted)}
@@ -387,7 +387,7 @@ html[dir="rtl"] .circ svg{transform:scaleX(-1)}
 .fld{margin-bottom:16px}
 .fld label,.fld legend{display:block;font-size:13px;font-weight:800;margin-bottom:6px;padding:0}
 .fld input,.fld select{width:100%;height:46px;border:1.5px solid var(--line);border-radius:var(--r16);background:var(--hi);padding:0 14px;transition:border-color var(--snap),box-shadow var(--snap)}
-.fld input:focus,.fld select:focus,.sbar input:focus,.sel:focus,.sm-top input:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(47,65,86,.20)}
+.fld input:focus,.fld select:focus,.sbar input:focus,.sel:focus,.sm-top input:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,0,0,.20)}
 .fld [aria-invalid="true"]{border-color:var(--err);box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 30%,transparent)}
 .err{color:var(--err);font-size:14px;font-weight:700;margin-top:6px}
 .err[hidden]{display:none}
@@ -1107,8 +1107,8 @@ img,video,svg{max-width:100%}
     font-weight:700;text-align:start;cursor:pointer;
     transition:border-color var(--snap),box-shadow var(--snap),background var(--snap)}
 .cs:hover{border-color:var(--pri)}
-.cs:focus-visible{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(47,65,86,.20)}
-.cs[aria-expanded="true"]{border-color:var(--pri);box-shadow:0 0 0 4px rgba(47,65,86,.16);background:var(--surface)}
+.cs:focus-visible{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,0,0,.20)}
+.cs[aria-expanded="true"]{border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,0,0,.16);background:var(--surface)}
 .cs[aria-invalid="true"]{border-color:var(--err);box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 30%,transparent)}
 .cs[disabled]{opacity:.5;cursor:not-allowed}
 .cs-v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1149,7 +1149,7 @@ img,video,svg{max-width:100%}
 .cs-srch input{width:100%;height:40px;border:1.5px solid var(--line);border-radius:12px;background:var(--hi);padding:0 12px;
   font:inherit;font-size:14px;font-weight:700;color:var(--ink)}
 .cs-srch input::placeholder{color:var(--muted);font-weight:600}
-.cs-srch input:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px rgba(47,65,86,.18)}
+.cs-srch input:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px rgba(0,0,0,.18)}
 .cs-none{padding:16px 10px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;list-style:none}
 .cs-opt[hidden],.cs-grp[hidden],.cs-none[hidden]{display:none!important}
 .cs-sh,.cs-scrim{display:none}
@@ -1197,7 +1197,7 @@ select:not(.cs-native){-webkit-appearance:none;appearance:none;cursor:pointer;fo
 
 /* Description produit */
 .fld textarea{display:block;width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:var(--r16);background:var(--hi);padding:12px 14px;line-height:1.55;resize:vertical;font:inherit;color:inherit;transition:border-color var(--snap),box-shadow var(--snap)}
-.fld textarea:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(47,65,86,.20)}
+.fld textarea:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,0,0,.20)}
 .pd-desc{margin:4px 0 22px;color:var(--muted);line-height:1.7;max-width:60ch;overflow-wrap:anywhere;border-inline-start:3px solid var(--pri);padding-inline-start:18px}
 
 /* =====================================================================
@@ -1254,7 +1254,7 @@ select:not(.cs-native){-webkit-appearance:none;appearance:none;cursor:pointer;fo
 .scry-pane input::placeholder{color:var(--muted)}
 .scry-pane input:focus{outline:0;box-shadow:none}
 .scry-pane input::-webkit-search-cancel-button,.scry-pane input::-webkit-search-decoration{display:none;-webkit-appearance:none}
-.scry-pane:focus-within{border-color:var(--pri);box-shadow:0 0 0 4px rgba(47,65,86,.20)}
+.scry-pane:focus-within{border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,0,0,.20)}
 .scry-btn{position:absolute;inset-block-start:0;inset-inline-end:0;z-index:2;display:grid;place-items:center;width:var(--sh);height:var(--sh);padding:0;border:1px solid var(--line);border-radius:var(--sr);background:var(--hi);color:var(--muted);cursor:pointer;box-shadow:var(--e1);
   transition:background var(--snap),color var(--snap),border-color var(--snap),transform var(--move) var(--spring)}
 .scry-btn:hover{color:var(--ink)}
@@ -1391,7 +1391,7 @@ select:not(.cs-native){-webkit-appearance:none;appearance:none;cursor:pointer;fo
 .co-2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .co-legend{display:block;font-size:13px;font-weight:800;margin-bottom:6px;padding:0}
 .fld textarea{width:100%;min-height:88px;border:1.5px solid var(--line);border-radius:var(--r16);background:var(--hi);padding:12px 14px;font:inherit;font-weight:600;resize:vertical;transition:border-color var(--snap),box-shadow var(--snap)}
-.fld textarea:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(47,65,86,.20)}
+.fld textarea:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(0,0,0,.20)}
 .co-line{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
 .co-line:first-of-type{border-top:0;padding-top:0}
 .co-line .th{width:48px;height:70px;flex:none;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--hi)}
@@ -1483,7 +1483,6 @@ html[dir="rtl"] .row>*{direction:rtl}
 
 /* ================= À PERSONNALISER ================= */
 const STORE = { name:'raystore', whatsapp:'213000000000', instagram:'https://www.instagram.com/' }; // WhatsApp : format international sans +
-const ADMIN = { pass:'1234' }; // mot de passe de l’admin (modifiable ensuite dans Admin > Paramètres)
 const SHIP  = { home:600, stopdesk:500 }; // tarif de base (départ Alger), DA — barème Yalidine e-commerce public (à ajuster sur ton contrat)
 const PAGE  = 12;
 
@@ -1688,7 +1687,7 @@ function pushSeries(s){ return apiReq('/api/products/'+encodeURIComponent(s.k),{
 function pushNewSeries(s){ return apiReq('/api/products',{method:'POST',auth:true,body:srvSeries(s),timeout:20000}); }
 function pushDelSeries(k){ return apiReq('/api/products/'+encodeURIComponent(k),{method:'DELETE',auth:true}); }
 function pushAllProducts(){ return apiReq('/api/products/replace',{method:'PUT',auth:true,body:{series:SERIES.map(srvSeries)},timeout:60000}); }
-function pushSoon(){ return apiReq('/api/soon/replace',{method:'PUT',auth:true,body:{soon:SOON.map(x=>({name:x.name,a:x.a,b:x.b,style:x.style,img:x.img||''}))},timeout:20000}); }
+function pushSoon(){ return apiReq('/api/soon/replace',{method:'PUT',auth:true,body:{soon:SOON.map(x=>({name:x.name,a:x.a,b:x.b,style:x.style,img:x.img||'',active:x.active!==false}))},timeout:20000}); }
 function pushHero(){ return apiReq('/api/hero',{method:'PUT',auth:true,body:{items:HERO},timeout:20000}); }
 function pushSettings(patch){ return apiReq('/api/settings',{method:'PUT',auth:true,body:patch,timeout:20000}); }
 function pushStoreAll(){
@@ -1794,6 +1793,8 @@ let HAS_CACHE=false;   /* un catalogue a-t-il déjà été reçu (cache local) ?
 function loadData(){
   try{
     const d=JSON.parse(localStorage.getItem('rs_data')||'null'); if(!d) return;
+    /* Nettoyage : les anciennes versions stockaient le mot de passe admin en clair. */
+    if('pass' in d){ try{ delete d.pass; localStorage.setItem('rs_data',JSON.stringify(d)); }catch(x){} }
     if(Array.isArray(d.series)){
       /* Source de vérité = le serveur. On ne réinjecte plus les exemples du code :
          tous les utilisateurs voient exactement le catalogue servi par l'API. */
@@ -1804,7 +1805,6 @@ function loadData(){
     if(d.store&&typeof d.store==='object') Object.assign(STORE,d.store);
     if(d.ship&&typeof d.ship==='object') Object.assign(SHIP,d.ship);
     if(Array.isArray(d.hero)) HERO=d.hero.map(String);
-    if(typeof d.pass==='string'&&d.pass) ADMIN.pass=d.pass;
   }catch(e){}
 }
 function rebuild(){
@@ -2239,7 +2239,7 @@ async function submitOrder(){
   const sb=document.querySelector('button[form="order"]'); if(sb) sb.disabled=true;
   let srv=null;
   try{
-    srv=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref,name,phone,wilaya:order.wil,com,addr,notes,shipMethod:shipM,shipCost:sc,subTotal:sub,total:tot,lines,storeWhatsapp:STORE.whatsapp}});
+    srv=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref,name,phone,wilaya:order.wil,com,addr,notes,shipMethod:shipM,lines}});
   }catch(x){
     if(x&&x.status===409){
       ordBusy=false; if(sb) sb.disabled=false;
@@ -2247,9 +2247,22 @@ async function submitOrder(){
       refreshStock(true);
       return;
     }
+    if(x&&x.status){
+      /* Le serveur a répondu mais a refusé la commande : ne jamais l'afficher
+         comme enregistrée. */
+      ordBusy=false; if(sb) sb.disabled=false;
+      toast((x.body&&x.body.error)||'La commande n\u2019a pas pu être enregistrée. Réessaie.');
+      return;
+    }
     srv=null;
   }
-  if(srv&&srv.id) order._srvId=srv.id; else order._pending=true;
+  if(srv&&srv.id){
+    order._srvId=srv.id;
+    if(srv.subTotal!=null) order.sub=Number(srv.subTotal);
+    if(srv.shipCost!=null) order.shipCost=Number(srv.shipCost);
+    if(srv.total!=null) order.total=Number(srv.total);
+    if(srv.wa_url) order.wa_url=srv.wa_url;
+  } else order._pending=true;
   orders.unshift(order); saveOrders();
   cart={}; save(); updateHdr(); ordBusy=false;
   refreshStock(false);
@@ -2261,14 +2274,24 @@ async function pushPendingOrders(){
   if(!pend.length) return;
   for(const o of pend){
     try{
-      const r=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref:o.id,name:o.name,phone:o.phone,wilaya:o.wil,com:o.com||'',addr:o.addr||'',notes:o.notes||'',shipMethod:o.ship,shipCost:o.shipCost,subTotal:o.sub,total:o.total,lines:o.lines,storeWhatsapp:STORE.whatsapp}});
-      if(r&&r.id){ o._srvId=r.id; o._pending=false; }
+      const r=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref:o.id,name:o.name,phone:o.phone,wilaya:o.wil,com:o.com||'',addr:o.addr||'',notes:o.notes||'',shipMethod:o.ship,lines:o.lines}});
+      if(r&&r.id){
+        o._srvId=r.id; o._pending=false;
+        if(r.subTotal!=null) o.sub=Number(r.subTotal);
+        if(r.shipCost!=null) o.shipCost=Number(r.shipCost);
+        if(r.total!=null) o.total=Number(r.total);
+        if(r.wa_url) o.wa_url=r.wa_url;
+      }
     }catch(x){
       if(x&&x.status===409){ o._pending=false; break; }
       break;
     }
   }
   saveOrders();
+}
+
+function viewNotFound(){
+  return '<section class="page pad w-lg"><div class="empty"><span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span><h2>Page introuvable</h2><p>La page demandée n\u2019existe pas ou n\u2019est plus disponible.</p><a class="btn" href="#/">Retour à l\u2019accueil</a></div></section>';
 }
 
 /* ---- Favoris / Livraison ---- */
@@ -2295,7 +2318,7 @@ function renderFoot(){
 }
 
 /* ================= ADMIN ================= */
-let admOK=false; try{ admOK=sessionStorage.getItem('rs_admin')==='1'; }catch(x){}
+let admOK=false; try{ admOK=sessionStorage.getItem('rs_admin')==='1'&&!!apiTok(); }catch(x){}
 let ordSynced=false;
 function mapSrvOrder(o){
   return { _srvId:o.id, id:o.ref||o.id, date:o.created_at||o.date, name:o.name, phone:o.phone, wil:o.wilaya, com:o.com||'', addr:o.addr||'', notes:o.notes||'', ship:o.ship_method, shipCost:Number(o.ship_cost)||0, sub:Number(o.sub_total)||0, total:Number(o.total)||0, status:o.status||'new', lines:Array.isArray(o.lines)?o.lines:[], carrier:o.carrier||'', tracking:o.tracking||'', tracking_status:o.tracking_status||'', label_url:o.label_url||'' };
@@ -2303,7 +2326,7 @@ function mapSrvOrder(o){
 async function syncOrders(){
   const tok=apiTok(); if(!tok) return;
   try{
-    const rows=await apiReq('/api/orders',{auth:true});
+    const rows=await apiReq('/api/orders?limit=500',{auth:true});
     if(!Array.isArray(rows)) return;
     const mapped=rows.map(mapSrvOrder);
     const seen={}; mapped.forEach(o=>{ seen[o.id]=1; });
@@ -2343,7 +2366,7 @@ const ICA={
 /* ---- Données : sauvegarde / utilitaires ---- */
 function persist(){
   try{
-    localStorage.setItem('rs_data',JSON.stringify({seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk},pass:ADMIN.pass}));
+    localStorage.setItem('rs_data',JSON.stringify({seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk}}));
     return true;
   }catch(x){ toast('Stockage plein : utilise des images plus petites ou des liens.'); return false; }
 }
@@ -2780,17 +2803,13 @@ function saveHero(fm){
 function savePass(fm){
   const g=n=>String(fm.elements.namedItem(n).value), e=$('#pwf-e');
   let m='';
-  if(g('cp')!==ADMIN.pass) m='Mot de passe actuel incorrect.';
-  else if(g('np').length<4) m='Le nouveau mot de passe doit avoir 4 caractères minimum.';
+  if(g('np').length<4) m='Le nouveau mot de passe doit avoir 4 caractères minimum.';
   else if(g('np')!==g('np2')) m='La confirmation ne correspond pas.';
   if(m){ e.textContent=m; e.hidden=false; return; }
   const cp=g('cp'), np=g('np');
-  ADMIN.pass=np;
-  if(persist()){
-    fm.reset(); e.hidden=true; toast('Mot de passe modifié');
-    apiReq('/api/auth/change-password',{method:'POST',body:{currentPassword:cp,newPassword:np}})
-      .catch(()=>toast('Mot de passe non appliqué sur le backend (injoignable)'));
-  }
+  apiReq('/api/auth/change-password',{method:'POST',body:{currentPassword:cp,newPassword:np}})
+    .then(()=>{ fm.reset(); e.hidden=true; toast('Mot de passe modifié'); })
+    .catch(x=>{ e.textContent=(x&&x.body&&x.body.error)||'Mot de passe actuel incorrect.'; e.hidden=false; });
 }
 function importFile(f){
   if(!f) return;
@@ -2967,12 +2986,13 @@ document.addEventListener('submit',e=>{
     const inp=$('#lg-p'), sub=f.querySelector('button[type="submit"]'), pass=inp.value;
     if(sub) sub.disabled=true;
     (async()=>{
-      let ok=false;
+      let ok=false, errMsg='';
       try{
         const d=await apiReq('/api/auth/login',{method:'POST',body:{password:pass}});
         if(d&&d.token){ try{ sessionStorage.setItem('rs_session',d.token); }catch(x){} ok=true; }
-      }catch(x){ /* backend injoignable : on retombe sur le mot de passe local */ }
-      if(!ok) ok=(pass===ADMIN.pass);
+      }catch(x){
+        errMsg=(x&&x.body&&x.body.error)||'Connexion impossible : serveur injoignable.';
+      }
       if(ok){
         admOK=true;
         try{ sessionStorage.setItem('rs_admin','1'); }catch(x){}
@@ -2980,7 +3000,9 @@ document.addEventListener('submit',e=>{
         render();
         refreshAll();
       }else{
-        $('#lg-e').hidden=false; inp.setAttribute('aria-invalid','true'); inp.focus();
+        const em=$('#lg-e');
+        if(em&&errMsg) em.textContent=errMsg;
+        em.hidden=false; inp.setAttribute('aria-invalid','true'); inp.focus();
         if(sub) sub.disabled=false;
       }
     })();
@@ -3018,10 +3040,18 @@ function sync(){
 function go(raw){ forcedRaw=raw; try{ location.hash='#'+raw; }catch(e){} sync(); }
 window.addEventListener('hashchange',()=>{ forcedRaw=null; sync(); });
 window.addEventListener('popstate',()=>{ forcedRaw=null; sync(); });
+const SPA_ROUTES=['/','/catalogue','/cart','/checkout','/favorites','/shipping'];
+const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/promos','/admin/soon','/admin/orders','/admin/movements','/admin/settings'];
+function isKnownRoute(p){
+  if(SPA_ROUTES.indexOf(p)>=0||ADMIN_ROUTES.indexOf(p)>=0) return true;
+  if(p.indexOf('/admin/edit/')===0&&p.length>12) return true;
+  return false;
+}
 function applySeo(){
   if(document.body.classList.contains('adm')) return;
   const defD='RayStore — mangas et goodies en Algérie. Paiement à la livraison, livraison rapide partout en Algérie.';
-  let ti=t('title'), de=defD, img='', url='';
+  const OG_DEF='https://raystore.space/p/og-banner.png?v=4';
+  let ti=t('title'), de=defD, img=OG_DEF, url=location.origin+location.pathname+location.search;
   const p=route.path;
   if(p.indexOf('/p/')===0){
     const it=byId(p.slice(3));
@@ -3032,14 +3062,20 @@ function applySeo(){
       de=(syn?syn+' — ':'')+'Prix : '+fmt(it.price)+' · '+(st>0?('En stock ('+st+' exemplaires)'):'Épuisé')+'. Paiement à la livraison en Algérie.';
       if(it.s.img&&/^https?:\/\//.test(it.s.img)) img=it.s.img;
       url=location.origin+location.pathname;
+    }else{
+      ti='Page introuvable — '+STORE.name;
+      de="La page demandée n'existe pas ou n'est plus disponible.";
     }
+  }else if(!isKnownRoute(p)){
+    ti='Page introuvable — '+STORE.name;
+    de="La page demandée n'existe pas ou n'est plus disponible.";
   }
   document.title=ti;
   const dm=document.querySelector('meta[name="description"]'); if(dm) dm.setAttribute('content',de);
-  const set=(sel,v)=>{ const m=document.querySelector(sel); if(m&&v) m.setAttribute('content',v); };
+  const set=(sel,v)=>{ const m=document.querySelector(sel); if(m) m.setAttribute('content',v); };
   set('meta[property="og:title"]',ti); set('meta[property="og:description"]',de);
-  if(img) set('meta[property="og:image"]',img);
-  if(url) set('meta[property="og:url"]',url);
+  set('meta[property="og:image"]',img);
+  set('meta[property="og:url"]',url);
 }
 function render(){
   const p=route.path; let html, home=false;
@@ -3056,8 +3092,11 @@ function render(){
     return;
   }
   if(isAd){
-    if(!ordSynced){ ordSynced=true; syncOrders().then(()=>{ const q=route.path; if(q==='/admin'||q.indexOf('/admin/')===0) render(); }); }
-    html=admView(p);
+    if(!isKnownRoute(p)){ html=viewNotFound(); }
+    else{
+      if(!ordSynced){ ordSynced=true; syncOrders().then(()=>{ const q=route.path; if(q==='/admin'||q.indexOf('/admin/')===0) render(); }); }
+      html=admView(p);
+    }
   }
   else if(p==='/catalogue'){ if(!F) F=newF(route.q); html=(!ITEMS.length&&BOOTED)?emptyCat():viewCatalogue(); }
   else if(p==='/cart') html=viewCart();
@@ -3065,7 +3104,8 @@ function render(){
   else if(p==='/favorites') html=viewFavs();
   else if(p==='/shipping') html=viewShipping();
   else if(p.indexOf('/p/')===0 && byId(p.slice(3))) html=viewProduct(p.slice(3));
-  else { html=viewHome(); home=true; }
+  else if(p==='/'){ html=viewHome(); home=true; }
+  else html=viewNotFound();
   $('#app').innerHTML=html;
   if(p==='/catalogue') syncCat();
   sfPreview();
