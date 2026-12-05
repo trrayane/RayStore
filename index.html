@@ -1491,11 +1491,12 @@ html[dir="rtl"] .row>*{direction:rtl}
 /* Bloc « large sélection » */
 .stmt{background:#1d1d1d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E")}
 .stmt .sec-in{position:relative;text-align:center}
-.stmt-t{font-family:var(--disp);text-transform:uppercase;font-size:clamp(38px,6vw,92px);line-height:.95;max-width:13em;margin-inline:auto;position:relative;z-index:1}
+.stmt-t{font-family:var(--disp);text-transform:uppercase;font-size:clamp(38px,5.4vw,84px);line-height:.95;max-width:12em;margin-inline:auto;position:relative;z-index:2}
 .stmt-t em{font-style:italic;display:inline-block;transform:skewX(-6deg)}
 .stmt-t .w0{color:var(--hot)}.stmt-t .w1{color:#ffd23f}.stmt-t .w2{color:#5ec8ff}.stmt-t .w3{color:#ff7ab6}
-.stmt-p{position:absolute;width:clamp(70px,9vw,130px);border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.6);display:block}
-.stmt-p.p0{left:4%;top:16%;transform:rotate(-9deg)}.stmt-p.p1{right:5%;top:10%;transform:rotate(8deg)}.stmt-p.p2{right:12%;bottom:8%;transform:rotate(-5deg)}
+.stmt-p{position:absolute;z-index:1;width:clamp(64px,7vw,110px);border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.6);display:block}
+.stmt-p.p0{left:1%;bottom:10%;transform:rotate(-9deg)}.stmt-p.p1{right:1%;top:8%;transform:rotate(8deg)}.stmt-p.p2{right:9%;bottom:6%;transform:rotate(-5deg)}
+@media (max-width:1180px){.stmt-p{display:none}}
 /* Sections affiche : papier blanc / orange */
 .sec.paper{background:#f4f1ec;--ink:#111;--muted:#4d4d4d;--line:#d9d4cc;--hi:#ebe7e0;color:#111}
 .sec.paper .sec-h{color:#d63d12}
@@ -1507,6 +1508,8 @@ html[dir="rtl"] .row>*{direction:rtl}
 .sec.paper .rb,.sec.hot .rb{color:#111}
 .sec-top{align-items:flex-end}
 .sec-side{display:grid;gap:14px;justify-items:start;max-width:340px;font-size:15px}
+.sec-side p{color:var(--ink)}
+.pg[aria-label]{font-family:var(--body);font-size:22px;line-height:1}
 .sec-h2{margin-top:clamp(16px,2vw,28px);text-align:end}
 /* Catalogue : titre géant à gauche, recherche + texte à droite, onglets */
 .cat-head{align-items:flex-end;flex-wrap:nowrap}
@@ -2066,7 +2069,7 @@ function rowSec(secK,items,all,tone){
     const full=t(secK), sp=full.indexOf(' '), top=sp>0?full.slice(0,sp):full, bot=sp>0?full.slice(sp+1):'';
     return '<section class="sec '+tone+' torn"><div class="sec-in pad w-xl"><div class="sec-top"><h2 class="sec-h" aria-label="'+esc(full)+'">'+esc(top)+'</h2>'
       +'<div class="sec-side"><p>'+esc(t(all.tag==='tag_goods'?'all_note_g':'all_note'))+'</p><a class="btn" href="'+all.href+'">'+esc(t('sec_more'))+IC.arrow+'</a></div></div>'
-      +'<div class="row">'+items.map(card).join('')+'</div>'
+      +'<div class="row four">'+items.map(card).join('')+'</div>'
       +(bot?'<p class="sec-h sec-h2" aria-hidden="true">'+esc(bot)+'</p>':'')+'</div></section>';
   }
   /* Les rangées sont forcées en LTR (même en arabe) : l'ordre DOM est donc
