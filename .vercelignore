@@ -1,7 +1,12 @@
 .env
+.env.example
 node_modules/
 uploads/
 *.log
 .git/
 .gitignore
 .vercel/
+.agents/
+docs/
+README.md
+skills-lock.json

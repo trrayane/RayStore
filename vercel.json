@@ -1,4 +1,8 @@
 {
+  "proxy": {
+    "entrypoint": "proxy.js",
+    "matcher": ["/((?!api/|p/|logo\\.png|favicon\\.png|robots\\.txt|sitemap\\.xml).*)"]
+  },
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/index" },
     { "source": "/:path*", "destination": "/api/index" }
@@ -83,11 +87,26 @@
         { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate, max-age=0" },
         { "key": "Vercel-CDN-Cache-Control", "value": "no-store" }
       ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" },
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" },
+        { "key": "Content-Type", "value": "application/manifest+json" }
+      ]
     }
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "{index.html,logo.png,favicon.png,robots.txt,p/**}"
+      "includeFiles": "{index.html,logo.png,favicon.png,robots.txt,manifest.webmanifest,sw.js,p/**}"
     }
   }
 }

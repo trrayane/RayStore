@@ -1,0 +1,35 @@
+{
+  "name": "RayStore — Manga, goodies et plus",
+  "short_name": "RayStore",
+  "description": "Mangas et goodies en Algérie. Paiement à la livraison, livraison rapide partout en Algérie.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#f5efeb",
+  "theme_color": "#f5efeb",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["shopping", "entertainment"],
+  "icons": [
+    { "src": "/p/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/p/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/p/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Catalogue",
+      "short_name": "Catalogue",
+      "url": "/catalogue",
+      "icons": [{ "src": "/p/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Panier",
+      "short_name": "Panier",
+      "url": "/cart",
+      "icons": [{ "src": "/p/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
