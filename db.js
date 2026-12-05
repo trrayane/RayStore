@@ -233,11 +233,19 @@ async function initDefaults() {
   }
 }
 
-const ready = initDb().then(initDefaults);
-/* On journalise l'échec sans masquer l'état de la promesse : les appelants
-   (api/index.js, /api/health) doivent pouvoir constater la panne. */
-ready.catch((err) => {
-  console.error('Erreur initialisation DB Neon:', err && err.message ? err.message : err);
-});
+/* Promesse d'init réessayable : un échec (ex. réveil de Neon trop lent) ne doit pas
+   bloquer l'instance serverless en 503 jusqu'à son recyclage. */
+let readyPromise = null;
+function ready() {
+  if (!readyPromise) {
+    readyPromise = initDb().then(initDefaults).catch((err) => {
+      readyPromise = null;
+      console.error('Erreur initialisation DB Neon:', err && err.message ? err.message : err);
+      throw err;
+    });
+  }
+  return readyPromise;
+}
+ready().catch(() => {});
 
 module.exports = { query, pool, getSetting, setSetting, safeParse, safeStringify, ready };
