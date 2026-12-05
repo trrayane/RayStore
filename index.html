@@ -1427,6 +1427,59 @@ html[dir="rtl"] .row>*{direction:rtl}
 .pd-panel dd[style]{color:var(--err)!important}
 @media (max-width:639px){.pd-tabs{gap:22px}.pd-tab{font-size:11px}.pd-panel{padding:16px 0 0}.pd-panel dl{grid-template-columns:1fr}.pd-panel dt{padding-bottom:2px;border-bottom:0;font-size:12px}.pd-panel dd{padding:0 0 12px}}
 @media (max-width:560px){.pd .acts .btn.atc{order:3;flex:1 1 100%}}
+/* ===== Thème « comic » (branche front) : fond noir, orange vif, titres condensés géants,
+   bords de papier déchiré. Bloc isolé : le supprimer rend l'ancien thème clair. ===== */
+:root{
+  --bg:#0f0f0f; --surface:#161616; --hi:#1b1b1b; --hst:#262626; --line:#2c2c2c;
+  --ink:#f4f1ec; --muted:#a3a3a3;
+  --hot:#ff4f1f;                         /* titres orange sur fond noir (5.7:1) */
+  --pri:#d63d12; --mag:#d63d12;          /* aplats avec texte blanc (4.6:1) */
+  --focus:#ff4f1f; --err:#ff6b6b;
+  --gh-a:#1b1b1b; --gh-b:#232323; --gh-k:rgba(255,255,255,.06);
+  --disp:"Bebas Neue","Cairo",system-ui,sans-serif;
+  --r16:4px; --r20:4px; --r24:6px; --r28:8px; --r32:8px;
+  --e2:0 10px 24px rgba(0,0,0,.5); --e3:0 18px 40px rgba(0,0,0,.6);
+  --glow:0 0 0 1px var(--hot),0 14px 44px rgba(255,79,31,.25);
+  color-scheme:dark;
+  font-synthesis-weight:none;            /* Bebas n'a qu'une graisse : pas de faux gras */
+}
+.logo img{filter:invert(1)}
+.logo-t{font-size:28px;letter-spacing:.02em;text-transform:uppercase}
+.hdr{background:color-mix(in srgb,#0f0f0f 86%,transparent);border-color:var(--line)}
+.nav a{font-family:var(--disp);font-size:19px;letter-spacing:.04em;text-transform:uppercase;font-weight:400}
+.nav a[aria-current="page"]{color:var(--hot);font-weight:400}
+.nav a::after{background:var(--hot)}
+.btn{border-radius:2px;text-transform:uppercase;font-family:var(--disp);font-weight:400;font-size:20px;letter-spacing:.04em}
+.hero{text-align:start}
+.hero-in{max-width:1500px;margin-inline:auto}
+.hero-h1{font-weight:400;font-size:clamp(64px,12.5vw,210px);line-height:.86;letter-spacing:0;text-transform:uppercase;color:var(--hot)}
+.hero-h1 .flip{color:var(--ink)}
+.hero-h1:hover .flip{color:var(--ink);letter-spacing:0}
+.fc{border:3px solid #0f0f0f;border-radius:2px;box-shadow:0 18px 40px rgba(0,0,0,.7)}
+.mq{background:var(--hot);color:#0d0d0d;padding:22px 0 26px;clip-path:polygon(0 12%,6% 0,13% 10%,21% 2%,29% 12%,37% 0,45% 9%,53% 1%,61% 11%,69% 0,77% 10%,85% 2%,93% 11%,100% 0,100% 88%,94% 100%,87% 90%,79% 99%,71% 88%,63% 100%,55% 90%,47% 99%,39% 89%,31% 100%,23% 90%,15% 99%,7% 88%,0 100%)}
+.mq-set span{font-weight:400;font-size:clamp(20px,2.4vw,30px);letter-spacing:.03em}
+.mq-set svg{fill:#0d0d0d}
+.sec-h,.cat-head h1,.page h1{font-weight:400;letter-spacing:0;text-transform:uppercase;color:var(--hot);line-height:.88}
+.sec-h{font-size:clamp(48px,8vw,128px)}
+.cat-head h1{font-size:clamp(72px,14vw,220px)}
+.page h1{font-size:clamp(48px,8vw,120px)}
+.cat-head{border-bottom:2px solid var(--line)}
+.card{background:transparent;border:0;box-shadow:none;padding:0;border-radius:0;overflow:visible}
+.card .c-img{border-radius:2px;box-shadow:0 14px 30px rgba(0,0,0,.6);transform:rotate(var(--tilt,0deg));transition:transform var(--move) var(--spring)}
+.row .card:nth-child(odd) .c-img,.grid .card:nth-child(odd) .c-img{--tilt:-1.6deg}
+.row .card:nth-child(even) .c-img,.grid .card:nth-child(even) .c-img{--tilt:1.4deg}
+.card:hover .c-img{--tilt:0deg;transform:rotate(0) translateY(-6px)}
+.c-body{padding:12px 2px 0}
+.c-ser{color:var(--hot)}
+.c-pr b{font-weight:400;font-size:22px;letter-spacing:.02em}
+.allw .card{background:var(--hot);color:#0d0d0d;padding:10px;border-radius:2px}
+.allw .card .c-ser,.allw .card .c-note{color:#0d0d0d}
+.foot{background:#0b0b0b;border-top:0;position:relative;overflow:hidden}
+.foot-mark{font-family:var(--disp);text-transform:uppercase;color:var(--hot);font-size:clamp(90px,24vw,420px);line-height:.8;text-align:center;letter-spacing:.01em;padding:0 var(--pad) clamp(8px,2vw,24px);white-space:nowrap;overflow:hidden;user-select:none}
+.fpanel>summary{background:var(--mag);border-color:var(--mag);color:#fff;border-radius:2px;font-size:20px;font-weight:400;letter-spacing:.04em;text-transform:uppercase}
+.fpanel>summary:hover{border-color:var(--hot)}
+@media (prefers-reduced-motion:reduce){.card .c-img{transition:none}}
+
 </style>
 </head>
 <body>
@@ -2320,6 +2373,7 @@ function renderFoot(){
    +'<div><h4>'+t('f_shop')+'</h4><ul><li><a href="#/catalogue">'+t('f_all')+'</a></li><li><a href="#/catalogue?genre=shonen">Shonen</a></li><li><a href="#/catalogue?genre=seinen">Seinen</a></li><li><a href="#/catalogue?type=goods">'+t('ty_goods')+'</a></li><li><a href="#/catalogue?promo=1">'+t('f_promos')+'</a></li></ul></div>'
    +'<div><h4>'+t('f_help')+'</h4><ul><li><a href="#/shipping">'+t('f_ship')+'</a></li><li><a href="https://wa.me/'+STORE.whatsapp+'" target="_blank" rel="noopener">'+t('f_contact')+'</a></li></ul></div>'
    +'<div><h4>'+t('f_join')+'</h4><div class="soc"><a class="rb" href="'+STORE.instagram+'" target="_blank" rel="noopener" aria-label="Instagram">'+IC.insta+'</a><a class="rb" href="https://wa.me/'+STORE.whatsapp+'" target="_blank" rel="noopener" aria-label="WhatsApp">'+IC.wa+'</a></div></div></div>'
+   +'<div class="foot-mark" aria-hidden="true">'+esc(STORE.name)+'</div>'
    +'<div class="foot-b pad w-xl"><a class="copy-lnk" href="#/admin">\u00a9 '+new Date().getFullYear()+' '+esc(STORE.name)+'. '+t('f_copy')+'</a></div>';
 }
 
