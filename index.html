@@ -1509,6 +1509,7 @@ html[dir="rtl"] .row>*{direction:rtl}
 .sec-top{align-items:flex-end}
 .sec-side{display:grid;gap:14px;justify-items:start;max-width:340px;font-size:15px}
 .sec-side p{color:var(--ink)}
+.sec.hot .sec-side p,.sec.hot .c-t a,.sec.hot .c-pr{color:#0d0d0d}
 .pg[aria-label]{font-family:var(--body);font-size:22px;line-height:1}
 .sec-h2{margin-top:clamp(16px,2vw,28px);text-align:end}
 /* Catalogue : titre géant à gauche, recherche + texte à droite, onglets */
@@ -1542,6 +1543,55 @@ html[dir="rtl"] .row>*{direction:rtl}
   .cat-head h1{font-size:clamp(64px,22vw,120px)}
   .stmt-p{display:none}
   .torn{margin-block:-10px}
+}
+/* ---- Calque exact des maquettes ---- */
+/* En-tête plat pleine largeur, icônes nues */
+.hdr{top:0;width:100%;border:0;border-radius:0;box-shadow:none;background:#0f0f0f}
+.tools .rb{background:transparent;border:0;box-shadow:none;width:40px;height:40px}
+.tools .rb:hover{transform:none;color:var(--hot);background:transparent}
+.logo img{width:40px;height:40px}
+/* Hero : texte en haut à droite, titre orange pleine largeur qui l'entoure */
+.hero-in{display:block}
+.hero-side{float:right;width:min(320px,34%);margin:8px 0 18px 32px;padding:0}
+[dir="rtl"] .hero-side{float:left;margin:8px 32px 18px 0}
+.hero-h1{font-size:clamp(64px,10.4vw,176px);line-height:.84}
+.hero-h1 .flip,.hero-h1:hover .flip{color:var(--hot)}
+.fan{margin-top:clamp(18px,2vw,30px)}
+/* Cartes : couverture + signet, titre à gauche / prix à droite */
+.c-wrap{position:relative}
+.c-bm{position:absolute;top:0;inset-inline-end:10px;width:34px;height:42px;border:0;background:transparent;padding:0;cursor:pointer;transform:rotate(var(--tilt,0deg));transition:transform var(--move) var(--spring)}
+.c-bm svg{width:30px;height:40px;fill:rgba(15,15,15,.55);stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.c-bm:hover svg{fill:rgba(15,15,15,.8)}
+.c-bm[aria-pressed="true"] svg{fill:var(--hot);stroke:var(--hot)}
+.c-bm:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.c-body{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 2px 0}
+.c-t{font-size:13.5px;font-weight:600;min-height:0;line-height:1.35}
+.c-pr{flex:none;text-align:end}
+.c-pr b{font-family:var(--body);font-weight:700;font-size:14px;letter-spacing:0}
+.sec.paper .c-pr b,.sec.hot .c-pr b{color:inherit}
+/* Catalogue */
+.cat-head h1{font-size:clamp(96px,21vw,340px);line-height:.8}
+.cat-head{border-bottom:0;margin-bottom:28px}
+.cat-tools{align-items:center;margin-bottom:34px}
+.ctabs a{font-size:17px}
+.fpanel>summary{height:34px;font-size:17px;padding:0 14px}
+.fbar-act .fclear{display:none}
+.pager{justify-content:flex-end;gap:6px}
+.pg{min-width:30px;height:30px;font-size:16px;border-width:1px}
+.pg:not([aria-current]){background:transparent}
+.pg[aria-label]{font-size:18px}
+/* Titres de section : 2e moitié alignée à gauche */
+.sec-h2{text-align:start}
+/* Pied de page : bord de papier déchiré clair, mot-symbole blanc */
+.foot{overflow:visible;margin-top:28px}
+.foot::before{content:"";position:absolute;left:0;right:0;top:-26px;height:40px;background:#e9e4dc;clip-path:polygon(0 60%,4% 20%,9% 55%,14% 10%,20% 50%,26% 15%,32% 60%,38% 5%,44% 45%,50% 20%,56% 55%,62% 10%,68% 50%,74% 18%,80% 58%,86% 8%,92% 48%,97% 22%,100% 50%,100% 100%,0 100%)}
+.foot::after{content:"";position:absolute;left:0;right:0;top:4px;height:10px;background:#e9e4dc}
+.foot-in{padding-top:56px}
+.foot-mark{color:var(--ink)}
+@media (max-width:767px){
+  .hero-in{display:flex;flex-direction:column}
+  .hero-side{float:none;width:auto;margin:18px 0 0;order:2}
+  .cat-head h1{font-size:clamp(80px,26vw,140px)}
 }
 @media (prefers-reduced-motion:reduce){.card .c-img{transition:none}}
 
@@ -2007,6 +2057,7 @@ const wilName=code=>code+' - '+WILAYAS[+code-1];
 const ICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const IC={
   arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  bookmark:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
   heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9.5C1.5 8.3 3.5 5 6.7 5c2 0 3.5 1 5.3 2.9C13.8 6 15.3 5 17.3 5c3.2 0 5.2 3.3 4 6.5C19.5 16.4 12 21 12 21z"/></svg>',
   cart:'<svg viewBox="0 0 24 24"><path d="M3 4h2.4l2.1 10.5h10.2l1.9-7.8H6.1"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
@@ -2040,14 +2091,11 @@ const serCover=(k,v)=>itemCover(byId(k+'-'+v));
 function card(it){
   const fav=favs.includes(it.id), ti=itemTitle(it), oos=!(+it.s.stock>0);
   const pills=(it.old?'<span class="pillb">'+t('promo')+'</span>':'')+(oos?'<span class="pillb" style="background:#c0392b'+(it.old?';bottom:38px':'')+'">'+t('oos')+'</span>':'');
-  return '<article class="card"><a class="c-img" href="#/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it)+pills+'</a>'
-   +'<div class="c-body"><p class="c-ser">'+esc(serTag(it))+'</p><h3 class="c-t"><a href="#/p/'+it.id+'">'+esc(ti)+'</a></h3>'
-   +'<div class="c-foot"><p class="c-pr">'+(it.old?'<s>'+fmt(it.old)+'</s>':'')+'<b>'+fmt(it.price)+'</b></p>'
-   +'<div class="c-act"><button class="rb s fv" type="button" data-fav="'+it.id+'" aria-pressed="'+fav+'" aria-label="'+esc(t('a_fav')+' : '+ti)+'">'+IC.heart+'</button>'
-   +(oos
-     ?'<button class="rb s atc-s" type="button" disabled aria-label="'+esc(t('oos')+' : '+ti)+'"><span class="atc-i">'+IC.cart+'</span></button>'
-     :'<button class="rb s atc-s" type="button" data-add="'+it.id+'" aria-label="'+esc(t('p_add')+' : '+ti)+'"><span class="atc-i">'+IC.cart+'</span><span class="atc-c">'+ICK+'</span></button>')
-   +'</div></div></div></article>';
+  /* Carte façon affiche : signet favori sur la couverture, titre et prix sur une ligne */
+  return '<article class="card"><div class="c-wrap"><a class="c-img" href="#/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it)+pills+'</a>'
+   +'<button class="c-bm fv" type="button" data-fav="'+it.id+'" aria-pressed="'+fav+'" aria-label="'+esc(t('a_fav')+' : '+ti)+'">'+IC.bookmark+'</button></div>'
+   +'<div class="c-body"><h3 class="c-t"><a href="#/p/'+it.id+'">'+esc(ti)+'</a></h3>'
+   +'<p class="c-pr">'+(it.old?'<s>'+fmt(it.old)+'</s>':'')+'<b>'+fmt(it.price)+'</b></p></div></article>';
 }
 function allCard(href,tagK,titleK,items){
   const a=items[0];
@@ -2143,8 +2191,8 @@ function viewHome(){
   const idx=fp.length===7?[0,1,2,3,4,5,6]:CENTER_OUT.slice(0,fp.length);
    const fan=fp.length?'<div class="fan">'+fp.map((it,i)=>{ const f=SLOTS[idx[i]]; return '<div class="fc" data-slot="'+idx[i]+'" data-id="'+esc(it.id)+'" role="button" tabindex="0" aria-label="'+esc(itemTitle(it))+'" style="--dx:'+f[0]+';--dy:'+f[1]+';--r:'+f[2]+'deg;--z:'+f[3]+'">'+itemCover(it,1)+'</div>'; }).join('')+'</div>':'';
   const hero='<section class="hero">'
-    +'<div class="hero-in pad"><h1 class="hero-h1"><span class="sr">'+esc(t('h1_sr'))+'</span><span aria-hidden="true">'+(a?esc(a)+' ':'')+'<span class="flip" id="flipw">'+esc(t(FLIP_WORDS[0]))+'</span><br>'+esc(t('h1_b'))+'</span></h1>'
-    +'<div class="hero-side"><p class="hero-sub">'+esc(t('hero_sub'))+'</p><a class="btn" href="#/catalogue">'+t('hero_cta')+IC.arrow+'</a></div></div>'+fan+'</section>';
+    +'<div class="hero-in pad"><div class="hero-side"><p class="hero-sub">'+esc(t('hero_sub'))+'</p><a class="btn" href="#/catalogue">'+t('hero_cta')+IC.arrow+'</a></div><h1 class="hero-h1"><span class="sr">'+esc(t('h1_sr'))+'</span><span aria-hidden="true">'+(a?esc(a)+' ':'')+'<span class="flip" id="flipw">'+esc(t(FLIP_WORDS[0]))+'</span><br>'+esc(t('h1_b'))+'</span></h1>'
+    +'</div>'+fan+'</section>';
   const pick=(fn,n=4)=>ITEMS.filter(fn).slice(0,n);
   const inStock=it=>it&&+it.s.stock>0;
   const pop=[];
@@ -2159,7 +2207,7 @@ function viewHome(){
   const soon=SOON.length?'<section class="sec"><div class="sec-in pad w-lg"><div class="sec-top"><h2 class="sec-h">'+t('sec_soon')+'</h2><a class="lnk" href="#/catalogue?type=manga">'+t('all_manga')+IC.arrow+'</a></div><div class="row four">'
     +SOON.map(s=>'<article class="card soon"><div class="c-img">'+cover({title:s.name,vol:null,style:s.style,a:s.a,b:s.b,img:s.img})+'<span class="pillb y">'+t('soon')+'</span></div><div class="c-body"><h3 class="c-t">'+esc(s.name)+'</h3></div></article>').join('')+'</div></div></section>':'';
   if(!ITEMS.length) return hero+marquee()+emptyState();
-  return hero+marquee()+stmtSec()
+  return hero+stmtSec()
    +rowSec('sec_popular',popular,{href:'#/catalogue',tag:'tag_popular',title:'all_popular'},'paper')
     +(HOMESEC.promo?rowSec('sec_promo',pick(i=>i.old&&+i.s.stock>0),{href:'#/catalogue?promo=1',tag:'tag_promo',title:'all_promo'}):'')
    +(HOMESEC.manga?rowSec('sec_manga',pick(i=>i.s.type==='manga'),{href:'#/catalogue?type=manga',tag:'tag_manga',title:'all_manga'}):'')
@@ -2221,12 +2269,11 @@ function viewCatalogue(){
    +'<div class="cat-side"><div class="sbar">'+IC.search+'<input type="search" id="cq" value="'+esc(F.q)+'" placeholder="'+t('cq_ph')+'" aria-label="'+t('cq_ph')+'" autocomplete="off"></div>'
    +'<p class="cat-desc">'+esc(t(gd?'cat_sub_g':'cat_sub'))+'</p></div></div>'
    +'<div class="cat-tools"><nav class="ctabs" aria-label="'+esc(t('cat_title'))+'">'+tabs.map(x=>'<a href="'+x[1]+'"'+(cur(x[0])?' aria-current="page"':'')+'>'+esc(x[2])+'</a>').join('')+'</nav>'
-   +'<select class="sel" id="csort" aria-label="'+t('sort_aria')+'">'+sortOpts+'</select></div>'
-   +'<div class="fbar">'
    +'<div class="fbar-act"><details class="fpanel" id="fpanel"><summary>'+t('filters')+'<span class="fcount" id="fcount">0</span>'+IC.down+'</summary>'
     +'<div class="fpanel-b">'
      +'<div class="fpanel-h"><b>'+t('filters')+'</b><button class="fclose" type="button" id="fclose" aria-label="'+t('sm_close')+'"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
      +'<div class="fcol">'
+      +'<div><h3 class="fg-t">'+t('sort_aria')+'</h3><select class="sel" style="width:100%" id="csort" aria-label="'+t('sort_aria')+'">'+sortOpts+'</select></div>'
       +'<div><h3 class="fg-t">'+t('genre')+'</h3><div class="chips">'+DEMOS.map(g=>chip('genre',g,t('g_'+g))).join('')+GENRES.map(g=>chip('genre',g,t('g_'+g))).join('')+'</div></div>'
      +'</div>'
      +'<div class="fcol">'
