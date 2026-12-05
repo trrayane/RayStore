@@ -63,7 +63,7 @@ app.use('/api/stock', stockRoutes);
 
 app.get('/api/health', async (req, res) => {
   try {
-    await dbReady;
+    await dbReady();
     await query('SELECT 1');
     res.json({ ok: true, db: 'up', ts: Date.now() });
   } catch (e) {
@@ -326,7 +326,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: err.message || 'Erreur serveur' });
 });
 
-dbReady.catch((e) => console.error('[db] démarrage:', e && e.message));
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`✅ Raystore backend lancé sur http://localhost:${PORT}`);

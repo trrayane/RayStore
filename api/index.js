@@ -3,7 +3,7 @@ const { ready } = require('../db');
 
 module.exports = async (req, res) => {
   try {
-    await ready;
+    await ready();
   } catch (err) {
     console.error('[api] Base de données indisponible:', err && err.message);
     res.statusCode = 503;
