@@ -1478,6 +1478,68 @@ html[dir="rtl"] .row>*{direction:rtl}
 .foot-mark{font-family:var(--disp);text-transform:uppercase;color:var(--hot);font-size:clamp(90px,24vw,420px);line-height:.8;text-align:center;letter-spacing:.01em;padding:0 var(--pad) clamp(8px,2vw,24px);white-space:nowrap;overflow:hidden;user-select:none}
 .fpanel>summary{background:var(--mag);border-color:var(--mag);color:#fff;border-radius:2px;font-size:20px;font-weight:400;letter-spacing:.04em;text-transform:uppercase}
 .fpanel>summary:hover{border-color:var(--hot)}
+/* Hero : titre à gauche, texte + bouton à droite, bande de couvertures N&B */
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,340px);align-items:end;gap:clamp(20px,3vw,48px)}
+.hero-side{display:grid;gap:18px;justify-items:start;padding-bottom:.8em}
+.hero-side .hero-sub{margin:0;font-size:15px;color:var(--muted);max-width:none}
+.fc{left:calc(50% + var(--dx)*var(--cw)*1.2);top:calc(var(--dy)*var(--cw)*.28);filter:grayscale(1) contrast(1.15)}
+.fc[data-slot="3"],.fc:hover{filter:none}
+.fan{height:calc(var(--cw)*1.5)}
+/* Bords de papier déchiré (haut et bas) */
+.torn{position:relative;z-index:1;margin-block:-18px;clip-path:polygon(0 18px,5% 4px,11% 16px,17% 2px,24% 14px,31% 0,38% 15px,45% 3px,52% 16px,59% 1px,66% 14px,73% 3px,80% 17px,87% 2px,94% 13px,100% 0,100% calc(100% - 16px),95% 100%,88% calc(100% - 14px),81% calc(100% - 2px),74% calc(100% - 17px),67% calc(100% - 3px),60% calc(100% - 15px),53% 100%,46% calc(100% - 14px),39% calc(100% - 2px),32% calc(100% - 16px),25% 100%,18% calc(100% - 13px),11% calc(100% - 1px),4% calc(100% - 15px),0 100%)}
+.torn>.sec-in{padding-top:clamp(64px,7vw,104px);padding-bottom:clamp(64px,7vw,104px)}
+/* Bloc « large sélection » */
+.stmt{background:#1d1d1d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E")}
+.stmt .sec-in{position:relative;text-align:center}
+.stmt-t{font-family:var(--disp);text-transform:uppercase;font-size:clamp(38px,6vw,92px);line-height:.95;max-width:13em;margin-inline:auto;position:relative;z-index:1}
+.stmt-t em{font-style:italic;display:inline-block;transform:skewX(-6deg)}
+.stmt-t .w0{color:var(--hot)}.stmt-t .w1{color:#ffd23f}.stmt-t .w2{color:#5ec8ff}.stmt-t .w3{color:#ff7ab6}
+.stmt-p{position:absolute;width:clamp(70px,9vw,130px);border:3px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.6);display:block}
+.stmt-p.p0{left:4%;top:16%;transform:rotate(-9deg)}.stmt-p.p1{right:5%;top:10%;transform:rotate(8deg)}.stmt-p.p2{right:12%;bottom:8%;transform:rotate(-5deg)}
+/* Sections affiche : papier blanc / orange */
+.sec.paper{background:#f4f1ec;--ink:#111;--muted:#4d4d4d;--line:#d9d4cc;--hi:#ebe7e0;color:#111}
+.sec.paper .sec-h{color:#d63d12}
+.sec.paper .c-ser{color:#b83310}
+.sec.hot{background:var(--hot);--ink:#0d0d0d;--muted:#2b1208;--line:rgba(0,0,0,.2);--hi:rgba(0,0,0,.08);color:#0d0d0d}
+.sec.hot .sec-h{color:#fff}
+.sec.hot .c-ser{color:#0d0d0d}
+.sec.hot .btn,.sec.paper .btn{background:#0d0d0d;color:#fff}
+.sec.paper .rb,.sec.hot .rb{color:#111}
+.sec-top{align-items:flex-end}
+.sec-side{display:grid;gap:14px;justify-items:start;max-width:340px;font-size:15px}
+.sec-h2{margin-top:clamp(16px,2vw,28px);text-align:end}
+/* Catalogue : titre géant à gauche, recherche + texte à droite, onglets */
+.cat-head{align-items:flex-end;flex-wrap:nowrap}
+.cat-side{display:grid;gap:22px;width:min(420px,40%);padding-bottom:12px}
+.cat-side .sbar input{background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0}
+.cat-desc{font-size:14px!important;color:var(--muted)}
+.cat-tools{gap:20px}
+.ctabs{display:flex;gap:clamp(14px,2.2vw,32px);flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.ctabs::-webkit-scrollbar{display:none}
+.ctabs a{font-family:var(--disp);font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-decoration:none;white-space:nowrap;padding:6px 0;border-bottom:3px solid transparent}
+.ctabs a:hover{color:var(--ink)}
+.ctabs a[aria-current="page"]{color:var(--ink);border-color:var(--hot)}
+/* Pagination carrée */
+.pager{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:44px;flex-wrap:wrap}
+.pg{min-width:44px;height:44px;border:2px solid var(--line);background:transparent;color:var(--ink);font-family:var(--disp);font-size:20px;cursor:pointer;border-radius:2px}
+.pg:hover:not(:disabled){border-color:var(--hot);color:var(--hot)}
+.pg[aria-current="page"]{background:var(--hot);border-color:var(--hot);color:#0d0d0d}
+.pg:disabled{opacity:.35;cursor:default}
+.pg:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.pg-gap{color:var(--muted);padding:0 4px}
+/* Mobile */
+@media (max-width:767px){
+  .hero-in{grid-template-columns:1fr}
+  .hero-side{padding-bottom:0}
+  .hero-h1{font-size:clamp(56px,17vw,96px)}
+  .sec-top{flex-direction:column;align-items:flex-start}
+  .sec-h2{text-align:start}
+  .cat-head{flex-direction:column;align-items:stretch}
+  .cat-side{width:100%}
+  .cat-head h1{font-size:clamp(64px,22vw,120px)}
+  .stmt-p{display:none}
+  .torn{margin-block:-10px}
+}
 @media (prefers-reduced-motion:reduce){.card .c-img{transition:none}}
 
 </style>
@@ -1611,6 +1673,9 @@ fr:{
   nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', nav_promo:'Promos', a_menu:'Navigation',
   a_search:'Rechercher', a_fav:'Favoris', a_cart:'Panier', a_lang:'العربية', lang_btn:'AR', a_wa:'Nous écrire sur WhatsApp', a_theme:'Changer de thème', f_admin:'Administration', m_ref:'Réf.',
   h1_a:'Tes', h1_b:'livrés en Algérie', h1_sr:'Tes manga, manhwa, novels et goodies livrés en Algérie', hero_cta:'Explorer la collection',
+  hero_sub:'Mangas, manhwas, novels et goodies officiels importés, livrés partout en Algérie. Paiement à la livraison, confirmation sur WhatsApp.',
+  stmt:'On a une large *sélection* de goodies, dont des *figurines*, *peluches*, *porte-clés* et des *accessoires*',
+  sec_more:'Voir plus', pg_nav:'Pages', pg_prev:'Page précédente', pg_next:'Page suivante', tab_all:'Tout',
   mq:'Volumes officiels|Livraison dans les 69 wilayas|Paiement à la livraison|Confirmation sur WhatsApp',
   sec_popular:'Séries populaires', sec_promo:'Promotions', sec_soon:'Prochaines sorties', sec_manga:'Nouveaux mangas', sec_manhwa:'Nouveaux manhwas', sec_novel:'Nouveaux novels',
   all_popular:'Voir toutes les séries', all_promo:'Voir toutes les promos', all_manga:'Voir tous les mangas', all_manhwa:'Voir tous les manhwas', all_novel:'Voir tous les novels',
@@ -1647,6 +1712,9 @@ ar:{
   nav_catalogue:'الكتالوج', nav_manga:'مانجا', nav_manhwa:'مانهوا', nav_novel:'روايات', nav_promo:'العروض', a_menu:'التنقل',
   a_search:'بحث', a_fav:'المفضلة', a_cart:'السلة', a_lang:'Français', lang_btn:'FR', a_wa:'راسلنا على واتساب', a_theme:'تغيير المظهر', f_admin:'الإدارة', m_ref:'المرجع',
   h1_a:'', h1_b:'تصلك في الجزائر', h1_sr:'مانجا ومانهوا وروايات ومقتنيات تصلك في الجزائر', hero_cta:'استكشف المجموعة',
+  hero_sub:'مانجا، مانهوا، روايات ومقتنيات أصلية مستوردة، تُوصَل إلى كل الجزائر. الدفع عند الاستلام والتأكيد عبر واتساب.',
+  stmt:'لدينا *تشكيلة* واسعة من المقتنيات: *مجسمات*، *دمى قطنية*، *ميداليات مفاتيح* و*إكسسوارات*',
+  sec_more:'عرض المزيد', pg_nav:'الصفحات', pg_prev:'الصفحة السابقة', pg_next:'الصفحة التالية', tab_all:'الكل',
   mq:'مجلدات أصلية|توصيل إلى 69 ولاية|الدفع عند الاستلام|التأكيد عبر واتساب',
   sec_popular:'سلاسل رائجة', sec_promo:'العروض', sec_soon:'قريبًا', sec_manga:'مانجا جديدة', sec_manhwa:'مانهوا جديدة', sec_novel:'روايات جديدة',
   all_popular:'كل السلاسل', all_promo:'كل العروض', all_manga:'كل المانجا', all_manhwa:'كل المانهوا', all_novel:'كل الروايات',
@@ -1981,8 +2049,23 @@ function allCard(href,tagK,titleK,items){
    +'<a class="card" href="'+href+'"><div class="all-img"><div class="ghost">'+itemCover(a)+'</div><span class="circ">'+IC.arrow+'</span><span class="all-l">'+esc(t(titleK))+'</span></div>'
    +'<div class="c-body"><p class="c-ser">'+t(tagK)+'</p><p class="c-note">'+t('all_note')+'</p></div></a></div>';
 }
-function rowSec(secK,items,all){
+/* Bloc « large sélection » : mots entre *étoiles* mis en couleur, petites couvertures inclinées */
+function stmtSec(){
+  const words=esc(t('stmt')).split('*').map((x,i)=>i%2?'<em class="w'+((i>>1)%4)+'">'+x+'</em>':x).join('');
+  const pics=ITEMS.filter(i=>isGood(i.s.type)&&+i.s.stock>0).slice(0,3);
+  return '<section class="sec stmt torn"><div class="sec-in pad w-lg"><p class="stmt-t">'+words+'</p>'
+    +pics.map((it,i)=>'<a class="stmt-p p'+i+'" href="#/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it)+'</a>').join('')+'</div></section>';
+}
+function rowSec(secK,items,all,tone){
   if(!items.length) return '';
+  if(tone){
+    /* Section claire/orange façon affiche : titre coupé autour de la rangée + texte + bouton */
+    const full=t(secK), sp=full.indexOf(' '), top=sp>0?full.slice(0,sp):full, bot=sp>0?full.slice(sp+1):'';
+    return '<section class="sec '+tone+' torn"><div class="sec-in pad w-xl"><div class="sec-top"><h2 class="sec-h" aria-label="'+esc(full)+'">'+esc(top)+'</h2>'
+      +'<div class="sec-side"><p>'+esc(t(all.tag==='tag_goods'?'all_note_g':'all_note'))+'</p><a class="btn" href="'+all.href+'">'+esc(t('sec_more'))+IC.arrow+'</a></div></div>'
+      +'<div class="row">'+items.map(card).join('')+'</div>'
+      +(bot?'<p class="sec-h sec-h2" aria-hidden="true">'+esc(bot)+'</p>':'')+'</div></section>';
+  }
   /* Les rangées sont forcées en LTR (même en arabe) : l'ordre DOM est donc
      toujours gauche→droite, la carte "voir tout" reste à la fin (à droite). */
   const seeAll=allCard(all.href,all.tag,all.title,items), cards=items.map(card).join('');
@@ -2055,7 +2138,7 @@ function viewHome(){
    const fan=fp.length?'<div class="fan">'+fp.map((it,i)=>{ const f=SLOTS[idx[i]]; return '<div class="fc" data-slot="'+idx[i]+'" data-id="'+esc(it.id)+'" role="button" tabindex="0" aria-label="'+esc(itemTitle(it))+'" style="--dx:'+f[0]+';--dy:'+f[1]+';--r:'+f[2]+'deg;--z:'+f[3]+'">'+itemCover(it,1)+'</div>'; }).join('')+'</div>':'';
   const hero='<section class="hero">'
     +'<div class="hero-in pad"><h1 class="hero-h1"><span class="sr">'+esc(t('h1_sr'))+'</span><span aria-hidden="true">'+(a?esc(a)+' ':'')+'<span class="flip" id="flipw">'+esc(t(FLIP_WORDS[0]))+'</span><br>'+esc(t('h1_b'))+'</span></h1>'
-    +'<a class="btn" style="margin-top:clamp(16px,2vw,26px)" href="#/catalogue">'+t('hero_cta')+IC.arrow+'</a></div>'+fan+'</section>';
+    +'<div class="hero-side"><p class="hero-sub">'+esc(t('hero_sub'))+'</p><a class="btn" href="#/catalogue">'+t('hero_cta')+IC.arrow+'</a></div></div>'+fan+'</section>';
   const pick=(fn,n=4)=>ITEMS.filter(fn).slice(0,n);
   const pickGoods=(n=4)=>ITEMS.filter(i=>isGood(i.s.type)).slice(0,n);
   const inStock=it=>it&&+it.s.stock>0;
@@ -2067,13 +2150,13 @@ function viewHome(){
   const soon=SOON.length?'<section class="sec"><div class="sec-in pad w-lg"><div class="sec-top"><h2 class="sec-h">'+t('sec_soon')+'</h2><a class="lnk" href="#/catalogue?type=manga">'+t('all_manga')+IC.arrow+'</a></div><div class="row four">'
     +SOON.map(s=>'<article class="card soon"><div class="c-img">'+cover({title:s.name,vol:null,style:s.style,a:s.a,b:s.b,img:s.img})+'<span class="pillb y">'+t('soon')+'</span></div><div class="c-body"><h3 class="c-t">'+esc(s.name)+'</h3></div></article>').join('')+'</div></div></section>':'';
   if(!ITEMS.length) return hero+marquee()+emptyState();
-  return hero+marquee()
-   +rowSec('sec_popular',popular,{href:'#/catalogue',tag:'tag_popular',title:'all_popular'})
+  return hero+marquee()+stmtSec()
+   +rowSec('sec_popular',popular,{href:'#/catalogue',tag:'tag_popular',title:'all_popular'},'paper')
     +(HOMESEC.promo?rowSec('sec_promo',pick(i=>i.old&&+i.s.stock>0),{href:'#/catalogue?promo=1',tag:'tag_promo',title:'all_promo'}):'')
    +(HOMESEC.manga?rowSec('sec_manga',pick(i=>i.s.type==='manga'),{href:'#/catalogue?type=manga',tag:'tag_manga',title:'all_manga'}):'')
    +(HOMESEC.manhwa?rowSec('sec_manhwa',pick(i=>i.s.type==='manhwa'),{href:'#/catalogue?type=manhwa',tag:'tag_manhwa',title:'all_manhwa'}):'')
    +(HOMESEC.novel?rowSec('sec_novel',pick(i=>i.s.type==='novel'),{href:'#/catalogue?type=novel',tag:'tag_novel',title:'all_novel'}):'')
-   +(HOMESEC.goods?rowSec('sec_goods',pickGoods(),{href:'#/catalogue?type=goods',tag:'tag_goods',title:'all_goods'}):'');
+   +(HOMESEC.goods?rowSec('sec_goods',pickGoods(),{href:'#/catalogue?type=goods',tag:'tag_goods',title:'all_goods'},'hot'):'');
 }
 /* Mot qui se retourne dans le titre du hero */
 function startFlip(){
@@ -2122,8 +2205,13 @@ function catHead(){
 function viewCatalogue(){
   const sortOpts=['new','lo','hi','az'].map(s=>'<option value="'+s+'"'+(F.sort===s?' selected':'')+'>'+t('sort_'+s)+'</option>').join('');
   const serOpts='<option value="all">'+t('all_series')+'</option>'+SERIES.map(s=>'<option value="'+s.k+'"'+(F.series===s.k?' selected':'')+'>'+esc(s.name)+'</option>').join('');
-  return '<section class="page pad w-xl"><div class="cat-head"><div><h1 id="chTitle">'+catHead().title+'</h1><p class="sr" aria-live="polite"><b id="ccount"></b></p></div></div>'
-   +'<div class="cat-tools"><div class="sbar">'+IC.search+'<input type="search" id="cq" value="'+esc(F.q)+'" placeholder="'+t('cq_ph')+'" aria-label="'+t('cq_ph')+'" autocomplete="off"></div>'
+  const gd=F.type==='goods'||isGood(F.type);
+  const tabs=[['all','#/catalogue',t('tab_all')],['manga','#/catalogue?type=manga',t('nav_manga')],['manhwa','#/catalogue?type=manhwa',t('nav_manhwa')],['novel','#/catalogue?type=novel',t('nav_novel')],['goods','#/catalogue?type=goods',t('ty_goods')],['promo','#/catalogue?promo=1',t('nav_promo')]];
+  const cur=k=>k==='promo'?F.promo:(F.promo?false:(k==='goods'?gd:(k==='all'?F.type==='all':F.type===k)));
+  return '<section class="page pad w-xl"><div class="cat-head"><div><h1 id="chTitle">'+catHead().title+'</h1><p class="sr" aria-live="polite"><b id="ccount"></b></p></div>'
+   +'<div class="cat-side"><div class="sbar">'+IC.search+'<input type="search" id="cq" value="'+esc(F.q)+'" placeholder="'+t('cq_ph')+'" aria-label="'+t('cq_ph')+'" autocomplete="off"></div>'
+   +'<p class="cat-desc">'+esc(t(gd?'cat_sub_g':'cat_sub'))+'</p></div></div>'
+   +'<div class="cat-tools"><nav class="ctabs" aria-label="'+esc(t('cat_title'))+'">'+tabs.map(x=>'<a href="'+x[1]+'"'+(cur(x[0])?' aria-current="page"':'')+'>'+esc(x[2])+'</a>').join('')+'</nav>'
    +'<select class="sel" id="csort" aria-label="'+t('sort_aria')+'">'+sortOpts+'</select></div>'
    +'<div class="fbar">'
    +'<div class="fbar-act"><details class="fpanel" id="fpanel"><summary>'+t('filters')+'<span class="fcount" id="fcount">0</span>'+IC.down+'</summary>'
@@ -2139,7 +2227,7 @@ function viewCatalogue(){
      +'</div>'
     +'</div></details>'
    +'<button class="fclear" type="button" id="freset">'+t('reset')+'</button></div></div>'
-   +'<div class="cat-body"><div class="grid" id="cgrid"></div><div class="more" id="cmoreW"><button class="btn soft" type="button" id="cmore">'+t('load_more')+'</button></div></div>'
+   +'<div class="cat-body"><div class="grid" id="cgrid"></div><nav class="pager" id="cpager" aria-label="'+esc(t('pg_nav'))+'"></nav></div>'
    +'</section>';
 }
 /* Aucun produit (serveur injoignable et pas de cache) : état vide propre. */
@@ -2158,7 +2246,9 @@ function activeChips(){
   return a;
 }
 function syncCat(){
-  const list=filtered(), shown=list.slice(0,F.page*PAGE);
+  const list=filtered(), pages=Math.max(1,Math.ceil(list.length/PAGE));
+  if(F.page>pages) F.page=pages;
+  const shown=list.slice((F.page-1)*PAGE,F.page*PAGE);
   { const h=catHead(), ti=$('#chTitle');
     if(ti) ti.textContent=h.title; }
   $('#ccount').textContent='('+list.length+' '+t('found')+')';
@@ -2169,7 +2259,13 @@ function syncCat(){
     b.setAttribute(k==='promo'?'aria-checked':'aria-pressed',String(on));
   });
   $('#cgrid').innerHTML=shown.length?shown.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><h2>'+t('no_res')+'</h2><button class="btn ghost" type="button" id="creset2">'+t('reset')+'</button></div>';
-  $('#cmoreW').hidden=shown.length>=list.length;
+  const pg=$('#cpager');
+  if(pg){
+    const b=(n,lbl,aria,dis)=>'<button type="button" class="pg" data-pg="'+n+'"'+(aria?' aria-label="'+esc(aria)+'"':'')+(n===F.page&&!aria?' aria-current="page"':'')+(dis?' disabled':'')+'>'+lbl+'</button>';
+    let h='';
+    for(let n=1;n<=pages;n++) if(n===1||n===pages||Math.abs(n-F.page)<=1) h+=b(n,n); else if(!h.endsWith('…</span>')) h+='<span class="pg-gap" aria-hidden="true">…</span>';
+    pg.innerHTML=pages>1?b(F.page-1,'\u2039',t('pg_prev'),F.page===1)+h+b(F.page+1,'\u203a',t('pg_next'),F.page===pages):'';
+  }
   const v1=$('#rmin'), v2=$('#rmax');
   if(v1&&v2){ v1.value=F.min; v2.value=F.max; }
   const ac=activeChips(), fc=$('#fcount'), fp=$('#fpanel');
@@ -3269,7 +3365,7 @@ app.addEventListener('click',e=>{
   }
   if(e.target.closest('#freset')||e.target.closest('#creset2')){ F=newF({}); render(); return; }
   if(e.target.closest('#fclose')){ const p=$('#fpanel'); if(p) p.removeAttribute('open'); return; }
-  if(e.target.closest('#cmore')){ F.page++; return syncCat(); }
+  { const p=e.target.closest('[data-pg]'); if(p&&!p.disabled){ F.page=+p.dataset.pg; syncCat(); const g=$('.cat-tools'); if(g) g.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); return; } }
 });
 app.addEventListener('input',e=>{
   if(e.target.id==='cq'){ F.q=e.target.value; F.page=1; syncCat(); }
