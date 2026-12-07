@@ -15,6 +15,7 @@ const exportRoutes = require('./routes/export');
 const stockRoutes = require('./routes/stock');
 const { rateLimit } = require('./middleware/ratelimit');
 const { ready: dbReady, query } = require('./db');
+const { autoMigrate } = require('./auto_migrate');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -342,6 +343,7 @@ app.use((err, req, res, next) => {
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`✅ Raystore backend lancé sur http://localhost:${PORT}`);
+    dbReady().then(() => autoMigrate()).catch(() => {});
   });
 }
 

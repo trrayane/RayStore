@@ -1,5 +1,6 @@
 const app = require('../server');
 const { ready } = require('../db');
+const { autoMigrate } = require('../auto_migrate');
 
 module.exports = async (req, res) => {
   try {
@@ -10,5 +11,6 @@ module.exports = async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({ error: 'Service temporairement indisponible' }));
   }
+  autoMigrate().catch(() => {});
   return app(req, res);
 };

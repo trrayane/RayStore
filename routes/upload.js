@@ -113,12 +113,13 @@ router.get('/', authRequired, async (req, res) => {
    réécrit toutes les références (series, soon, orders). Idempotent : les lignes
    déjà migrées ne sont plus traitées. Budget limité par appel pour éviter de
    dépasser le temps d'exécution d'une fonction Vercel. */
-router.post('/migrate', authRequired, async (req, res) => {
-  try {
-    if (!cd.client || !cd.ready()) {
-      return res.status(400).json({ error: 'Cloudinary non configuré (CLOUDINARY_* manquants).' });
-    }
-    const MAX = Math.min(Math.max(parseInt(req.query.limit, 10) || 40, 1), 100);
+async function migrateLegacyImages(limit) {
+  if (!cd.client || !cd.ready()) {
+    const err = new Error('Cloudinary non configuré (CLOUDINARY_* manquants).');
+    err.status = 400;
+    throw err;
+  }
+  const MAX = Math.min(Math.max(parseInt(limit, 10) || 40, 1), 100);
     let migrated = 0, failed = 0;
     const errors = [];
 
@@ -180,7 +181,7 @@ router.post('/migrate', authRequired, async (req, res) => {
     const remB64 = Number((await query("SELECT COUNT(*) AS c FROM series WHERE img LIKE 'data:%' OR art LIKE 'data:%'")).rows[0].c) || 0;
     const remaining = remUploads + remB64;
     const invalidKey = failed > 0 && migrated === 0 && errors.some((e) => /unknown api[_ ]?key/i.test(e));
-    res.json({
+    return {
       ok: !invalidKey,
       migrated,
       failed,
@@ -188,10 +189,15 @@ router.post('/migrate', authRequired, async (req, res) => {
       done: remaining === 0,
       errors,
       hint: invalidKey ? 'Clés Cloudinary invalides : régénérez l\'API key/secret dans la console Cloudinary puis redéployez.' : undefined
-    });
+    };
+}
+
+router.post('/migrate', authRequired, async (req, res) => {
+  try {
+    res.json(await migrateLegacyImages(req.query.limit));
   } catch (err) {
     console.error('Migration images error:', err);
-    res.status(500).json({ error: err.message || 'Erreur serveur' });
+    res.status(err.status || 500).json({ error: err.message || 'Erreur serveur' });
   }
 });
 
@@ -215,4 +221,5 @@ router.delete('/:id', authRequired, async (req, res) => {
   }
 });
 
+router.migrateLegacyImages = migrateLegacyImages;
 module.exports = router;

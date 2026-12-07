@@ -2381,7 +2381,7 @@ async function syncOrders(){
     saveOrders();
   }catch(x){}
 }
-const AD={q:'',type:'all',ost:'all',sel:{},ptype:'all'};
+const AD={q:'',type:'all',stock:'all',ost:'all',sel:{},ptype:'all'};
 let CARR=null, CARR_P=null, PX=null, MOV=null, MOV_K='', amO='';
 function ensureCarr(){
   if(CARR) return Promise.resolve(CARR);
@@ -2633,7 +2633,9 @@ function ordersCSV(){
 /* ---- Produits ---- */
 function prodRows(){
   const q=AD.q.trim();
-  const l=SERIES.filter(s=>(AD.type==='all'||s.type===AD.type)&&(!q||qHit(serHay(s),q)));
+  const l=SERIES.filter(s=>(AD.type==='all'||s.type===AD.type)
+    &&(AD.stock==='all'||(AD.stock==='in'?s.stock>0:s.stock<=0))
+    &&(!q||qHit(serHay(s),q)));
    if(!l.length) return '<tr><td colspan="9"><p class="a-empty">Aucune série trouvée.</p></td></tr>';
    return l.map(s=>'<tr><td>'+serThumb(s)+'</td><td class="pn"><b>'+esc(s.name)+'</b><br><small class="mut">'+esc(s.author||'—')+'</small></td><td data-l="Type">'+esc(I18N.fr['ty_'+s.type])+'</td><td data-l="Langue">'+esc(I18N.fr['lang_'+s.lang]||'—')+'</td>'
     +'<td data-l="Prix">'+(s.old?'<s>'+fmtA(s.old)+'</s><br>':'')+'<b>'+fmtA(s.price)+'</b></td><td data-l="Volumes">'+s.vols.length+' <small class="mut">('+esc(volsTxt(s.vols))+')</small></td>'
@@ -2642,9 +2644,10 @@ function prodRows(){
     +'<td class="pa"><div class="acts"><a class="btn soft sm" href="#/admin/edit/'+esc(s.k)+'">Modifier</a><button class="btn soft sm" type="button" data-a="dup" data-k="'+esc(s.k)+'">Dupliquer</button><button class="btn danger sm" type="button" data-a="del" data-k="'+esc(s.k)+'">Supprimer</button></div></td></tr>').join('');
 }
 function admProducts(){
-  return '<div class="a-top"><div><h1 class="a-h">Produits</h1><p class="a-sub">Séries et volumes affichés dans la boutique.</p></div><div class="a-acts"><button class="btn soft sm" type="button" data-a="migrate-imgs" title="Déplacer les images stockées en base vers Cloudinary">Migrer images</button><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a></div></div>'
+  return '<div class="a-top"><div><h1 class="a-h">Produits</h1><p class="a-sub">Séries et volumes affichés dans la boutique.</p></div><div class="a-acts"><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a></div></div>'
    +'<div class="tool"><div class="scry big" data-state="'+(AD.q?'open':'closed')+'"><div class="scry-field"><div class="scry-pane"><input type="search" id="aq" value="'+esc(AD.q)+'" placeholder="Rechercher une série ou un auteur…" aria-label="Rechercher" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="'+(AD.q?'true':'false')+'"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
-   +'<select class="sel" id="atype" aria-label="Filtrer par type"><option value="all">Tous les types</option>'+TYPES.map(k=>'<option value="'+k+'"'+(AD.type===k?' selected':'')+'>'+I18N.fr['ty_'+k]+'</option>').join('')+'</select></div>'
+   +'<select class="sel" id="atype" aria-label="Filtrer par type"><option value="all">Tous les types</option>'+TYPES.map(k=>'<option value="'+k+'"'+(AD.type===k?' selected':'')+'>'+I18N.fr['ty_'+k]+'</option>').join('')+'</select>'
+   +'<select class="sel" id="astock" aria-label="Filtrer par stock"><option value="all"'+(AD.stock==='all'?' selected':'')+'>Tout le stock</option><option value="in"'+(AD.stock==='in'?' selected':'')+'>En stock</option><option value="out"'+(AD.stock==='out'?' selected':'')+'>Épuisés</option></select></div>'
    +'<div class="tw cards"><table class="t"><thead><tr><th><span class="sr">Couverture</span></th><th>Série</th><th>Type</th><th>Langue</th><th>Prix</th><th>Volumes</th><th>Stock</th><th>Vedette</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="atb">'+prodRows()+'</tbody></table></div>';
 }
 function imgField(name,label,hint,val){
@@ -2920,17 +2923,6 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='clear-img'){ setImg(b.dataset.fld,''); return; }
-  if(a==='migrate-imgs'){
-    const lbl=b.textContent; let total=0;
-    const step=()=>apiReq('/api/upload/migrate?limit=40',{method:'POST',auth:true,timeout:120000}).then(d=>{
-      if(!d||d.ok===false){ toast((d&&(d.hint||d.error))||'Migration impossible'); b.disabled=false; b.textContent=lbl; return; }
-      total+=(d.migrated||0);
-      if(d.remaining>0){ b.textContent='Migration… '+total+' ('+d.remaining+' restantes)'; return step(); }
-      toast('Images migrées vers Cloudinary : '+total);
-      bootSync().catch(()=>{}).then(()=>{ b.disabled=false; b.textContent=lbl; });
-    }).catch(err=>{ toast((err.body&&(err.body.hint||err.body.error))||err.message||'Erreur migration'); b.disabled=false; b.textContent=lbl; });
-    b.disabled=true; b.textContent='Migration…'; step(); return;
-  }
   if(a==='promo-all'){ const all=SERIES.every(s=>AD.sel[s.k]); SERIES.forEach(s=>{ AD.sel[s.k]=!all; }); render(); return; }
   if(a==='promo-apply'){
     const p=parseInt($('#ppct').value,10), ks=promoKeys();
@@ -3039,6 +3031,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.aStatus){ const o=orders.find(x=>x.id===el.dataset.aStatus); if(o){ o.status=el.value; saveOrders(); render(); toast('Statut mis à jour'); if(o._srvId){ apiReq('/api/orders/'+encodeURIComponent(o._srvId)+'/status',{method:'PATCH',auth:true,body:{status:o.status,notes:o.notes||''}}).catch(()=>toast('Statut non synchronisé avec le serveur')); } } return; }
   if(el.dataset.aSel!==undefined){ AD.sel[el.dataset.aSel]=el.checked; return; }
   if(el.id==='atype'){ AD.type=el.value; $('#atb').innerHTML=prodRows(); return; }
+  if(el.id==='astock'){ AD.stock=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.dataset.aFile){
     const f=el.files&&el.files[0], name=el.dataset.aFile; if(!f) return;
     const maxW=name==='art'?1200:1000, type=name==='art'?'image/webp':'image/jpeg';
