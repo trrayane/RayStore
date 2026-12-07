@@ -25,9 +25,9 @@ function normSeries(s = {}) {
   const oldv = Number(s.old) > price ? Number(s.old) : 0;
   const style = TYPES.includes(s.style) ? s.style : type;
   return {
-    k: String(s.k || '').trim(),
-    name: String(s.name || '').trim(),
-    short: s.short || '',
+    k: String(s.k || '').trim().slice(0, 120),
+    name: String(s.name || '').trim().slice(0, 300),
+    short: String(s.short || '').trim().slice(0, 200),
     type,
     lang,
     genres,
@@ -39,10 +39,10 @@ function normSeries(s = {}) {
     b: hex(s.b),
     label: s.label === 'book' ? 'book' : '',
     feat: !!s.feat,
-    img: s.img || '',
-    art: s.art || '',
-    author: s.author || '',
-    desc: s.desc || '',
+    img: String(s.img || '').slice(0, 4000000),
+    art: String(s.art || '').slice(0, 4000000),
+    author: String(s.author || '').trim().slice(0, 160),
+    desc: String(s.desc || '').slice(0, 8000),
     stock: (s.stock == null || s.stock === '') ? 99 : Math.max(0, Math.floor(Number(s.stock) || 0)),
     active: s.active === false ? false : true,
     sort_order: Number(s.sort_order) || 0
@@ -50,27 +50,39 @@ function normSeries(s = {}) {
 }
 
 router.get('/', async (req, res) => {
-  const result = await query(`SELECT k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order FROM series WHERE active=TRUE ORDER BY sort_order DESC, updated_at DESC, k ASC`);
-  res.json(result.rows.map((r) => ({ ...r, genres: safeParse(r.genres, []), vols: safeParse(r.vols, []), feat: !!r.feat, active: !!r.active, desc: r.description || '' })));
+  try {
+    const result = await query(`SELECT k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order FROM series WHERE active=TRUE ORDER BY sort_order DESC, updated_at DESC, k ASC`);
+    res.json(result.rows.map((r) => ({ ...r, genres: safeParse(r.genres, []), vols: safeParse(r.vols, []), feat: !!r.feat, active: !!r.active, desc: r.description || '' })));
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
 });
 
 router.get('/all', authRequired, async (req, res) => {
-  const result = await query(`SELECT k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order FROM series ORDER BY sort_order DESC, updated_at DESC, k ASC`);
-  res.json(result.rows.map((r) => ({ ...r, genres: safeParse(r.genres, []), vols: safeParse(r.vols, []), feat: !!r.feat, active: !!r.active, desc: r.description || '' })));
+  try {
+    const result = await query(`SELECT k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order FROM series ORDER BY sort_order DESC, updated_at DESC, k ASC`);
+    res.json(result.rows.map((r) => ({ ...r, genres: safeParse(r.genres, []), vols: safeParse(r.vols, []), feat: !!r.feat, active: !!r.active, desc: r.description || '' })));
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
 });
 
 router.post('/', authRequired, async (req, res) => {
-  const n = normSeries(req.body || {});
-  if (!n.k || !n.name) return res.status(400).json({ error: 'Clé (k) et nom requis' });
-  const exists = await query('SELECT k FROM series WHERE k=$1', [n.k]);
-  if (exists.rows.length > 0) return res.status(409).json({ error: 'Cette clé existe déjà' });
-  await query(
-    `INSERT INTO series (k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`,
-    [n.k, n.name, n.short, n.type, n.lang, safeStringify(n.genres), n.price, n.old, n.stock, safeStringify(n.vols), n.style, n.a, n.b, n.label, n.feat, n.img, n.art, n.author, n.desc, n.active, n.sort_order]
-  );
-  await logMovement(null, { k: n.k, name: n.name, delta: n.stock, stock_after: n.stock, reason: 'Création produit', ref: '' });
-  await checkStockAlert(n.k);
-  res.status(201).json({ success: true });
+  try {
+    const n = normSeries(req.body || {});
+    if (!n.k || !n.name) return res.status(400).json({ error: 'Clé (k) et nom requis' });
+    const exists = await query('SELECT k FROM series WHERE k=$1', [n.k]);
+    if (exists.rows.length > 0) return res.status(409).json({ error: 'Cette clé existe déjà' });
+    await query(
+      `INSERT INTO series (k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`,
+      [n.k, n.name, n.short, n.type, n.lang, safeStringify(n.genres), n.price, n.old, n.stock, safeStringify(n.vols), n.style, n.a, n.b, n.label, n.feat, n.img, n.art, n.author, n.desc, n.active, n.sort_order]
+    );
+    await logMovement(null, { k: n.k, name: n.name, delta: n.stock, stock_after: n.stock, reason: 'Création produit', ref: '' });
+    await checkStockAlert(n.k);
+    res.status(201).json({ success: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
 });
 
 router.put('/replace', authRequired, async (req, res) => {
@@ -112,34 +124,42 @@ router.put('/replace', authRequired, async (req, res) => {
 });
 
 router.put('/:k', authRequired, async (req, res) => {
-  const k = String(req.params.k || '').trim();
-  if (!k) return res.status(400).json({ error: 'Clé requise' });
-  const exists = await query('SELECT k, name, stock FROM series WHERE k=$1', [k]);
-  if (exists.rows.length === 0) return res.status(404).json({ error: 'Introuvable' });
-  const prevName = exists.rows[0].name;
-  const prevStock = Number(exists.rows[0].stock) || 0;
-  const n = normSeries({ ...req.body, k });
-  await query(
-    `UPDATE series SET name=$1,short=$2,type=$3,lang=$4,genres=$5,price=$6,old=$7,stock=$8,vols=$9,style=$10,a=$11,b=$12,label=$13,feat=$14,img=$15,art=$16,author=$17,description=$18,active=$19,sort_order=$20 WHERE k=$21`,
-    [n.name, n.short, n.type, n.lang, safeStringify(n.genres), n.price, n.old, n.stock, safeStringify(n.vols), n.style, n.a, n.b, n.label, n.feat, n.img, n.art, n.author, n.desc, n.active, n.sort_order, k]
-  );
-  if (prevStock !== n.stock) {
-    await logMovement(null, { k, name: n.name || prevName, delta: n.stock - prevStock, stock_after: n.stock, reason: 'Correction stock', ref: '' });
+  try {
+    const k = String(req.params.k || '').trim();
+    if (!k) return res.status(400).json({ error: 'Clé requise' });
+    const exists = await query('SELECT k, name, stock FROM series WHERE k=$1', [k]);
+    if (exists.rows.length === 0) return res.status(404).json({ error: 'Introuvable' });
+    const prevName = exists.rows[0].name;
+    const prevStock = Number(exists.rows[0].stock) || 0;
+    const n = normSeries({ ...req.body, k });
+    await query(
+      `UPDATE series SET name=$1,short=$2,type=$3,lang=$4,genres=$5,price=$6,old=$7,stock=$8,vols=$9,style=$10,a=$11,b=$12,label=$13,feat=$14,img=$15,art=$16,author=$17,description=$18,active=$19,sort_order=$20 WHERE k=$21`,
+      [n.name, n.short, n.type, n.lang, safeStringify(n.genres), n.price, n.old, n.stock, safeStringify(n.vols), n.style, n.a, n.b, n.label, n.feat, n.img, n.art, n.author, n.desc, n.active, n.sort_order, k]
+    );
+    if (prevStock !== n.stock) {
+      await logMovement(null, { k, name: n.name || prevName, delta: n.stock - prevStock, stock_after: n.stock, reason: 'Correction stock', ref: '' });
+    }
+    await checkStockAlert(k);
+    res.json({ success: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
   }
-  await checkStockAlert(k);
-  res.json({ success: true });
 });
 
 router.delete('/:k', authRequired, async (req, res) => {
-  const k = String(req.params.k || '').trim();
-  if (!k) return res.status(400).json({ error: 'Clé requise' });
-  const prev = await query('SELECT name, stock FROM series WHERE k=$1', [k]);
-  await query('DELETE FROM series WHERE k=$1', [k]);
-  if (prev.rows.length) {
-    const st = Number(prev.rows[0].stock) || 0;
-    if (st) await logMovement(null, { k, name: prev.rows[0].name, delta: -st, stock_after: 0, reason: 'Produit supprimé', ref: '' });
+  try {
+    const k = String(req.params.k || '').trim();
+    if (!k) return res.status(400).json({ error: 'Clé requise' });
+    const prev = await query('SELECT name, stock FROM series WHERE k=$1', [k]);
+    await query('DELETE FROM series WHERE k=$1', [k]);
+    if (prev.rows.length) {
+      const st = Number(prev.rows[0].stock) || 0;
+      if (st) await logMovement(null, { k, name: prev.rows[0].name, delta: -st, stock_after: 0, reason: 'Produit supprimé', ref: '' });
+    }
+    res.json({ success: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
   }
-  res.json({ success: true });
 });
 
 module.exports = router;

@@ -79,6 +79,11 @@ async function sendPhoto(l) {
       else if (/^p\//.test(u)) u = PUBLIC + '/' + u;
     }
     if (!/^https?:\/\//i.test(u)) return;
+    /* Image Cloudinary : on envoie une version compressée (format + qualité auto). */
+    if (u.indexOf('res.cloudinary.com/') >= 0 && u.indexOf('/image/upload/') >= 0) {
+      const p = u.split('/image/upload/');
+      if (p.length === 2) u = p[0] + '/image/upload/f_auto,q_auto,w_800,c_limit/' + p[1];
+    }
     // Direct URL: Telegram uploads the image itself (no second round trip on our side)
     url = u;
   }

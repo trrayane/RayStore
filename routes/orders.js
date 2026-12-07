@@ -18,6 +18,14 @@ const serKey = (l) => {
   if (!id) return '';
   return l && l.k ? id : id.slice(0, id.lastIndexOf('-'));
 };
+/* Une image de commande ne sert qu'à la notification Telegram : on ne garde
+   qu'une URL (jamais de base64, qui gonflerait la table orders). */
+function cleanOrderImg(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (/^https?:\/\//i.test(s) || /^\/[^\s"'<>]*$/.test(s)) return s.slice(0, 600);
+  return '';
+}
+
 function aggLines(lines) {
   const need = new Map();
   for (const l of Array.isArray(lines) ? lines : []) {
@@ -39,23 +47,31 @@ function buildWaUrl({ ref, storeWhatsapp, name, phone, wilaya, addr, shipMethod,
 }
 
 router.get('/', authRequired, async (req, res) => {
-  const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
-  const offset = Math.max(0, Number(req.query.offset) || 0);
-  const result = await query(`SELECT id, ref, name, phone, wilaya, com, addr, ship_method, ship_cost, sub_total, total, status, notes, wa_url, lines, carrier, tracking, tracking_status, label_url, created_at, updated_at FROM orders ORDER BY created_at DESC LIMIT $1 OFFSET $2`, [limit, offset]);
-  res.json(result.rows.map((r) => ({ ...r, ship_cost: Number(r.ship_cost), sub_total: Number(r.sub_total), total: Number(r.total), lines: safeParse(r.lines, []) })));
+  try {
+    const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+    const result = await query(`SELECT id, ref, name, phone, wilaya, com, addr, ship_method, ship_cost, sub_total, total, status, notes, wa_url, lines, carrier, tracking, tracking_status, label_url, created_at, updated_at FROM orders ORDER BY created_at DESC LIMIT $1 OFFSET $2`, [limit, offset]);
+    res.json(result.rows.map((r) => ({ ...r, ship_cost: Number(r.ship_cost), sub_total: Number(r.sub_total), total: Number(r.total), lines: safeParse(r.lines, []) })));
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
 });
 
 router.get('/stats', authRequired, async (req, res) => {
-  const total = (await query('SELECT COUNT(*) as c FROM orders')).rows[0].c || 0;
-  const newc = (await query("SELECT COUNT(*) as c FROM orders WHERE status='new'")).rows[0].c || 0;
-  const conf = (await query("SELECT COUNT(*) as c FROM orders WHERE status='confirmed'")).rows[0].c || 0;
-  const ship = (await query("SELECT COUNT(*) as c FROM orders WHERE status='shipped'")).rows[0].c || 0;
-  const deliv = (await query("SELECT COUNT(*) as c FROM orders WHERE status='delivered'")).rows[0].c || 0;
-  const canc = (await query("SELECT COUNT(*) as c FROM orders WHERE status='cancelled'")).rows[0].c || 0;
-  const ret = (await query("SELECT COUNT(*) as c FROM orders WHERE status='returned'")).rows[0].c || 0;
-  const revRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE status IN ('confirmed','shipped','delivered')")).rows[0];
-  const todayRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE date(created_at)=date('now') AND status NOT IN ('cancelled','returned')")).rows[0];
-  res.json({ total, new: newc, confirmed: conf, shipped: ship, delivered: deliv, cancelled: canc, returned: ret, revenue: Number(revRow.s)||0, today: Number(todayRow.s)||0 });
+  try {
+    const total = (await query('SELECT COUNT(*) as c FROM orders')).rows[0].c || 0;
+    const newc = (await query("SELECT COUNT(*) as c FROM orders WHERE status='new'")).rows[0].c || 0;
+    const conf = (await query("SELECT COUNT(*) as c FROM orders WHERE status='confirmed'")).rows[0].c || 0;
+    const ship = (await query("SELECT COUNT(*) as c FROM orders WHERE status='shipped'")).rows[0].c || 0;
+    const deliv = (await query("SELECT COUNT(*) as c FROM orders WHERE status='delivered'")).rows[0].c || 0;
+    const canc = (await query("SELECT COUNT(*) as c FROM orders WHERE status='cancelled'")).rows[0].c || 0;
+    const ret = (await query("SELECT COUNT(*) as c FROM orders WHERE status='returned'")).rows[0].c || 0;
+    const revRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE status IN ('confirmed','shipped','delivered')")).rows[0];
+    const todayRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE created_at::date = CURRENT_DATE AND status NOT IN ('cancelled','returned')")).rows[0];
+    res.json({ total, new: newc, confirmed: conf, shipped: ship, delivered: deliv, cancelled: canc, returned: ret, revenue: Number(revRow.s)||0, today: Number(todayRow.s)||0 });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
 });
 
 /* ---- Transporteurs (Yalidine / ZR Express / Anderson Delivery) ---- */
@@ -187,7 +203,7 @@ router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), 
       title: String(l.title || ''),
       qty: Math.max(1, Math.min(999, Number(l.qty) || 1)),
       price: 0,
-      img: String(l.img || '').slice(0, 2000000),
+      img: cleanOrderImg(l.img),
       style: String(l.style || ''),
       a: String(l.a || ''),
       b: String(l.b || ''),

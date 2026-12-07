@@ -4,12 +4,14 @@ const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const { query } = require('../db');
 const { authRequired } = require('../middleware/auth');
+const cd = require('../cloudinary');
 
 const router = express.Router();
 
-/* Cache mémoire des images (évite une requête Postgres à chaque affichage d'image) */
+/* Cache mémoire des images stockées en base (évite une requête Postgres à
+   chaque affichage). Inutile pour Cloudinary (servi par le CDN). */
 const memCache = new Map();
-const MEM_MAX = 120; // ~120 images gardées en RAM
+const MEM_MAX = 120;
 
 const storage = multer.memoryStorage();
 const upload = multer({
@@ -35,25 +37,32 @@ router.post('/', authRequired, upload.single('image'), async (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'Aucun fichier envoyé' });
     const id = uuidv4();
     const ext = path.extname(req.file.originalname).toLowerCase() || '.jpg';
-    const base = path.basename(req.file.originalname, ext).replace(/[^a-zA-Z0-9-_]/g, '-');
+    const base = path.basename(req.file.originalname, ext).replace(/[^a-zA-Z0-9-_]/g, '-') || 'image';
+
+    if (cd.client && cd.ready()) {
+      try {
+        const result = await cd.uploadBuffer(req.file.buffer, `${base}-${id.slice(0, 8)}${ext}`);
+        const url = result.secure_url;
+        await query(
+          `INSERT INTO uploads (id, original_name, filename, mime_type, size, url, public_id, resource_type, data) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [id, req.file.originalname, `${base}${ext}`, req.file.mimetype, req.file.size, url, result.public_id || null, 'cloudinary', null]
+        );
+        return res.json({ id, url, filename: `${base}${ext}`, size: req.file.size, public_id: result.public_id || null, provider: 'cloudinary' });
+      } catch (e) {
+        /* Clés Cloudinary invalides ou CDN indisponible : on garde le site
+           fonctionnel en retombant sur le stockage en base. */
+        console.error('[cloudinary] upload échoué, repli en base :', e.message);
+      }
+    }
+
     const url = originOf(req) + '/api/upload/img/' + id;
     await query(
       `INSERT INTO uploads (id, original_name, filename, mime_type, size, url, public_id, resource_type, data) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [
-        id,
-        req.file.originalname,
-        `${base}${ext}`,
-        req.file.mimetype,
-        req.file.size,
-        url,
-        null,
-        'db',
-        req.file.buffer
-      ]
+      [id, req.file.originalname, `${base}${ext}`, req.file.mimetype, req.file.size, url, null, 'db', req.file.buffer]
     );
-    res.json({ id, url, filename: `${base}${ext}`, size: req.file.size, public_id: null });
+    res.json({ id, url, filename: `${base}${ext}`, size: req.file.size, public_id: null, provider: 'db' });
   } catch (err) {
-    console.error('Upload DB error:', err);
+    console.error('Upload error:', err);
     res.status(500).json({ error: err.message || "Erreur lors de l'upload" });
   }
 });
@@ -87,16 +96,114 @@ router.get('/img/:id', async (req, res) => {
 });
 
 router.get('/', authRequired, async (req, res) => {
-  const result = await query('SELECT id, original_name, filename, mime_type, size, url, public_id, resource_type, created_at FROM uploads ORDER BY created_at DESC');
-  res.json(result.rows);
+  try {
+    const result = await query('SELECT id, original_name, filename, mime_type, size, url, public_id, resource_type, created_at FROM uploads ORDER BY created_at DESC');
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Erreur serveur' });
+  }
+});
+
+/* Déplace les images stockées en base (BYTEA / data:) vers Cloudinary, et
+   réécrit toutes les références (series, soon, orders). Idempotent : les lignes
+   déjà migrées ne sont plus traitées. Budget limité par appel pour éviter de
+   dépasser le temps d'exécution d'une fonction Vercel. */
+router.post('/migrate', authRequired, async (req, res) => {
+  try {
+    if (!cd.client || !cd.ready()) {
+      return res.status(400).json({ error: 'Cloudinary non configuré (CLOUDINARY_* manquants).' });
+    }
+    const MAX = Math.min(Math.max(parseInt(req.query.limit, 10) || 40, 1), 100);
+    let migrated = 0, failed = 0;
+    const errors = [];
+
+    const rows = (await query(
+      "SELECT id, url, filename, data FROM uploads WHERE resource_type='db' AND data IS NOT NULL ORDER BY created_at ASC LIMIT $1",
+      [MAX]
+    )).rows;
+
+    for (const row of rows) {
+      try {
+        const result = await cd.uploadBuffer(Buffer.from(row.data), row.filename || ('image-' + row.id));
+        const newUrl = result.secure_url;
+        await query(
+          "UPDATE uploads SET url=$1, public_id=$2, resource_type='cloudinary', data=NULL WHERE id=$3",
+          [newUrl, result.public_id || null, row.id]
+        );
+        if (row.url) {
+          await query('UPDATE series SET img=$1 WHERE img=$2', [newUrl, row.url]);
+          await query('UPDATE series SET art=$1 WHERE art=$2', [newUrl, row.url]);
+          await query('UPDATE soon SET img=$1 WHERE img=$2', [newUrl, row.url]);
+          await query('UPDATE orders SET lines=replace(lines,$1,$2) WHERE lines LIKE $3', [row.url, newUrl, '%' + row.url + '%']);
+        }
+        migrated++;
+      } catch (e) {
+        failed++;
+        if (errors.length < 8) errors.push(e.message || String(e));
+      }
+    }
+
+    /* Base64 résiduel éventuel dans series (img / art). */
+    if (migrated < MAX) {
+      const b64 = (await query(
+        "SELECT k, img, art FROM series WHERE img LIKE 'data:%' OR art LIKE 'data:%' LIMIT $1",
+        [MAX - migrated]
+      )).rows;
+      for (const r of b64) {
+        for (const field of ['img', 'art']) {
+          const val = r[field];
+          if (typeof val !== 'string' || !/^data:image\//i.test(val)) continue;
+          const m = /^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i.exec(val);
+          if (!m) continue;
+          try {
+            const result = await cd.uploadBuffer(Buffer.from(m[2], 'base64'), (r.k || 'series') + '-' + field);
+            await query('UPDATE series SET ' + field + '=$1 WHERE k=$2', [result.secure_url, r.k]);
+            migrated++;
+          } catch (e) {
+            failed++;
+            if (errors.length < 8) errors.push(e.message || String(e));
+          }
+        }
+      }
+    }
+
+    const remUploads = Number((await query("SELECT COUNT(*) AS c FROM uploads WHERE resource_type='db' AND data IS NOT NULL")).rows[0].c) || 0;
+    const remB64 = Number((await query("SELECT COUNT(*) AS c FROM series WHERE img LIKE 'data:%' OR art LIKE 'data:%'")).rows[0].c) || 0;
+    const remaining = remUploads + remB64;
+    const invalidKey = failed > 0 && migrated === 0 && errors.some((e) => /unknown api[_ ]?key/i.test(e));
+    res.json({
+      ok: !invalidKey,
+      migrated,
+      failed,
+      remaining,
+      done: remaining === 0,
+      errors,
+      hint: invalidKey ? 'Clés Cloudinary invalides : régénérez l\'API key/secret dans la console Cloudinary puis redéployez.' : undefined
+    });
+  } catch (err) {
+    console.error('Migration images error:', err);
+    res.status(500).json({ error: err.message || 'Erreur serveur' });
+  }
 });
 
 router.delete('/:id', authRequired, async (req, res) => {
-  const { id } = req.params;
-  const result = await query('SELECT id FROM uploads WHERE id=$1', [id]);
-  if (result.rows.length === 0) return res.status(404).json({ error: 'Upload introuvable' });
-  await query('DELETE FROM uploads WHERE id=$1', [id]);
-  res.json({ success: true });
+  try {
+    const { id } = req.params;
+    const result = await query('SELECT id, public_id, resource_type FROM uploads WHERE id=$1', [id]);
+    if (result.rows.length === 0) return res.status(404).json({ error: 'Upload introuvable' });
+    const row = result.rows[0];
+    if (row.resource_type === 'cloudinary' && row.public_id && cd.client && cd.ready()) {
+      try {
+        await cd.client.uploader.destroy(row.public_id);
+      } catch (e) {
+        console.error('[cloudinary] destroy :', e.message);
+      }
+    }
+    await query('DELETE FROM uploads WHERE id=$1', [id]);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Erreur serveur' });
+  }
 });
 
 module.exports = router;

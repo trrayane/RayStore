@@ -32,6 +32,8 @@
 <!--SEO-END-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="dns-prefetch" href="https://res.cloudinary.com">
 <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@500;700&family=Bebas+Neue&family=Cairo:wght@400;600;700;900&family=Manrope:wght@400;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* Tokens du thème : couleurs, typos, arrondis et ombres.
@@ -1911,23 +1913,53 @@ const IC={
 };
 
 /* ================= Couvertures ================= */
+/* Optimise la livraison des images Cloudinary : format auto (AVIF/WebP),
+   qualité auto et largeur adaptée au contexte. Les autres URL passent telles quelles. */
+function cImg(u,w){
+  u=String(u||'');
+  if(u.indexOf('res.cloudinary.com/')<0||u.indexOf('/image/upload/')<0) return u;
+  const p=u.split('/image/upload/');
+  if(p.length!==2) return u;
+  const tr='f_auto,q_auto:good'+(w?',w_'+Math.round(w)+',c_limit':'');
+  return p[0]+'/image/upload/'+tr+'/'+p[1];
+}
+/* Minimise l'écriture : réduit un texte trop long sans couper au milieu d'un mot. */
+function minText(str,n){
+  str=String(str==null?'':str).replace(/\s+/g,' ').trim();
+  if(str.length<=n) return str;
+  let cut=str.slice(0,n), sp=cut.lastIndexOf(' ');
+  if(sp>n*0.55) cut=cut.slice(0,sp);
+  return cut.replace(/[\s\-—–,;:.]+$/,'')+'…';
+}
+/* Titre compact pour les cartes (le nom complet reste sur la fiche produit). */
+function dispTitle(it){
+  const short=String(it.s.short||'').trim();
+  if(short) return minText(short,34);
+  if(isGood(it.s.type)||(it.s.name&&/tome/i.test(it.s.name))) return minText(it.s.name,34);
+  const base=serLabel(it.s), suffix=' — '+t(it.s.label||'vol')+' '+it.vol;
+  return (base.length>24?minText(base,24):base)+suffix;
+}
+function coverTitle(o){
+  const raw=String(o.title==null?'':o.title);
+  return o.explicit?raw:minText(raw,24);
+}
 function cover(o){
-  if(o.img) return '<div class="cv cv-img"><img src="'+esc(o.img)+'" alt=""'+(o.pri?' fetchpriority="high" decoding="async"':' loading="lazy" decoding="async"')+'></div>';
-  if(isGood(o.style)){ const L2=Math.max(...String(o.title).split(/\s+/).map(w=>w.length)), f2=Math.max(9,Math.min(12,60/(0.5*L2))).toFixed(1); return '<div class="cv cv-good" style="--a:'+o.a+';--b:'+o.b+';--fs:'+f2+'cqw" aria-hidden="true"><span class="cv-i">'+(GI[o.style]||'')+'</span><span class="cv-t">'+esc(o.title)+'</span></div>'; }
+  if(o.img) return '<div class="cv cv-img"><img src="'+esc(cImg(o.img,o.w||600))+'" alt=""'+(o.pri?' fetchpriority="high" decoding="async"':' loading="lazy" decoding="async"')+'></div>';
+  if(isGood(o.style)){ const L2=Math.max(...String(o.title).split(/\s+/).map(w=>w.length)), f2=Math.max(9,Math.min(12,60/(0.5*L2))).toFixed(1); return '<div class="cv cv-good" style="--a:'+o.a+';--b:'+o.b+';--fs:'+f2+'cqw" aria-hidden="true"><span class="cv-i">'+(GI[o.style]||'')+'</span><span class="cv-t">'+esc(coverTitle(o))+'</span></div>'; }
   const L=Math.max(...String(o.title).split(/\s+/).map(w=>w.length));
   const fs=Math.max(9,Math.min(26,86/(0.44*L))).toFixed(1);
   const st=BOOKS.includes(o.style)?o.style:'manga';
-  return '<div class="cv cv-'+st+'" style="--a:'+o.a+';--b:'+o.b+';--fs:'+fs+'cqw" aria-hidden="true"><span class="cv-t">'+esc(o.title)+'</span>'+(o.vol!=null?'<span class="cv-v">'+o.vol+'</span>':'')+(o.author?'<span class="cv-x">'+esc(o.author)+'</span>':'')+'</div>';
+  return '<div class="cv cv-'+st+'" style="--a:'+o.a+';--b:'+o.b+';--fs:'+fs+'cqw" aria-hidden="true"><span class="cv-t">'+esc(coverTitle(o))+'</span>'+(o.vol!=null?'<span class="cv-v">'+o.vol+'</span>':'')+(o.author?'<span class="cv-x">'+esc(o.author)+'</span>':'')+'</div>';
 }
-const itemCover=(it,pri)=>cover({title:it.s.short||it.s.name,vol:it.vol,style:it.s.style,a:it.s.a,b:it.s.b,author:it.s.author,img:it.s.img,pri:pri});
+const itemCover=(it,pri,w)=>cover({title:it.s.short||it.s.name,explicit:!!it.s.short,vol:it.vol,style:it.s.style,a:it.s.a,b:it.s.b,author:it.s.author,img:it.s.img,pri:pri,w:w});
 const serCover=(k,v)=>itemCover(byId(k+'-'+v));
 
 /* ================= Cartes ================= */
 function card(it){
   const fav=favs.includes(it.id), ti=itemTitle(it), oos=!(+it.s.stock>0);
   const pills=(it.old?'<span class="pillb">'+t('promo')+'</span>':'')+(oos?'<span class="pillb" style="background:#c0392b'+(it.old?';bottom:38px':'')+'">'+t('oos')+'</span>':'');
-  return '<article class="card"><a class="c-img" href="#/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it)+pills+'</a>'
-   +'<div class="c-body"><p class="c-ser">'+esc(serTag(it))+'</p><h3 class="c-t"><a href="#/p/'+it.id+'">'+esc(ti)+'</a></h3>'
+  return '<article class="card"><a class="c-img" href="#/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it,0,400)+pills+'</a>'
+   +'<div class="c-body"><p class="c-ser">'+esc(serTag(it))+'</p><h3 class="c-t"><a href="#/p/'+it.id+'">'+esc(dispTitle(it))+'</a></h3>'
    +'<div class="c-foot"><p class="c-pr">'+(it.old?'<s>'+fmt(it.old)+'</s>':'')+'<b>'+fmt(it.price)+'</b></p>'
    +'<div class="c-act"><button class="rb s fv" type="button" data-fav="'+it.id+'" aria-pressed="'+fav+'" aria-label="'+esc(t('a_fav')+' : '+ti)+'">'+IC.heart+'</button>'
    +(oos
@@ -2162,7 +2194,7 @@ function viewProduct(id){
     ?'<button class="btn atc" type="button" id="pdAdd" disabled aria-disabled="true"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('oos')+'</span></button>'
     :'<button class="btn atc" type="button" id="pdAdd" data-add="'+it.id+'" data-price="'+it.price+'" data-max="'+max+'"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('p_add')+' \u2014 '+fmt(it.price)+'</span><span class="atc-ok" aria-hidden="true">'+ICK+t('p_added')+'</span></button>';
   return '<section class="page pad w-lg">'
-   +'<div class="pd"><div class="pd-c">'+itemCover(it)+'</div><div><p class="c-ser">'+esc(serTag(it))+'</p><h1>'+esc(itemTitle(it))+'</h1>'
+   +'<div class="pd"><div class="pd-c">'+itemCover(it,1,900)+'</div><div><p class="c-ser">'+esc(serTag(it))+'</p><h1>'+esc(itemTitle(it))+'</h1>'
    +'<p class="pr">'+(it.old?'<s>'+fmt(it.old)+'</s>':'')+'<b>'+fmt(it.price)+'</b></p>'
    +'<p class="hint" style="margin:2px 0 10px'+(oos?';color:#c0392b;font-weight:700':'')+'">'+stockLine+'</p>'
    +'<div class="acts">'
@@ -2408,6 +2440,25 @@ function readImage(file,maxW,type){
     fr.readAsDataURL(file);
   });
 }
+/* Téléverse l'image (compressée côté navigateur) vers /api/upload (Cloudinary).
+   Repli sur l'URL locale uniquement si le serveur refuse, pour ne jamais bloquer
+   l'admin. */
+async function uploadImage(file,maxW,type){
+  const dataUrl=await readImage(file,maxW,type);
+  try{
+    const blob=await (await fetch(dataUrl)).blob();
+    const ext=blob.type==='image/webp'?'webp':blob.type==='image/png'?'png':'jpg';
+    const base=(file.name||'image').replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9-_]/g,'-').slice(0,60)||'image';
+    const fd=new FormData(); fd.append('image',blob,base+'.'+ext);
+    const r=await fetch(API_BASE+'/api/upload',{method:'POST',headers:{authorization:'Bearer '+apiTok()},body:fd});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok||!j||!j.url) throw new Error((j&&j.error)||'Téléversement impossible');
+    return j.url;
+  }catch(x){
+    console.warn('[upload] Cloudinary indisponible, repli local :',x&&x.message);
+    return dataUrl;
+  }
+}
 function parseVols(str){
   const set={};
   String(str).split(/[,;\s]+/).forEach(tok=>{
@@ -2422,7 +2473,7 @@ function volsTxt(v){
   while(i<a.length){ let j=i; while(j+1<a.length&&a[j+1]===a[j]+1) j++; out.push(j>i?a[i]+'-'+a[j]:String(a[i])); i=j+1; }
   return out.join(', ');
 }
-const serThumb=s=>'<span class="th">'+cover({title:s.short||s.name||'?',vol:s.vols[0],style:s.style,a:s.a,b:s.b,img:s.img})+'</span>';
+const serThumb=s=>'<span class="th">'+cover({title:s.short||s.name||'?',explicit:!!s.short,vol:s.vols[0],style:s.style,a:s.a,b:s.b,img:s.img,w:120})+'</span>';
 const fld=(id,label,inner,hint)=>'<div class="fld"><label for="'+id+'">'+label+'</label>'+inner+(hint?'<p class="hint">'+hint+'</p>':'')+'</div>';
 
 /* ---- Fenêtres modales ---- */
@@ -2591,14 +2642,14 @@ function prodRows(){
     +'<td class="pa"><div class="acts"><a class="btn soft sm" href="#/admin/edit/'+esc(s.k)+'">Modifier</a><button class="btn soft sm" type="button" data-a="dup" data-k="'+esc(s.k)+'">Dupliquer</button><button class="btn danger sm" type="button" data-a="del" data-k="'+esc(s.k)+'">Supprimer</button></div></td></tr>').join('');
 }
 function admProducts(){
-  return '<div class="a-top"><div><h1 class="a-h">Produits</h1><p class="a-sub">Séries et volumes affichés dans la boutique.</p></div><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a></div>'
+  return '<div class="a-top"><div><h1 class="a-h">Produits</h1><p class="a-sub">Séries et volumes affichés dans la boutique.</p></div><div class="a-acts"><button class="btn soft sm" type="button" data-a="migrate-imgs" title="Déplacer les images stockées en base vers Cloudinary">Migrer images</button><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a></div></div>'
    +'<div class="tool"><div class="scry big" data-state="'+(AD.q?'open':'closed')+'"><div class="scry-field"><div class="scry-pane"><input type="search" id="aq" value="'+esc(AD.q)+'" placeholder="Rechercher une série ou un auteur…" aria-label="Rechercher" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="'+(AD.q?'true':'false')+'"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
    +'<select class="sel" id="atype" aria-label="Filtrer par type"><option value="all">Tous les types</option>'+TYPES.map(k=>'<option value="'+k+'"'+(AD.type===k?' selected':'')+'>'+I18N.fr['ty_'+k]+'</option>').join('')+'</select></div>'
    +'<div class="tw cards"><table class="t"><thead><tr><th><span class="sr">Couverture</span></th><th>Série</th><th>Type</th><th>Langue</th><th>Prix</th><th>Volumes</th><th>Stock</th><th>Vedette</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="atb">'+prodRows()+'</tbody></table></div>';
 }
 function imgField(name,label,hint,val){
   const isData=val&&val.indexOf('data:')===0;
-  return '<div class="fld"><label for="lnk-'+name+'">'+label+'</label><div class="imgrow"><div class="imgprev" id="pv-'+name+'">'+(val?'<img src="'+esc(val)+'" alt="">':'<span>Aucune image</span>')+'</div>'
+  return '<div class="fld"><label for="lnk-'+name+'">'+label+'</label><div class="imgrow"><div class="imgprev" id="pv-'+name+'">'+(val?'<img src="'+esc(cImg(val,300))+'" alt="">':'<span>Aucune image</span>')+'</div>'
    +'<div class="imgbtns"><label class="btn soft sm" for="up-'+name+'">Téléverser</label><input class="sr" id="up-'+name+'" type="file" accept="image/*" data-a-file="'+name+'"><button type="button" class="btn ghost sm" data-a="clear-img" data-fld="'+name+'">Retirer</button></div></div>'
    +'<input type="url" id="lnk-'+name+'" placeholder="… ou colle un lien https://…" value="'+(val&&!isData?esc(val):'')+'"><input type="hidden" name="'+name+'" value="'+esc(val||'')+'">'+(hint?'<p class="hint">'+hint+'</p>':'')+'</div>';
 }
@@ -2656,7 +2707,7 @@ function sfPreview(){
   const fm=$('#sf'), pv=$('#sfPrev'); if(!fm||!pv) return;
   const v=n=>{ const el=fm.elements.namedItem(n); return el?String(el.value):''; };
   const gd=fm.dataset.kind==='goods', vols=parseVols(v('vols')), price=parseInt(v('price'),10), old=parseInt(v('old'),10), ty=v('type');
-  pv.innerHTML=cover({title:v('short').trim()||v('name').trim()||'Titre',vol:gd?null:(vols.length?vols[0]:1),style:v('style'),a:v('ca'),b:v('cb'),author:v('author').trim(),img:v('img')});
+  pv.innerHTML=cover({title:v('short').trim()||v('name').trim()||'Titre',explicit:!!v('short').trim(),vol:gd?null:(vols.length?vols[0]:1),style:v('style'),a:v('ca'),b:v('cb'),author:v('author').trim(),img:v('img')});
   const sm=$('#sfSum'); if(!sm) return;
   sm.innerHTML='<dt>Catégorie</dt><dd>'+esc(I18N.fr['ty_'+ty]||'—')+'</dd><dt>Prix</dt><dd>'+(price>0?fmtA(price):'—')+(price>0&&old>price?' <s class="mut">'+fmtA(old)+'</s>':'')+'</dd>'+(gd?'':'<dt>Volumes</dt><dd>'+(vols.length||0)+'</dd>');
   const miss=[]; if(!ty) miss.push('catégorie'); if(v('name').trim().length<2) miss.push('nom'); if(!(price>0)) miss.push('prix');
@@ -2667,7 +2718,7 @@ function setImg(name,url,fromLink){
   const ln=$('#lnk-'+name);
   if(url&&!/^(https?:\/\/|data:image\/)/i.test(url)){ toast('Lien d\u2019image invalide'); url=''; if(ln) ln.value=''; fromLink=true; }
   const hid=document.querySelector('input[type="hidden"][name="'+name+'"]'); if(hid) hid.value=url;
-  const pv=$('#pv-'+name); if(pv) pv.innerHTML=url?'<img src="'+esc(url)+'" alt="">':'<span>Aucune image</span>';
+  const pv=$('#pv-'+name); if(pv) pv.innerHTML=url?'<img src="'+esc(cImg(url,300))+'" alt="">':'<span>Aucune image</span>';
   if(ln&&!fromLink) ln.value=url&&url.indexOf('data:')!==0?url:'';
   if(!url){ const fi=$('#up-'+name); if(fi) fi.value=''; }
   sfPreview();
@@ -2869,6 +2920,17 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='clear-img'){ setImg(b.dataset.fld,''); return; }
+  if(a==='migrate-imgs'){
+    const lbl=b.textContent; let total=0;
+    const step=()=>apiReq('/api/upload/migrate?limit=40',{method:'POST',auth:true,timeout:120000}).then(d=>{
+      if(!d||d.ok===false){ toast((d&&(d.hint||d.error))||'Migration impossible'); b.disabled=false; b.textContent=lbl; return; }
+      total+=(d.migrated||0);
+      if(d.remaining>0){ b.textContent='Migration… '+total+' ('+d.remaining+' restantes)'; return step(); }
+      toast('Images migrées vers Cloudinary : '+total);
+      bootSync().catch(()=>{}).then(()=>{ b.disabled=false; b.textContent=lbl; });
+    }).catch(err=>{ toast((err.body&&(err.body.hint||err.body.error))||err.message||'Erreur migration'); b.disabled=false; b.textContent=lbl; });
+    b.disabled=true; b.textContent='Migration…'; step(); return;
+  }
   if(a==='promo-all'){ const all=SERIES.every(s=>AD.sel[s.k]); SERIES.forEach(s=>{ AD.sel[s.k]=!all; }); render(); return; }
   if(a==='promo-apply'){
     const p=parseInt($('#ppct').value,10), ks=promoKeys();
@@ -2979,7 +3041,10 @@ document.addEventListener('change',e=>{
   if(el.id==='atype'){ AD.type=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.dataset.aFile){
     const f=el.files&&el.files[0], name=el.dataset.aFile; if(!f) return;
-    readImage(f,name==='art'?1000:600,name==='art'?'image/webp':'image/jpeg').then(u=>setImg(name,u)).catch(()=>toast('Image illisible'));
+    const maxW=name==='art'?1200:1000, type=name==='art'?'image/webp':'image/jpeg';
+    toast('Téléversement de l\u2019image…');
+    uploadImage(f,maxW,type).then(u=>{ setImg(name,u); toast(u&&u.indexOf('data:')===0?'Image locale (Cloudinary indisponible)':'Image téléversée'); }).catch(()=>toast('Image illisible'));
+    el.value='';
     return;
   }
   if(el.id&&el.id.indexOf('lnk-')===0){ setImg(el.id.slice(4),el.value.trim(),true); return; }
