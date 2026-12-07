@@ -36,18 +36,23 @@ router.post('/', authRequired, upload.single('image'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'Aucun fichier envoyé' });
     const id = uuidv4();
-    const ext = path.extname(req.file.originalname).toLowerCase() || '.jpg';
-    const base = path.basename(req.file.originalname, ext).replace(/[^a-zA-Z0-9-_]/g, '-') || 'image';
+
+    /* Conversion WebP + redimensionnement avant tout stockage (CDN ou base). */
+    const prepared = await cd.prepareImage(req.file.buffer, req.file.originalname, req.file.mimetype);
+    const ext = path.extname(prepared.filename).toLowerCase() || '.jpg';
+    const base = path.basename(prepared.filename, ext).replace(/[^a-zA-Z0-9-_]/g, '-') || 'image';
+    const buf = prepared.buffer;
+    const mime = prepared.mime;
 
     if (cd.client && cd.ready()) {
       try {
-        const result = await cd.uploadBuffer(req.file.buffer, `${base}-${id.slice(0, 8)}${ext}`);
+        const result = await cd.uploadBuffer(buf, `${base}-${id.slice(0, 8)}${ext}`);
         const url = result.secure_url;
         await query(
           `INSERT INTO uploads (id, original_name, filename, mime_type, size, url, public_id, resource_type, data) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-          [id, req.file.originalname, `${base}${ext}`, req.file.mimetype, req.file.size, url, result.public_id || null, 'cloudinary', null]
+          [id, req.file.originalname, `${base}${ext}`, mime, buf.length, url, result.public_id || null, 'cloudinary', null]
         );
-        return res.json({ id, url, filename: `${base}${ext}`, size: req.file.size, public_id: result.public_id || null, provider: 'cloudinary' });
+        return res.json({ id, url, filename: `${base}${ext}`, size: buf.length, public_id: result.public_id || null, provider: 'cloudinary', format: prepared.converted ? 'webp' : ext.replace('.', '') });
       } catch (e) {
         /* Clés Cloudinary invalides ou CDN indisponible : on garde le site
            fonctionnel en retombant sur le stockage en base. */
@@ -58,9 +63,9 @@ router.post('/', authRequired, upload.single('image'), async (req, res) => {
     const url = originOf(req) + '/api/upload/img/' + id;
     await query(
       `INSERT INTO uploads (id, original_name, filename, mime_type, size, url, public_id, resource_type, data) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [id, req.file.originalname, `${base}${ext}`, req.file.mimetype, req.file.size, url, null, 'db', req.file.buffer]
+      [id, req.file.originalname, `${base}${ext}`, mime, buf.length, url, null, 'db', buf]
     );
-    res.json({ id, url, filename: `${base}${ext}`, size: req.file.size, public_id: null, provider: 'db' });
+    res.json({ id, url, filename: `${base}${ext}`, size: buf.length, public_id: null, provider: 'db', format: prepared.converted ? 'webp' : ext.replace('.', '') });
   } catch (err) {
     console.error('Upload error:', err);
     res.status(500).json({ error: err.message || "Erreur lors de l'upload" });
@@ -118,17 +123,20 @@ router.post('/migrate', authRequired, async (req, res) => {
     const errors = [];
 
     const rows = (await query(
-      "SELECT id, url, filename, data FROM uploads WHERE resource_type='db' AND data IS NOT NULL ORDER BY created_at ASC LIMIT $1",
+      "SELECT id, url, filename, mime_type, data FROM uploads WHERE resource_type='db' AND data IS NOT NULL ORDER BY created_at ASC LIMIT $1",
       [MAX]
     )).rows;
 
     for (const row of rows) {
       try {
-        const result = await cd.uploadBuffer(Buffer.from(row.data), row.filename || ('image-' + row.id));
+        const prepared = await cd.prepareImage(Buffer.from(row.data), row.filename || ('image-' + row.id), row.mime_type);
+        const result = await cd.uploadBuffer(prepared.buffer, prepared.filename);
         const newUrl = result.secure_url;
+        const ext = /\.([a-z0-9]+)$/i.exec(prepared.filename);
+        const filename = ext ? prepared.filename : prepared.filename + '.webp';
         await query(
-          "UPDATE uploads SET url=$1, public_id=$2, resource_type='cloudinary', data=NULL WHERE id=$3",
-          [newUrl, result.public_id || null, row.id]
+          "UPDATE uploads SET url=$1, public_id=$2, filename=$3, mime_type=$4, size=$5, resource_type='cloudinary', data=NULL WHERE id=$6",
+          [newUrl, result.public_id || null, filename, prepared.mime, prepared.buffer.length, row.id]
         );
         if (row.url) {
           await query('UPDATE series SET img=$1 WHERE img=$2', [newUrl, row.url]);
@@ -156,7 +164,8 @@ router.post('/migrate', authRequired, async (req, res) => {
           const m = /^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i.exec(val);
           if (!m) continue;
           try {
-            const result = await cd.uploadBuffer(Buffer.from(m[2], 'base64'), (r.k || 'series') + '-' + field);
+            const prepared = await cd.prepareImage(Buffer.from(m[2], 'base64'), (r.k || 'series') + '-' + field, m[1]);
+            const result = await cd.uploadBuffer(prepared.buffer, prepared.filename);
             await query('UPDATE series SET ' + field + '=$1 WHERE k=$2', [result.secure_url, r.k]);
             migrated++;
           } catch (e) {
