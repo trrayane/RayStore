@@ -180,18 +180,7 @@ html[dir="rtl"] .lnk:hover svg{transform:scaleX(-1) translateX(5px)}
 .fc:hover{border-color:var(--pri);box-shadow:var(--e4);filter:brightness(1.06)}
 .fc:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .fc:active{filter:brightness(.94)}
-@media (max-width:639px){
-  .fan{display:flex;align-items:center;gap:14px;height:auto;margin-top:22px;
-    padding:12px 20px 20px;overflow-x:auto;overflow-y:hidden;
-    scroll-snap-type:x mandatory;scroll-padding-inline:20px;
-    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
-    touch-action:pan-x pan-y;scrollbar-width:none}
-  .fan::-webkit-scrollbar{display:none}
-  .fc{position:relative;flex:0 0 var(--cw);left:auto;top:auto;transform:rotate(-2deg);
-    scroll-snap-align:start;scroll-snap-stop:always}
-  .fc:nth-child(even){transform:rotate(2deg)}
-  .fan.spin .fc{transition:border-color var(--snap),box-shadow var(--snap),filter var(--snap)}
-}
+@media (max-width:639px){.hero{--cw:38vw}}
 
 /* ===== Marquee band ===== */
 .mq{background:var(--mag);color:#fff;overflow:hidden;direction:ltr;padding:14px 0;position:relative;z-index:3}
@@ -2043,7 +2032,6 @@ let fanDrag=null, fanSwipeAt=0;
 document.addEventListener('pointerdown',e=>{
   const fan=e.target.closest('.fan');
   if(!fan||e.button>0) return;
-  if(window.matchMedia('(max-width:639px)').matches) return;
   fanDrag={fan,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,lastX:e.clientX,lastT:performance.now(),vx:0};
 });
 document.addEventListener('pointermove',e=>{
@@ -3312,11 +3300,7 @@ const app=$('#app');
 app.addEventListener('click',e=>{
   let b;
   { const fp=$('#fpanel'); if(fp&&fp.open&&!e.target.closest('#fpanel')) fp.removeAttribute('open'); }
-  if((b=e.target.closest('.fan .fc'))){
-    if(Date.now()<fanSwipeAt) return;
-    if(window.matchMedia('(max-width:639px)').matches){ if(b.dataset.id) go('/p/'+b.dataset.id); return; }
-    return fanTurn(b);
-  }
+  if((b=e.target.closest('.fan .fc'))){ if(Date.now()<fanSwipeAt) return; return fanTurn(b); }
   if((b=e.target.closest('[data-pq]'))){
     const out=$('#pdQty'), add=$('#pdAdd'); if(!out||!add) return;
     const max=+add.dataset.max||99; let q=+out.textContent||1;
