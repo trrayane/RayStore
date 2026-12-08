@@ -2851,7 +2851,7 @@ function saveSoon(fm){
 
 /* ---- Paramètres ---- */
 function admSettings(){
-  const optsFor=sel=>ITEMS.map(it=>'<option value="'+esc(it.id)+'"'+(it.id===sel?' selected':'')+'>'+esc(itemTitle(it))+'</option>').join('');
+  const optsFor=sel=>ITEMS.filter(it=>+it.s.stock>0||it.id===sel).map(it=>{const ok=+it.s.stock>0;return '<option value="'+esc(it.id)+'"'+(it.id===sel?' selected':'')+(ok?'':' disabled')+'>'+esc(itemTitle(it))+(ok?'':' — épuisé (à remplacer)')+'</option>';}).join('');
   const slots=HERO.slice(0,7).concat(Array(7).fill('')).slice(0,7);
   const heroRows=slots.map((id,i)=>{
     const cur=byId(id);
@@ -2860,7 +2860,7 @@ function admSettings(){
    }).join('');
   return '<div class="a-top"><div><h1 class="a-h">Paramètres</h1><p class="a-sub">Boutique, livraison, sécurité et sauvegarde.</p></div></div><div class="set-grid">'
    +'<div class="set-duo set-duo-home">'
-   +'<form class="ap" id="herof" novalidate style="grid-column:1/-1"><h2>Bannière d\u2019accueil</h2><p class="a-sub" style="margin:0 0 16px">Choisis les 7 volumes affichés en éventail sur la page d\u2019accueil. Pour changer une photo, modifie la « Couverture » du volume choisi dans <a href="#/admin/products">Produits</a>.</p>'
+   +'<form class="ap" id="herof" novalidate style="grid-column:1/-1"><h2>Bannière d\u2019accueil</h2><p class="a-sub" style="margin:0 0 16px">Choisis les 7 volumes affichés en éventail sur la page d\u2019accueil. Seuls les volumes en stock sont proposés. Pour changer une photo, modifie la « Couverture » du volume choisi dans <a href="#/admin/products">Produits</a>.</p>'
    +heroRows+'<button class="btn" type="submit">Enregistrer la bannière</button></form>'
     +'</div>'
    +'<div class="set-duo">'
@@ -2911,8 +2911,8 @@ function saveSettings(fm){
 }
 function saveHero(fm){
   const ids=[];
-  for(let i=0;i<7;i++){ const el=fm.elements.namedItem('hero'+i); if(el&&el.value&&byId(el.value)) ids.push(el.value); }
-  if(!ids.length){ toast('Choisis au moins un volume'); return; }
+  for(let i=0;i<7;i++){ const el=fm.elements.namedItem('hero'+i), it=el&&byId(el.value); if(it&&+it.s.stock>0) ids.push(it.id); }
+  if(!ids.length){ toast('Choisis au moins un volume en stock'); return; }
   HERO=ids;
   if(persist()){ render(); toast('Bannière d\u2019accueil mise à jour'); pushHero().catch(syncFail); }
 }
