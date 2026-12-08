@@ -172,7 +172,8 @@ html[dir="rtl"] .lnk:hover svg{transform:scaleX(-1) translateX(5px)}
 @keyframes flipIn{from{transform:perspective(600px) rotateX(-90deg)}to{transform:perspective(600px) rotateX(0)}}
 .hero-h1:hover .flip{color:var(--mag);letter-spacing:.01em}
 .hero-sub{margin:clamp(16px,2vw,26px) auto clamp(20px,2.6vw,32px);font-size:clamp(16px,1.6vw,20px);color:var(--muted);max-width:34em}
-.fan{position:relative;z-index:2;height:calc(var(--cw)*1.62);margin-top:clamp(28px,3.6vw,48px);overflow:hidden;direction:ltr;animation:rise var(--brand) var(--spring) both}
+.fan{position:relative;z-index:2;height:calc(var(--cw)*1.62);margin-top:clamp(28px,3.6vw,48px);overflow:hidden;direction:ltr;touch-action:pan-y;user-select:none;-webkit-user-select:none;animation:rise var(--brand) var(--spring) both}
+.fan img{-webkit-user-drag:none;user-select:none}
 @keyframes rise{from{opacity:0;transform:translateY(80px)}to{opacity:1;transform:none}}
 .fc{position:absolute;width:var(--cw);left:calc(50% + var(--dx)*var(--cw));top:calc(var(--dy)*var(--cw));transform:translateX(-50%) rotate(var(--r));z-index:var(--z);border:2px solid var(--line);border-radius:var(--r20);overflow:hidden;box-shadow:var(--e3);cursor:pointer;transition:left var(--move) var(--spring),top var(--move) var(--spring),transform var(--move) var(--spring),border-color var(--snap),box-shadow var(--snap),filter var(--snap)}
 .fc:hover{border-color:var(--pri);box-shadow:var(--e4);filter:brightness(1.06)}
@@ -2010,13 +2011,46 @@ function fanSet(el,slot){
   el.style.setProperty('--r',f[2]+'deg');
   el.style.setProperty('--z',f[3]);
 }
+function fanSpin(fan,d){
+  fan.querySelectorAll('.fc').forEach(el=>fanSet(el,((+el.dataset.slot+d)%7+7)%7));
+}
 function fanTurn(fc){
   const fan=fc.closest('.fan'); if(!fan) return;
   const cur=+fc.dataset.slot;
   if(cur===3){ if(fc.dataset.id) go('/p/'+fc.dataset.id); return; }
   const d=cur<3?-1:1;
-  fan.querySelectorAll('.fc').forEach(el=>fanSet(el,((+el.dataset.slot+d)%7+7)%7));
+  fanSpin(fan,d);
 }
+/* Balayage horizontal du fan sur mobile : un glissement fait tourner les couvertures. */
+let fanDrag=null, fanSwipeAt=0;
+document.addEventListener('pointerdown',e=>{
+  const fan=e.target.closest('.fan');
+  if(!fan||e.button>0) return;
+  fanDrag={fan,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};
+});
+document.addEventListener('pointermove',e=>{
+  if(!fanDrag||e.pointerId!==fanDrag.id) return;
+  const dx=e.clientX-fanDrag.x, dy=e.clientY-fanDrag.y;
+  if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){
+    fanDrag.moved=true;
+    fanDrag.fan.style.transition='none';
+    fanDrag.fan.style.transform='translateX('+(dx*.35)+'px)';
+  }
+});
+function fanDragEnd(e){
+  if(!fanDrag||e.pointerId!==fanDrag.id) return;
+  const fan=fanDrag.fan, dx=e.clientX-fanDrag.x, dy=e.clientY-fanDrag.y, moved=fanDrag.moved;
+  fanDrag=null;
+  fan.style.transform='';
+  fan.style.transition='transform .28s var(--spring)';
+  setTimeout(()=>{ fan.style.transition=''; },300);
+  if(moved&&Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)){
+    fanSpin(fan,dx<0?-1:1);
+    fanSwipeAt=Date.now()+500;
+  }
+}
+document.addEventListener('pointerup',fanDragEnd);
+document.addEventListener('pointercancel',fanDragEnd);
 /* Squelette affiché pendant le tout premier chargement (avant la réponse du serveur).
    Objectif : ne jamais montrer le catalogue de démonstration / d'anciens produits. */
 function viewSkeleton(){
@@ -3253,7 +3287,7 @@ const app=$('#app');
 app.addEventListener('click',e=>{
   let b;
   { const fp=$('#fpanel'); if(fp&&fp.open&&!e.target.closest('#fpanel')) fp.removeAttribute('open'); }
-  if((b=e.target.closest('.fan .fc'))) return fanTurn(b);
+  if((b=e.target.closest('.fan .fc'))){ if(Date.now()<fanSwipeAt) return; return fanTurn(b); }
   if((b=e.target.closest('[data-pq]'))){
     const out=$('#pdQty'), add=$('#pdAdd'); if(!out||!add) return;
     const max=+add.dataset.max||99; let q=+out.textContent||1;
