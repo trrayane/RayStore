@@ -2042,22 +2042,22 @@ function emptyState(){
 function viewHome(){
   const SLOTS=FAN_SLOTS, CENTER_OUT=[3,2,4,1,5,0,6];
   const a=t('h1_a');
-  const fp=mkPool(HERO).slice(0,7);
+  const inStock=it=>it&&+it.s.stock>0;
+  const fp=mkPool(HERO).filter(inStock).slice(0,7);
   const idx=fp.length===7?[0,1,2,3,4,5,6]:CENTER_OUT.slice(0,fp.length);
      const fan=fp.length?'<div class="fan">'+fp.map((it,i)=>{ const f=SLOTS[idx[i]]; return '<div class="fc" data-slot="'+idx[i]+'" data-id="'+esc(it.id)+'" role="button" tabindex="0" aria-label="'+esc(itemTitle(it))+'" style="--dx:'+f[0]+';--dy:'+f[1]+';--r:'+f[2]+'deg;--z:'+f[3]+'">'+itemCover(it,idx[i]===3?1:0)+'</div>'; }).join('')+'</div>':'';
   const hero='<section class="hero">'
     +'<div class="hero-in pad"><h1 class="hero-h1"><span class="sr">'+esc(t('h1_sr'))+'</span><span aria-hidden="true">'+(a?esc(a)+' ':'')+'<span class="flip" id="flipw">'+esc(t(FLIP_WORDS[0]))+'</span><br>'+esc(t('h1_b'))+'</span></h1>'
     +'<a class="btn" style="margin-top:clamp(16px,2vw,26px)" href="#/catalogue">'+t('hero_cta')+'</a></div>'+fan+'</section>';
-  const pick=(fn,n=4)=>ITEMS.filter(fn).slice(0,n);
-  const inStock=it=>it&&+it.s.stock>0;
+  const pick=(fn,n=4)=>ITEMS.filter(it=>inStock(it)&&fn(it)).slice(0,n);
   const pop=[];
   SERIES.filter(s=>s.feat&&s.vols.length).forEach(s=>{ const it=s.vols.map(v=>byId(s.k+'-'+v)).find(inStock); if(it) pop.push(it); });
   const seen=new Set(pop.map(x=>x.id));
   const fill=ok=>ITEMS.forEach(it=>{ if(pop.length<4&&inStock(it)&&ok(it)&&!seen.has(it.id)){ pop.push(it); seen.add(it.id); } });
   fill(it=>!isGood(it.s.type)); fill(()=>true);
-  const popular=pop.length?pop.slice(0,4):ITEMS.slice(0,4);
+  const popular=pop.length?pop.slice(0,4):ITEMS.filter(inStock).slice(0,4);
   const popIds=new Set(popular.map(x=>x.id));
-  const goodsAll=ITEMS.filter(i=>isGood(i.s.type)), goodsFresh=goodsAll.filter(i=>!popIds.has(i.id));
+  const goodsAll=ITEMS.filter(i=>isGood(i.s.type)&&inStock(i)), goodsFresh=goodsAll.filter(i=>!popIds.has(i.id));
   const pickGoods=(n=4)=>(goodsFresh.length?goodsFresh:goodsAll).slice(0,n);
   const soon=SOON.length?'<section class="sec"><div class="sec-in pad w-lg"><div class="sec-top"><h2 class="sec-h">'+t('sec_soon')+'</h2><a class="lnk" href="#/catalogue?type=manga">'+t('all_manga')+'</a></div><div class="row four">'
     +SOON.map(s=>'<article class="card soon"><div class="c-img">'+cover({title:s.name,vol:null,style:s.style,a:s.a,b:s.b,img:s.img})+'<span class="pillb y">'+t('soon')+'</span></div><div class="c-body"><h3 class="c-t">'+esc(s.name)+'</h3></div></article>').join('')+'</div></div></section>':'';
