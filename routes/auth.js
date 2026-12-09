@@ -39,7 +39,7 @@ router.post('/login', async (req, res) => {
 router.post('/change-password', async (req, res) => {
   const { currentPassword, newPassword } = req.body || {};
   if (!currentPassword || !newPassword) return res.status(400).json({ error: 'Ancien et nouveau mot de passe requis' });
-  if (String(newPassword).length < 4) return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 4 caractères' });
+  if (String(newPassword).length < 8) return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 8 caractères' });
   let hash;
   try {
     hash = await currentHashOrInit();

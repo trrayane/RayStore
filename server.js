@@ -75,6 +75,14 @@ app.get('/api/health', async (req, res) => {
 /* Seuls les fichiers publics sont exposés : plus aucun code source
    (server.js, db.js, routes/, .env…) ne peut être téléchargé. */
 app.use('/p', express.static(path.join(__dirname, 'p'), { maxAge: '7d' }));
+/* CSS/JS applicatifs : servis une fois puis gardés en cache immuable.
+   L'URL est versionnée (?v=mtime) dans index.html, donc un fichier modifié
+   change d'URL et est rechargé automatiquement. */
+app.use('/assets', express.static(path.join(__dirname, 'assets'), {
+  maxAge: '365d',
+  immutable: true,
+  fallthrough: true
+}));
 app.get('/logo.png', (req, res) => res.sendFile(path.join(__dirname, 'logo.png')));
 app.get('/favicon.png', (req, res) => res.sendFile(path.join(__dirname, 'favicon.png')));
 app.get('/robots.txt', (req, res) => res.sendFile(path.join(__dirname, 'robots.txt')));
@@ -101,9 +109,26 @@ const DEFAULT_SEO = {
   desc: 'RayStore — mangas et goodies en Algérie. Paiement à la livraison, livraison rapide partout en Algérie.',
   url: PUBLIC + '/',
   img: OG_IMG,
-  ld: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'RayStore', url: PUBLIC + '/' }
+  ld: [
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'RayStore', url: PUBLIC + '/' },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: 'RayStore', url: PUBLIC + '/', logo: PUBLIC + '/p/icons/icon-512.png' }
+  ]
 };
 let seoCache = null, seoCacheMtime = 0;
+
+/* Version des assets calculée depuis leur date de modification : tant que
+   app.css/app.js ne changent pas, l'URL reste identique (cache immuable) ;
+   dès qu'un fichier change, la version change et le navigateur recharge. */
+function assetVersion() {
+  try {
+    const css = fs.statSync(path.join(__dirname, 'assets', 'app.css'));
+    const js = fs.statSync(path.join(__dirname, 'assets', 'app.js'));
+    return Math.max(css.mtimeMs, js.mtimeMs).toString(36) + '-' + (css.size + js.size).toString(36);
+  } catch (e) {
+    return '1';
+  }
+}
+
 /* Relit index.html si le fichier a changé : une mise à jour du site est servie
    immédiatement, sans redémarrer le serveur ni garder l'ancienne version. */
 function readIndexHtml() {
@@ -129,16 +154,32 @@ function esc(s) {
 function seoBlock(o) {
   const p = [];
   p.push('<meta name="description" content="' + esc(o.desc) + '">');
+  p.push('<meta name="robots" content="' + (o.noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large') + '">');
   p.push('<meta property="og:site_name" content="RayStore">');
+  p.push('<meta property="og:locale" content="fr_FR">');
   p.push('<meta property="og:type" content="' + (o.type || 'website') + '">');
   p.push('<meta property="og:title" content="' + esc(o.title) + '">');
   p.push('<meta property="og:description" content="' + esc(o.desc) + '">');
   p.push('<meta property="og:url" content="' + esc(o.url) + '">');
-  if (o.img) p.push('<meta property="og:image" content="' + esc(o.img) + '">');
-  p.push('<meta name="twitter:card" content="summary_large_image">');
+  if (o.img) {
+    p.push('<meta property="og:image" content="' + esc(o.img) + '">');
+    p.push('<meta property="og:image:alt" content="' + esc(o.title) + '">');
+    /* Les dimensions 1200x630 ne valent que pour la bannière par défaut ;
+       les couvertures produit ont des formats variables. */
+    if (/og-banner/.test(o.img)) {
+      p.push('<meta property="og:image:width" content="1200">');
+      p.push('<meta property="og:image:height" content="630">');
+    }
+  }
+  p.push('<meta name="twitter:card" content="' + (o.img ? 'summary_large_image' : 'summary') + '">');
+  p.push('<meta name="twitter:title" content="' + esc(o.title) + '">');
+  p.push('<meta name="twitter:description" content="' + esc(o.desc) + '">');
+  if (o.img) {
+    p.push('<meta name="twitter:image" content="' + esc(o.img) + '">');
+    p.push('<meta name="twitter:image:alt" content="' + esc(o.title) + '">');
+  }
   p.push('<link rel="canonical" href="' + esc(o.url) + '">');
-  if (o.noindex) p.push('<meta name="robots" content="noindex">');
-  const lds = Array.isArray(o.ld) ? o.ld : (o.ld ? [o.ld] : []);
+  const lds = (Array.isArray(o.ld) ? o.ld : (o.ld ? [o.ld] : [])).flat();
   lds.forEach((x) => p.push('<script type="application/ld+json">' + JSON.stringify(x).replace(/</g, '\\u003c') + '</script>'));
   return '<!--SEO-START-->\n' + p.join('\n') + '\n<!--SEO-END-->';
 }
@@ -202,7 +243,9 @@ async function buildSeo(req) {
           '@type': 'Offer',
           price: Number(s.price) || 0,
           priceCurrency: 'DZD',
+          itemCondition: 'https://schema.org/NewCondition',
           availability: st > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          seller: { '@type': 'Organization', name: 'RayStore' },
           url: url
         }
       };
@@ -233,9 +276,10 @@ async function buildSeo(req) {
     });
   }
   if (req.path === '/cart' || req.path === '/checkout' || req.path === '/favorites') {
+    const label = req.path === '/cart' ? 'Panier' : req.path === '/checkout' ? 'Commander' : 'Favoris';
     return Object.assign({}, DEFAULT_SEO, {
-      title: req.path === '/cart' ? 'Panier' : req.path === '/checkout' ? 'Commander' : 'Favoris' + ' — RayStore',
-      url: url, img: ''
+      title: label + ' — RayStore',
+      url: url, img: '', noindex: true
     });
   }
   return DEFAULT_SEO;
@@ -326,18 +370,26 @@ app.get('*', async (req, res, next) => {
   try {
     const html = readIndexHtml()
       .replace(/<!--SEO-START-->[\s\S]*?<!--SEO-END-->/, () => seoBlock(seo))
-      .replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + esc(seo.title) + '</title>');
+      .replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + esc(seo.title) + '</title>')
+      .replace(/__ASSET_V__/g, () => assetVersion());
     res.status(status).type('html').set(NO_CACHE).send(html);
   } catch (e) {
     console.error('[seo]', e.message);
     res.set(NO_CACHE);
-    res.sendFile(path.join(__dirname, 'index.html'), (err) => { if (err) next(); });
+    try {
+      res.type('html').send(readIndexHtml().replace(/__ASSET_V__/g, () => assetVersion()));
+    } catch (e2) {
+      next();
+    }
   }
 });
 
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: err.message || 'Erreur serveur' });
+  /* On journalise le détail côté serveur, mais on ne l'expose jamais au client. */
+  console.error('[erreur]', err && (err.stack || err.message || err));
+  if (res.headersSent) return next(err);
+  const status = err && err.status >= 400 && err.status < 500 ? err.status : 500;
+  res.status(status).json({ error: status === 500 ? 'Erreur serveur' : (err.message || 'Requête invalide') });
 });
 
 if (require.main === module) {

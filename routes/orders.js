@@ -192,11 +192,20 @@ async function createAndSave(res, carrier, op, opts, orderId) {
 router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), async (req, res) => {
   try {
     const body = req.body || {};
-    const { name, phone, wilaya, com, addr, shipMethod, lines, notes } = body;
+    const name = String(body.name || '').trim().slice(0, 120);
+    const phone = String(body.phone || '').trim().slice(0, 40);
+    const wilaya = String(body.wilaya || '').trim().slice(0, 80);
+    const com = String(body.com || '').trim().slice(0, 120);
+    const addr = String(body.addr || '').trim().slice(0, 300);
+    const notes = String(body.notes || '').trim().slice(0, 1000);
+    const shipMethod = String(body.shipMethod || '').trim();
+    const lines = body.lines;
     if (!name || !phone || !wilaya || !shipMethod || !Array.isArray(lines) || !lines.length) return res.status(400).json({ error: 'Données incomplètes' });
+    if (lines.length > 200) return res.status(400).json({ error: 'Trop d’articles dans la commande' });
+    if (!/\d/.test(phone)) return res.status(400).json({ error: 'Numéro de téléphone invalide' });
     if (shipMethod !== 'home' && shipMethod !== 'stopdesk') return res.status(400).json({ error: 'Mode de livraison invalide' });
     const id = generateId();
-    const ref = body.ref || generateRef();
+    const ref = String(body.ref || '').trim().slice(0, 40) || generateRef();
     const cleanLines = lines.map((l) => ({
       id: l.id,
       k: serKey(l),
@@ -221,10 +230,13 @@ router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), 
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
-      const existing = await client.query('SELECT id, ref, wa_url FROM orders WHERE ref=$1', [ref]);
+      const existing = await client.query('SELECT id, ref, phone, wa_url FROM orders WHERE ref=$1', [ref]);
       if (existing.rows.length) {
         await client.query('ROLLBACK');
-        return res.json({ success: true, id: existing.rows[0].id, ref, wa_url: existing.rows[0].wa_url, duplicate: true });
+        /* On ne renvoie le lien WhatsApp (qui contient les données client)
+           que si le numéro correspond : un renvoi légitime, pas une fuite. */
+        const samePhone = String(existing.rows[0].phone || '').replace(/\D/g, '') === String(phone || '').replace(/\D/g, '');
+        return res.json({ success: true, id: existing.rows[0].id, ref, wa_url: samePhone ? existing.rows[0].wa_url : undefined, duplicate: true });
       }
       need = aggLines(cleanLines);
       const bad = [];

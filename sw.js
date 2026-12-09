@@ -5,7 +5,7 @@
    - Assets statiques (/p/, icônes, logo, polices) : stale-while-revalidate.
    - Mutations et appels authentifiés (Authorization) : jamais interceptés ni mis en cache. */
 
-const VERSION = 'raystore-pwa-v1';
+const VERSION = 'raystore-pwa-v2';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const API_CACHE = VERSION + '-api';
@@ -16,6 +16,8 @@ const PRECACHE = [
   '/favicon.png',
   '/logo.png',
   '/manifest.webmanifest',
+  '/assets/app.css',
+  '/assets/app.js',
   '/p/icons/icon-192.png',
   '/p/icons/icon-512.png'
 ];
@@ -89,6 +91,20 @@ async function staleWhileRevalidate(request, cacheName) {
   return cached || (await network) || Response.error();
 }
 
+/* Assets versionnés (?v=...) : on ignore la query pour retrouver la copie
+   mise en cache (install ou passage précédent), même après un changement de
+   version. Le réseau met ensuite à jour la copie en arrière-plan. */
+async function assetHandler(request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
+  const network = fetch(request).then((res) => {
+    if (cacheable(res)) {
+      caches.open(RUNTIME_CACHE).then((c) => putSafe(c, request, res.clone())).catch(() => {});
+    }
+    return res;
+  }).catch(() => null);
+  return cached || (await network) || Response.error();
+}
+
 async function navigationHandler(event) {
   const request = event.request;
   const cache = await caches.open(SHELL_CACHE);
@@ -124,6 +140,10 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith('/api/')) {
       if (req.headers.has('authorization') || !PUBLIC_API.test(url.pathname)) return;
       event.respondWith(networkFirst(req, API_CACHE, 10000));
+      return;
+    }
+    if (url.pathname.startsWith('/assets/')) {
+      event.respondWith(assetHandler(req));
       return;
     }
     if (req.mode === 'navigate') {
