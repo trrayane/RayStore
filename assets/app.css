@@ -1400,3 +1400,17 @@ html[dir="rtl"] .row>*{direction:rtl}
 .pd-panel dd[style]{color:var(--err)!important}
 @media (max-width:639px){.pd-tabs{gap:22px}.pd-tab{font-size:11px}.pd-panel{padding:16px 0 0}.pd-panel dl{grid-template-columns:1fr}.pd-panel dt{padding-bottom:2px;border-bottom:0;font-size:12px}.pd-panel dd{padding:0 0 12px}}
 @media (max-width:560px){.pd .acts .btn.atc{order:3;flex:1 1 100%}}
+
+/* Choix du mode de livraison (checkout) : deux cartes côte à côte */
+.ship-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.ship-card{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px;border:1.5px solid var(--line);border-radius:var(--r20);background:var(--hi);cursor:pointer;transition:border-color var(--snap),background var(--snap),transform var(--move) var(--spring)}
+.ship-card:hover{transform:translateY(-2px);border-color:var(--pri)}
+.ship-card input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ship-card-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ship-card-title{font-weight:800;font-size:15px;line-height:1.25;color:var(--ink)}
+.ship-card-sub{font-size:12.5px;line-height:1.35;color:var(--muted)}
+.ship-card b{flex:none;font-family:var(--disp);font-weight:800;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.ship-card:has(input:checked){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 7%,var(--surface))}
+.ship-card:has(input:checked) b{background:var(--pri);color:var(--on-acc);border-color:var(--pri)}
+.ship-card:has(input:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
+@media (max-width:560px){.ship-cards{grid-template-columns:1fr}}

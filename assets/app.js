@@ -145,6 +145,11 @@ ar:{
   s1t:'الطلب', s1d:'أضف المجلدات إلى السلة وأرسل طلبك.', s2t:'التأكيد', s2d:'نراسلك على واتساب لمراجعة الطلب معك.', s3t:'الاستلام', s3d:'تدفع عند وصول الطرد إلى بيتك.'
 }};
 
+I18N.fr.ship_home_sub='Livré chez toi';
+I18N.fr.ship_desk_sub='Retrait au point relais';
+I18N.ar.ship_home_sub='يُسلَّم إلى باب منزلك';
+I18N.ar.ship_desk_sub='استلام من مكتب النقل';
+
 /* ================= État ================= */
 const $ = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -815,10 +820,12 @@ function viewCheckout(ok){
        +'<div class="fld"><label for="f-wil">'+t('f_wilaya')+' <span class="req">*</span></label><select id="f-wil" aria-describedby="e-wil">'+wilOpts(wilaya)+'</select><p class="err" id="e-wil" hidden></p></div>'
        +'<div class="fld"><label for="f-com">'+t('f_com')+' <span class="req">*</span></label><input id="f-com" autocomplete="address-level2" placeholder="Ex : El Harrach" value="'+esc(form.com)+'" aria-describedby="e-com"><p class="err" id="e-com" hidden></p></div>'
      +'</div>'
-     +'<fieldset><legend class="co-legend">'+t('ship_method')+'</legend>'
-       +'<label class="opt"><input type="radio" name="ship" value="home"'+(shipM==='home'?' checked':'')+'><span>'+t('ship_home')+'</span><b data-sh="home">'+fmt(shipFor('home'))+'</b></label>'
-       +'<label class="opt"><input type="radio" name="ship" value="stopdesk"'+(shipM==='stopdesk'?' checked':'')+'><span>'+t('ship_desk')+'</span><b data-sh="stopdesk">'+fmt(shipFor('stopdesk'))+'</b></label>'
-     +'</fieldset>'
+      +'<fieldset><legend class="co-legend">'+t('ship_method')+'</legend>'
+        +'<div class="ship-cards">'
+          +'<label class="ship-card"><input type="radio" name="ship" value="home"'+(shipM==='home'?' checked':'')+'><span class="ship-card-txt"><span class="ship-card-title">'+t('ship_home')+'</span><span class="ship-card-sub">'+t('ship_home_sub')+'</span></span><b data-sh="home">'+fmt(shipFor('home'))+'</b></label>'
+          +'<label class="ship-card"><input type="radio" name="ship" value="stopdesk"'+(shipM==='stopdesk'?' checked':'')+'><span class="ship-card-txt"><span class="ship-card-title">'+t('ship_desk')+'</span><span class="ship-card-sub">'+t('ship_desk_sub')+'</span></span><b data-sh="stopdesk">'+fmt(shipFor('stopdesk'))+'</b></label>'
+        +'</div>'
+      +'</fieldset>'
      +'<div class="fld"><label for="f-addr">'+t('f_addr')+' <span class="req">*</span></label><input id="f-addr" autocomplete="street-address" placeholder="Ex : Rue 12, bâtiment 4, 3e étage…" value="'+esc(form.addr)+'" aria-describedby="e-addr"><p class="err" id="e-addr" hidden></p></div>'
      +'<div class="fld" style="margin-bottom:0"><label for="f-notes">'+t('co_notes')+'</label><textarea id="f-notes" placeholder="'+t('f_notes_ph')+'"></textarea></div>'
    +'</form>'
