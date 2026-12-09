@@ -26,6 +26,32 @@ function cleanOrderImg(v) {
   return '';
 }
 
+/* Vérification Cloudflare Turnstile. Sans clé secrète configurée, la
+   vérification est désactivée (dev/local). En cas de panne réseau côté
+   Cloudflare on laisse passer la commande plutôt que de bloquer les ventes. */
+async function verifyTurnstile(token, req) {
+  const secret = process.env.TURNSTILE_SECRET_KEY || '';
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    const ip = fwd || (req.socket && req.socket.remoteAddress) || '';
+    const form = new URLSearchParams();
+    form.set('secret', secret);
+    form.set('response', String(token));
+    if (ip) form.set('remoteip', ip);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form, signal: ctrl.signal });
+    clearTimeout(timer);
+    const j = await r.json().catch(() => ({}));
+    return !!(j && j.success);
+  } catch (e) {
+    console.error('[turnstile] verify failed:', e && e.message);
+    return true;
+  }
+}
+
 function aggLines(lines) {
   const need = new Map();
   for (const l of Array.isArray(lines) ? lines : []) {
@@ -206,6 +232,17 @@ router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), 
     if (shipMethod !== 'home' && shipMethod !== 'stopdesk') return res.status(400).json({ error: 'Mode de livraison invalide' });
     const id = generateId();
     const ref = String(body.ref || '').trim().slice(0, 40) || generateRef();
+    const tsToken = String(body.turnstileToken || body['cf-turnstile-response'] || '').slice(0, 4096);
+    if (!(await verifyTurnstile(tsToken, req))) {
+      /* Un double-envoi légitime (même référence + même téléphone) reste accepté
+         même si le jeton Turnstile a déjà été consommé. */
+      const dup = await query('SELECT id, ref, phone, wa_url FROM orders WHERE ref=$1', [ref]);
+      const samePhone = dup.rows.length && String(dup.rows[0].phone || '').replace(/\D/g, '') === String(phone || '').replace(/\D/g, '');
+      if (samePhone) {
+        return res.json({ success: true, id: dup.rows[0].id, ref, wa_url: dup.rows[0].wa_url, duplicate: true });
+      }
+      return res.status(403).json({ error: 'Vérification anti-robot échouée. Recharge la page et réessaie.' });
+    }
     const cleanLines = lines.map((l) => ({
       id: l.id,
       k: serKey(l),

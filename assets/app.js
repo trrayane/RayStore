@@ -171,6 +171,7 @@ const RS_KEYS = [
 RS_KEYS.forEach(([nk, ok, scope]) => { try { const st = scope==='session' ? sessionStorage : localStorage; if (st.getItem(nk)===null && st.getItem(ok)!==null) st.setItem(nk, st.getItem(ok)); } catch(x){} });
 
 let lang='fr', cart={}, favs=[], wilaya='16', shipM='home', route={path:'/',q:{},raw:'/'}, curRaw=null, forcedRaw=null, F=null, lastFocus=null, flipT=null;
+let TS_SITE='';
 const form={name:'',phone:'',addr:'',com:''};
 try{ const sv=JSON.parse(localStorage.getItem('rs_checkout_form')||'null'); if(sv&&typeof sv==='object'){ form.name=sv.name||''; form.phone=sv.phone||''; form.addr=sv.addr||''; form.com=sv.com||''; if(sv.wil) wilaya=String(sv.wil); } }catch(x){}
 const hasSavedForm=()=>{ try{ return !!localStorage.getItem('rs_checkout_form'); }catch(x){ return false; } };
@@ -252,6 +253,7 @@ async function bootSync(){
       if(st.store.instagram!=null) STORE.instagram=String(st.store.instagram);
       if(st.ship){ if(st.ship.home!=null) SHIP.home=Number(st.ship.home)||0; if(st.ship.stopdesk!=null) SHIP.stopdesk=Number(st.ship.stopdesk)||0; }
       if(st.homesec) Object.keys(HOMESEC).forEach(k=>{ if(st.homesec[k]!=null) HOMESEC[k]=!!st.homesec[k]; });
+      if(st.turnstile&&st.turnstile.site_key) TS_SITE=String(st.turnstile.site_key);
     }
     if(Array.isArray(pr)){
       const next=JSON.stringify(pr);
@@ -835,12 +837,40 @@ function viewCheckout(ok){
      +'<div class="trow" style="margin-top:14px"><span>'+t('co_sub')+'</span><b>'+fmt(cartSum())+'</b></div>'
      +'<div class="trow"><span>'+t('ship_cost')+'</span><b id="ckShip">'+fmt(shipCost())+'</b></div>'
      +'<div class="trow big"><span>'+t('total')+'</span><b id="ckTot">'+fmt(cartSum()+shipCost())+'</b></div>'
-     +'<label class="co-rem"><input type="checkbox" id="f-rem"'+(hasSavedForm()?' checked':'')+'><span>'+t('co_remember')+'</span></label>'
-     +'<button class="btn block" type="submit" form="order">'+t('confirm')+'</button>'
+      +'<label class="co-rem"><input type="checkbox" id="f-rem"'+(hasSavedForm()?' checked':'')+'><span>'+t('co_remember')+'</span></label>'
+      +(TS_SITE?'<div class="co-ts" style="margin:14px 0 6px"><p style="font-size:13px;margin:0 0 8px">'+t('co_captcha')+'</p><div id="cf-ts" style="min-height:66px"></div><p class="err" id="cf-ts-err" hidden></p></div>':'')
+      +'<button class="btn block" type="submit" form="order">'+t('confirm')+'</button>'
    +'</aside>'
    +'</div></section>';
 }
 function setErr(id,msg){ const i=$('#'+(id==='wil'?'f-wil':'f-'+id)),e=$('#e-'+id); if(msg){e.textContent=msg;e.hidden=false;i.setAttribute('aria-invalid','true');}else{e.hidden=true;i.removeAttribute('aria-invalid');} return !msg; }
+/* ---- Turnstile (vérification anti-robot) ---- */
+let tsWidget=null, tsLoading=null;
+function loadTurnstile(){
+  if(window.turnstile) return Promise.resolve(window.turnstile);
+  if(tsLoading) return tsLoading;
+  tsLoading=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async=true; s.defer=true;
+    s.onload=()=>window.turnstile?res(window.turnstile):rej(new Error('turnstile'));
+    s.onerror=()=>{ tsLoading=null; rej(new Error('turnstile')); };
+    document.head.appendChild(s);
+  });
+  return tsLoading;
+}
+async function mountTurnstile(){
+  const box=$('#cf-ts'); if(!box||!TS_SITE) return;
+  try{
+    const ts=await loadTurnstile(); if(!ts||!$('#cf-ts')) return;
+    if(tsWidget!=null){ try{ ts.remove(tsWidget); }catch(e){} tsWidget=null; }
+    box.innerHTML='';
+    tsWidget=ts.render(box,{sitekey:TS_SITE,theme:'light',language:lang==='ar'?'ar':'fr'});
+  }catch(e){}
+}
+function tsToken(){ const el=document.querySelector('input[name="cf-turnstile-response"]'); return el?String(el.value||''):''; }
+function resetTurnstile(){ if(tsWidget!=null&&window.turnstile){ try{ window.turnstile.reset(tsWidget); }catch(e){} } }
+function tsError(msg){ const e=$('#cf-ts-err'); if(e){ e.textContent=msg; e.hidden=false; } toast(msg); }
 let ordBusy=false;
 async function submitOrder(){
   if(ordBusy) return;
@@ -852,6 +882,8 @@ async function submitOrder(){
         d=setErr('com',com.length<2?t('err_com'):''),
         e=setErr('addr',addr.length<5?t('err_addr'):'');
   if(!(a&&b&&c&&d&&e)){ $(!a?'#f-name':!b?'#f-phone':!c?'#f-wil':!d?'#f-com':'#f-addr').focus(); return; }
+  const tsTok=tsToken();
+  if(TS_SITE&&!tsTok){ tsError(t('co_captcha')); resetTurnstile(); return; }
   try{ if($('#f-rem').checked) localStorage.setItem('rs_checkout_form',JSON.stringify({name:form.name,phone:form.phone,wil:wilaya,com:com,addr:form.addr})); else localStorage.removeItem('rs_checkout_form'); }catch(x){}
 
   const ref='CMD-'+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,4).toUpperCase();
@@ -862,11 +894,12 @@ async function submitOrder(){
   const sb=document.querySelector('button[form="order"]'); if(sb) sb.disabled=true;
   let srv=null;
   try{
-    srv=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref,name,phone,wilaya:order.wil,com,addr,notes,shipMethod:shipM,lines}});
+    srv=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref,name,phone,wilaya:order.wil,com,addr,notes,shipMethod:shipM,lines,turnstileToken:tsTok}});
   }catch(x){
     if(x&&x.status===409){
       ordBusy=false; if(sb) sb.disabled=false;
       toast((x.body&&x.body.error)||t('oos_msg'));
+      resetTurnstile();
       refreshStock(true);
       return;
     }
@@ -874,6 +907,7 @@ async function submitOrder(){
       /* Le serveur a répondu mais a refusé la commande : ne jamais l'afficher
          comme enregistrée. */
       ordBusy=false; if(sb) sb.disabled=false;
+      resetTurnstile();
       toast((x.body&&x.body.error)||'La commande n\u2019a pas pu être enregistrée. Réessaie.');
       return;
     }
@@ -1762,6 +1796,7 @@ function render(){
   if(home) startFlip();
   if(isAd){ const l=$('#lg-p'); if(l) l.focus(); }
   applySeo();
+  if(p==='/checkout') mountTurnstile();
 }
 function updateHdr(){
   const n=cartCount(), b=$('#cartN'); b.hidden=n===0; b.textContent=n;

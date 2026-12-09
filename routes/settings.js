@@ -22,7 +22,10 @@ router.get('/', async (req, res) => {
       novel: !!(await getSetting('homesec_novel')),
       goods: !!(await getSetting('homesec_goods'))
     },
-    hasPasswordHash: !!(await getSetting('admin_password_hash'))
+    hasPasswordHash: !!(await getSetting('admin_password_hash')),
+    turnstile: {
+      site_key: process.env.TURNSTILE_SITE_KEY || ''
+    }
   });
 });
 
