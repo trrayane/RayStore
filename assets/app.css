@@ -1413,4 +1413,11 @@ html[dir="rtl"] .row>*{direction:rtl}
 .ship-card:has(input:checked){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 7%,var(--surface))}
 .ship-card:has(input:checked) b{background:var(--pri);color:var(--on-acc);border-color:var(--pri)}
 .ship-card:has(input:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
-@media (max-width:560px){.ship-cards{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .ship-cards{grid-template-columns:1fr 1fr;gap:8px}
+  .ship-card{padding:11px 10px;gap:6px;border-radius:14px}
+  .ship-card-title,.ship-card-sub{overflow-wrap:anywhere}
+  .ship-card-title{font-size:12.5px;line-height:1.2}
+  .ship-card-sub{font-size:10.5px;line-height:1.25}
+  .ship-card b{font-size:10.5px;padding:4px 6px;border-radius:8px}
+}
