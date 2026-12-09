@@ -5,7 +5,7 @@
    - Assets statiques (/p/, icônes, logo, polices) : stale-while-revalidate.
    - Mutations et appels authentifiés (Authorization) : jamais interceptés ni mis en cache. */
 
-const VERSION = 'raystore-pwa-v5';
+const VERSION = 'raystore-pwa-v6';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const API_CACHE = VERSION + '-api';
@@ -16,6 +16,7 @@ const PRECACHE = [
   '/favicon.png',
   '/logo.png',
   '/manifest.webmanifest',
+  '/assets/fonts.css',
   '/assets/app.css',
   '/assets/app.js',
   '/p/icons/icon-192.png',
