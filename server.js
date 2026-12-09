@@ -75,12 +75,11 @@ app.get('/api/health', async (req, res) => {
 /* Seuls les fichiers publics sont exposés : plus aucun code source
    (server.js, db.js, routes/, .env…) ne peut être téléchargé. */
 app.use('/p', express.static(path.join(__dirname, 'p'), { maxAge: '7d' }));
-/* CSS/JS applicatifs : servis une fois puis gardés en cache immuable.
-   L'URL est versionnée (?v=mtime) dans index.html, donc un fichier modifié
-   change d'URL et est rechargé automatiquement. */
+/* CSS/JS applicatifs : mis en cache une heure puis revalidés (ETag).
+   Un délai court évite de servir une version périmée après un déploiement,
+   tout en évitant de re-télécharger les fichiers à chaque visite. */
 app.use('/assets', express.static(path.join(__dirname, 'assets'), {
-  maxAge: '365d',
-  immutable: true,
+  maxAge: '1h',
   fallthrough: true
 }));
 app.get('/logo.png', (req, res) => res.sendFile(path.join(__dirname, 'logo.png')));
@@ -115,19 +114,6 @@ const DEFAULT_SEO = {
   ]
 };
 let seoCache = null, seoCacheMtime = 0;
-
-/* Version des assets calculée depuis leur date de modification : tant que
-   app.css/app.js ne changent pas, l'URL reste identique (cache immuable) ;
-   dès qu'un fichier change, la version change et le navigateur recharge. */
-function assetVersion() {
-  try {
-    const css = fs.statSync(path.join(__dirname, 'assets', 'app.css'));
-    const js = fs.statSync(path.join(__dirname, 'assets', 'app.js'));
-    return Math.max(css.mtimeMs, js.mtimeMs).toString(36) + '-' + (css.size + js.size).toString(36);
-  } catch (e) {
-    return '1';
-  }
-}
 
 /* Relit index.html si le fichier a changé : une mise à jour du site est servie
    immédiatement, sans redémarrer le serveur ni garder l'ancienne version. */
@@ -370,14 +356,13 @@ app.get('*', async (req, res, next) => {
   try {
     const html = readIndexHtml()
       .replace(/<!--SEO-START-->[\s\S]*?<!--SEO-END-->/, () => seoBlock(seo))
-      .replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + esc(seo.title) + '</title>')
-      .replace(/__ASSET_V__/g, () => assetVersion());
+      .replace(/<title>[\s\S]*?<\/title>/, () => '<title>' + esc(seo.title) + '</title>');
     res.status(status).type('html').set(NO_CACHE).send(html);
   } catch (e) {
     console.error('[seo]', e.message);
     res.set(NO_CACHE);
     try {
-      res.type('html').send(readIndexHtml().replace(/__ASSET_V__/g, () => assetVersion()));
+      res.type('html').send(readIndexHtml());
     } catch (e2) {
       next();
     }
