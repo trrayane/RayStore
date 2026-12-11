@@ -75,7 +75,7 @@ let ITEMS = [], PMIN = 0, PMAX = 1000, SUM_ORD = 0, MORE_CACHE = {};
 /* ================= Traductions ================= */
 const I18N = {
 fr:{
-  cur:'DA', title:'raystore — Manga, goodies et plus',
+  cur:'DA', title:'raystore — Ta prochaine obsession est ici',
   loading:'Chargement du catalogue…', cat_off:'Catalogue momentanément indisponible', cat_off_p:'Vérifie ta connexion internet puis réessaie.', retry:'Réessayer',
   nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', nav_promo:'Promos', a_menu:'Navigation',
   a_search:'Rechercher', a_fav:'Favoris', a_cart:'Panier', a_lang:'العربية', lang_btn:'AR', a_wa:'Nous écrire sur WhatsApp', a_theme:'Changer de thème', f_admin:'Administration', m_ref:'Réf.',
@@ -908,7 +908,7 @@ function viewCheckout(ok){
 }
 function setErr(id,msg){ const i=$('#'+(id==='wil'?'f-wil':'f-'+id)),e=$('#e-'+id); if(msg){e.textContent=msg;e.hidden=false;i.setAttribute('aria-invalid','true');}else{e.hidden=true;i.removeAttribute('aria-invalid');} return !msg; }
 /* ---- Turnstile (vérification anti-robot) ---- */
-let tsWidget=null, tsLoading=null;
+let tsWidget=null, tsLoading=null, tsFails=0;
 function loadTurnstile(){
   if(window.turnstile) return Promise.resolve(window.turnstile);
   if(tsLoading) return tsLoading;
@@ -928,8 +928,11 @@ async function mountTurnstile(){
     const ts=await loadTurnstile(); if(!ts||!$('#cf-ts')) return;
     if(tsWidget!=null){ try{ ts.remove(tsWidget); }catch(e){} tsWidget=null; }
     box.innerHTML='';
-    tsWidget=ts.render(box,{sitekey:TS_SITE,theme:'light',language:lang==='ar'?'ar':'fr'});
-  }catch(e){}
+    /* En cas d'échec ou d'expiration, Cloudflare relance seul la vérification. */
+    tsWidget=ts.render(box,{sitekey:TS_SITE,theme:'light',language:lang==='ar'?'ar':'fr','refresh-expired':'auto','retry':'auto','retry-interval':4000,
+      'error-callback':()=>{ tsFails++; if(tsFails<=3) setTimeout(()=>{ if($('#cf-ts')) resetTurnstile(); },2500); return true; },
+      callback:()=>{ tsFails=0; const e=$('#cf-ts-err'); if(e) e.hidden=true; }});
+  }catch(e){ tsLoading=null; setTimeout(()=>{ if($('#cf-ts')&&!window.turnstile) mountTurnstile(); },3000); }
 }
 function tsToken(){ const el=document.querySelector('input[name="cf-turnstile-response"]'); return el?String(el.value||''):''; }
 function resetTurnstile(){ if(tsWidget!=null&&window.turnstile){ try{ window.turnstile.reset(tsWidget); }catch(e){} } }
@@ -2009,7 +2012,7 @@ function isKnownRoute(p){
 function applySeo(){
   if(document.body.classList.contains('adm')) return;
   const defD='RayStore — mangas et goodies en Algérie. Paiement à la livraison, livraison rapide partout en Algérie.';
-  const OG_DEF='https://raystore.space/p/og-banner.png?v=4';
+  const OG_DEF='https://raystore.space/p/og-banner.png?v=5';
   let ti=t('title'), de=defD, img=OG_DEF, url=location.origin+location.pathname+location.search;
   const p=route.path;
   if(p.indexOf('/p/')===0){

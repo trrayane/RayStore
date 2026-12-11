@@ -1736,3 +1736,5 @@ html[dir="rtl"] .pd-back svg{transform:none}
 /* Captcha Cloudflare centré */
 .co-ts{text-align:center}
 #cf-ts{display:flex;justify-content:center}
+/* Badges « Nouveau » / promo en haut à gauche de la carte */
+.bdgs{inset-inline-end:auto;inset-inline-start:8px;align-items:flex-start}

@@ -10,7 +10,8 @@ async function call(method, payload) {
   const res = await fetch(tgUrl(method), {
     method: 'POST',
     headers: { 'content-type': 'application/json; charset=utf-8' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000)
   });
   let data = null;
   try { data = await res.json(); } catch (e) { /* réponse non JSON */ }
@@ -98,7 +99,7 @@ async function sendPhoto(l) {
     if (!bytes || !bytes.length || bytes.length > 10 * 1024 * 1024) return;
     fd.append('photo', new Blob([bytes], { type: mime || 'image/jpeg' }), `produit.${ext}`);
   }
-  const res = await fetch(tgUrl('sendPhoto'), { method: 'POST', body: fd });
+  const res = await fetch(tgUrl('sendPhoto'), { method: 'POST', body: fd, signal: AbortSignal.timeout(20000) });
   let data = null;
   try { data = await res.json(); } catch (e) { /* ignored */ }
   if (!res.ok || !data || data.ok !== true) {
