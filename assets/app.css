@@ -1723,3 +1723,16 @@ html[dir="rtl"] .pd-back svg{transform:none}
 .low-r .th{width:40px;flex:none}
 .bl-add input{height:46px;padding:0 15px;border:1px solid transparent;border-radius:14px;background:var(--hi);font:inherit;color:inherit}
 .bl-add input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+/* Logo de la navbar un peu plus grand */
+.hdr .logo img{width:60px;height:60px}
+@media (max-width:1023px){.hdr .logo img{width:52px;height:52px}}
+/* Panier : ligne de réduction cachée tant qu'aucun code n'est appliqué */
+.trow[hidden]{display:none}
+/* Champ code promo, même style que les autres champs */
+.cp-row input{height:46px;padding:0 16px;border:1px solid transparent;border-radius:999px;background:var(--hi);font:inherit;font-weight:600;color:inherit}
+.cp-row input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cp-row input::placeholder{text-transform:none;letter-spacing:0;font-weight:400}
+.cp-row .btn{height:46px;flex:none}
+/* Captcha Cloudflare centré */
+.co-ts{text-align:center}
+#cf-ts{display:flex;justify-content:center}
