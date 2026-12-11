@@ -1831,3 +1831,17 @@ html[dir="rtl"] .pd-back svg{transform:none}
   .sidebar .item .lbl-s{font-size:9.5px;letter-spacing:-.03em}
   .sidebar nav{padding-inline:0}
 }
+
+/* Mobile : Clients + Réglages en haut, barre flottante en bas pour le reste */
+.sidebar .mtop{display:none}
+@media (max-width:639px){
+  .sidebar .mtop{display:flex;gap:8px}
+  .sidebar .scry{margin-left:auto}
+  .sidebar .mtop .action{position:static}
+  .sidebar .mtop .action[aria-current="page"]{color:var(--mag);background:color-mix(in srgb,var(--mag) 14%,transparent)}
+  .sidebar .actions{margin-left:0}
+  .sidebar nav .item[data-k="clients"],.sidebar nav .item[data-k="settings"]{display:none}
+  .sidebar nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:6px;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+  .sidebar .item .lbl-s{font-size:10.5px;letter-spacing:0}
+  .adm-main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+}
