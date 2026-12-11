@@ -64,6 +64,8 @@ const SEED_SOON = [];
 const SEED_HERO = [];
 let SERIES = [];
 let HOMESEC = { promo:true, manga:true, manhwa:true, novel:true, goods:true };
+/* Catégories du hero : [{fr, ar, type, img, on}], gérées dans Admin > Paramètres. */
+let HEROCATS = [];
 let SOON = [];
 let HERO = [];
 
@@ -77,7 +79,9 @@ fr:{
   loading:'Chargement du catalogue…', cat_off:'Catalogue momentanément indisponible', cat_off_p:'Vérifie ta connexion internet puis réessaie.', retry:'Réessayer',
   nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', nav_promo:'Promos', a_menu:'Navigation',
   a_search:'Rechercher', a_fav:'Favoris', a_cart:'Panier', a_lang:'العربية', lang_btn:'AR', a_wa:'Nous écrire sur WhatsApp', a_theme:'Changer de thème', f_admin:'Administration', m_ref:'Réf.',
-  h1_a:'Tes', h1_b:'livrés en Algérie', h1_sr:'Tes manga, manhwa, novels et goodies livrés en Algérie', hero_cta:'Explorer la collection',
+  b_new:'Nouveau', b_left:'Plus que {n}', cat_h:'Acheter par catégorie', cat_sub2:'Mangas, figurines et goodies officiels, rangés pour toi', best_h:'Meilleures ventes', see_all:'Voir tout', all_h:'Tous les produits', all_sub:'Chaque article est officiel, en quantité limitée', h_q:'Rechercher un manga, une figurine…', h_min:'Prix min', h_max:'Prix max', n_prod:'{n} produits', hero_cta3:'Découvrir nos produits', tr1t:'Emballage soigné', tr1d:'On protège chaque commande', tr2t:'Produits officiels', tr2d:'Volumes et goodies authentiques', tr3t:'69 wilayas', tr3d:'À domicile ou en point relais', tr4t:'Support sympa', tr4d:'On te répond sur WhatsApp', foot_cod:'Paiement à la livraison • Livraison dans les 69 wilayas', f_follow:'Suis-nous', back_shop:'Retour à la boutique', ship_fast:'livraison rapide dans les 69 wilayas', save:'Économise', p_cod:'Paiement à la livraison', p_add_later:'Ajouter au panier', p_fav_add:'Ajouter aux favoris', p_det:'Détails du produit', scroll_d:'Défiler',
+  hero_sub:'Mangas, manhwas, novels et goodies officiels. Paiement à la livraison et envoi dans les 69 wilayas.', st_pill:'RayStore en chiffres', st_h:'Des chiffres qui parlent', st_items:'Volumes et goodies', st_series:'Séries disponibles', st_wil:'Wilayas livrées', mos_h:'Explore par catégorie', mos_sub:'Choisis ton rayon, on s\u2019occupe du reste.', buy_now:'Commander', f_contact_h:'Contact', f_wa_d:'Réponse rapide', f_ig_d:'Suis nos arrivages',
+  h1_a:'Ta prochaine', h1_hl:'obsession', h1_b:'est ici.', h1_sr:'Ta prochaine obsession est ici', hero_kick:'Mangas · Figurines · Goodies', feat_h:'À la une', tape:'For the otaku|New drop|Anime goods|Livraison 69 wilayas', hero_cta:'Explorer la collection',
   mq:'Volumes officiels|Livraison dans les 69 wilayas|Paiement à la livraison|Confirmation sur WhatsApp',
   sec_popular:'Séries populaires', sec_promo:'Promotions', sec_soon:'Prochaines sorties', sec_manga:'Nouveaux mangas', sec_manhwa:'Nouveaux manhwas', sec_novel:'Nouveaux novels', sec_goods:'Nouveaux goodies',
   all_popular:'Voir toutes les séries', all_promo:'Voir toutes les promos', all_manga:'Voir tous les mangas', all_manhwa:'Voir tous les manhwas', all_novel:'Voir tous les novels', all_goods:'Voir tous les goodies',
@@ -91,10 +95,11 @@ fr:{
   lang_en:'Anglais', lang_fr:'Français', lang_ar:'Arabe',
   g_shonen:'Shonen', g_seinen:'Seinen', g_shojo:'Shojo', g_josei:'Josei', g_isekai:'Isekai', g_action:'Action', g_fantasy:'Fantasy', g_romance:'Romance', g_drama:'Drame', g_horror:'Horreur', g_mystery:'Mystère & Thriller', g_scifi:'Sci-Fi', g_comedy:'Comédie', g_sport:'Sport',
   ty_manga:'Manga', ty_manhwa:'Manhwa', ty_novel:'Novels',
-  ty_goods:'Goodies', ty_figurine:'Figurines', ty_poster:'Posters', ty_apparel:'Vêtements', ty_accessory:'Accessoires', ty_cards:'Cartes', ty_deco:'Déco', ty_plush:'Peluches', ty_mug:'Mugs', ty_sticker:'Stickers', ty_jewelry:'Bijoux', ty_stationery:'Papeterie', ty_bag:'Sacs', ty_phonecase:'Coques', nav_goods:'Goodies', sec_goods:'Nouveaux goodies', all_goods:'Voir tous les goodies', tag_goods:'Goodies', sec_cats:'Explorer par catégorie', n_items:'articles',
+  ty_goods:'Goodies', ty_figurine:'Figurines', ty_poster:'Posters', ty_apparel:'Vêtements', ty_accessory:'Accessoires', ty_cards:'Cartes', ty_deco:'Déco', ty_plush:'Peluches', ty_mug:'Mugs', ty_sticker:'Stickers', ty_jewelry:'Bijoux', ty_stationery:'Papeterie', ty_bag:'Sacs', ty_phonecase:'Coques', nav_goods:'Goodies', sec_goods:'Nouveaux goodies', all_goods:'Voir tous les goodies', tag_goods:'Goodies', sec_cats:'Explorer par catégorie', n_items:'articles', n_item:'article',
   cart_title:'Mon panier', summary:'Résumé', est_ship:'Estimer la livraison (wilaya)', est_rates:'Tarifs de livraison estimés :', ship_home:'Livraison à domicile', ship_desk:'Point relais (stopdesk)',
   prod_total:'Total produits', place_order:'Passer la commande', ship_note:'* Les frais et le mode de livraison sont confirmés à l\u2019étape suivante.', unit_price:'Prix unitaire', remove:'Retirer', qty_less:'Diminuer la quantité', qty_more:'Augmenter la quantité',
   cart_empty:'Ton panier est vide', cart_empty_d:'Ajoute quelques volumes pour commencer.', browse_cat:'Voir le catalogue',
+  cp_label:'Code promo', cp_apply:'Appliquer', cp_remove:'Retirer', cp_disc:'Réduction', cp_ok:'Code promo appliqué', cp_bad:'Code promo invalide', sh_look:'Le prix pour ta wilaya',
   co_title:'Commande', co_back:'Retour au panier', co_fin:'Finaliser la commande', co_info:'Informations de livraison', co_order:'Votre commande', co_sub:'Sous-total', co_notes:'Notes (facultatif)', co_remember:'Se souvenir de mes informations pour la prochaine fois', co_captcha:'Vérifie le captcha pour continuer.', f_name:'Nom complet', f_phone:'Téléphone', f_wilaya:'Wilaya', f_com:'Commune', f_addr:'Adresse complète', f_notes_ph:'Ex : Appeler avant de livrer…', ship_method:'Type de livraison', ship_cost:'Livraison', total:'Total', confirm:'Confirmer la commande',
   err_name:'Entre ton nom complet.', err_phone:'Numéro invalide : 10 chiffres, il commence par 05, 06 ou 07.', err_wilaya:'Choisis ta wilaya.', err_com:'Indique ta commune.', err_addr:'Indique ton adresse complète.',
   ok_t:'Commande passée !', ok_d:'Merci ! Ta commande a bien été enregistrée. On t\u2019appelle très vite pour confirmer la livraison.', ok_btn:'OK', ok_home:'Retour à la boutique', choose_wilaya:'Choisis ta wilaya',
@@ -113,7 +118,9 @@ ar:{
   loading:'جارٍ تحميل الكتالوج…', cat_off:'الكتالوج غير متاح مؤقتًا', cat_off_p:'تحقق من اتصالك بالإنترنت ثم أعد المحاولة.', retry:'إعادة المحاولة',
   nav_catalogue:'الكتالوج', nav_manga:'مانجا', nav_manhwa:'مانهوا', nav_novel:'روايات', nav_promo:'العروض', a_menu:'التنقل',
   a_search:'بحث', a_fav:'المفضلة', a_cart:'السلة', a_lang:'Français', lang_btn:'FR', a_wa:'راسلنا على واتساب', a_theme:'تغيير المظهر', f_admin:'الإدارة', m_ref:'المرجع',
-  h1_a:'', h1_b:'تصلك في الجزائر', h1_sr:'مانجا ومانهوا وروايات ومقتنيات تصلك في الجزائر', hero_cta:'استكشف المجموعة',
+  b_new:'جديد', b_left:'بقي {n} فقط', cat_h:'تسوّق حسب الفئة', cat_sub2:'مانجا ومجسمات ومقتنيات أصلية مرتبة لك', best_h:'الأكثر مبيعًا', see_all:'عرض الكل', all_h:'كل المنتجات', all_sub:'كل منتج أصلي وبكميات محدودة', h_q:'ابحث عن مانجا أو مجسم…', h_min:'أدنى سعر', h_max:'أعلى سعر', n_prod:'{n} منتج', hero_cta3:'اكتشف منتجاتنا', tr1t:'تغليف آمن', tr1d:'نهتم بكل طلب', tr2t:'منتجات أصلية', tr2d:'مجلدات ومقتنيات أصلية', tr3t:'69 ولاية', tr3d:'للمنزل أو نقطة الاستلام', tr4t:'دعم لطيف', tr4d:'نرد عليك عبر واتساب', foot_cod:'الدفع عند الاستلام • توصيل إلى 69 ولاية', f_follow:'تابعونا', back_shop:'العودة إلى المتجر', ship_fast:'شحن سريع إلى 69 ولاية', save:'وفّر', p_cod:'الدفع عند الاستلام', p_add_later:'أضف إلى السلة', p_fav_add:'إضافة إلى المفضلة', p_det:'تفاصيل المنتج', scroll_d:'مرّر للأسفل',
+  hero_sub:'مانجا ومانهوا وروايات ومقتنيات أصلية. الدفع عند الاستلام والتوصيل إلى 69 ولاية.', st_pill:'RayStore بالأرقام', st_h:'أرقام تتحدث', st_items:'مجلدات ومقتنيات', st_series:'سلاسل متوفرة', st_wil:'ولاية نوصل إليها', mos_h:'تصفّح حسب الفئة', mos_sub:'اختر قسمك ونحن نتكفل بالباقي.', buy_now:'اطلب الآن', f_contact_h:'تواصل', f_wa_d:'رد سريع', f_ig_d:'تابع الوصولات الجديدة',
+  h1_a:'', h1_hl:'هوسك القادم', h1_b:'موجود هنا.', h1_sr:'هوسك القادم موجود هنا', hero_kick:'مانجا · مجسمات · مقتنيات', feat_h:'مختارات', tape:'For the otaku|New drop|Anime goods|توصيل إلى 69 ولاية', hero_cta:'استكشف المجموعة',
   mq:'مجلدات أصلية|توصيل إلى 69 ولاية|الدفع عند الاستلام|التأكيد عبر واتساب',
   sec_popular:'سلاسل رائجة', sec_promo:'العروض', sec_soon:'قريبًا', sec_manga:'مانجا جديدة', sec_manhwa:'مانهوا جديدة', sec_novel:'روايات جديدة', sec_goods:'مقتنيات جديدة',
   all_popular:'كل السلاسل', all_promo:'كل العروض', all_manga:'كل المانجا', all_manhwa:'كل المانهوا', all_novel:'كل الروايات', all_goods:'كل المقتنيات',
@@ -131,6 +138,7 @@ ar:{
   cart_title:'سلتي', summary:'الملخص', est_ship:'تقدير التوصيل (الولاية)', est_rates:'تكلفة التوصيل التقديرية:', ship_home:'توصيل إلى المنزل', ship_desk:'مكتب التوصيل (ستوب ديسك)',
   prod_total:'مجموع المنتجات', place_order:'إتمام الطلب', ship_note:'* تكلفة التوصيل وطريقته تُؤكَّدان في الخطوة التالية.', unit_price:'سعر الوحدة', remove:'حذف', qty_less:'إنقاص الكمية', qty_more:'زيادة الكمية',
   cart_empty:'سلتك فارغة', cart_empty_d:'أضف بعض المجلدات لتبدأ.', browse_cat:'تصفّح الكتالوج',
+  cp_label:'رمز التخفيض', cp_apply:'تطبيق', cp_remove:'إزالة', cp_disc:'التخفيض', cp_ok:'تم تطبيق رمز التخفيض', cp_bad:'رمز التخفيض غير صالح', sh_look:'سعر التوصيل إلى ولايتك',
   co_title:'إتمام الطلب', co_back:'العودة إلى السلة', co_fin:'إتمام الطلب', co_info:'معلومات التوصيل', co_order:'طلبك', co_sub:'المجموع الفرعي', co_notes:'ملاحظات (اختياري)', co_remember:'تذكّر بمعلوماتي على هذا الجهاز', co_captcha:'أكّد أنك لست روبوتاً للمتابعة.', f_name:'الاسم الكامل', f_phone:'الهاتف', f_wilaya:'الولاية', f_com:'البلدية', f_addr:'العنوان الكامل', f_notes_ph:'مثال: اتصل بي قبل التسليم…', ship_method:'طريقة التوصيل', ship_cost:'التوصيل', total:'المجموع', confirm:'تأكيد الطلب',
   err_name:'أدخل اسمك الكامل.', err_phone:'رقم غير صحيح: 10 أرقام تبدأ بـ 05 أو 06 أو 07.', err_wilaya:'اختر ولايتك.', err_com:'أدخل بلديتك.', err_addr:'أدخل عنوانك الكامل.',
   ok_t:'تم تأكيد الطلب', ok_d:'شكراً! تم تسجيل طلبك بنجاح. سنتصل بك قريباً لتأكيد التوصيل.', ok_btn:'حسناً', ok_home:'العودة إلى المتجر', choose_wilaya:'اختر ولايتك',
@@ -251,9 +259,10 @@ async function bootSync(){
       if(st.store.name) STORE.name=String(st.store.name);
       if(st.store.whatsapp) STORE.whatsapp=String(st.store.whatsapp).replace(/\D/g,'');
       if(st.store.instagram!=null) STORE.instagram=String(st.store.instagram);
-      if(st.ship){ if(st.ship.home!=null) SHIP.home=Number(st.ship.home)||0; if(st.ship.stopdesk!=null) SHIP.stopdesk=Number(st.ship.stopdesk)||0; }
+      if(st.ship){ if(st.ship.home!=null) SHIP.home=Number(st.ship.home)||0; if(st.ship.stopdesk!=null) SHIP.stopdesk=Number(st.ship.stopdesk)||0; if(st.ship.fees&&typeof st.ship.fees==='object') SHIP_FEES=st.ship.fees; }
       if(st.homesec) Object.keys(HOMESEC).forEach(k=>{ if(st.homesec[k]!=null) HOMESEC[k]=!!st.homesec[k]; });
       if(st.turnstile&&st.turnstile.site_key) TS_SITE=String(st.turnstile.site_key);
+      if(Array.isArray(st.herocats)) HEROCATS=st.herocats;
     }
     if(Array.isArray(pr)){
       const next=JSON.stringify(pr);
@@ -332,6 +341,7 @@ function loadData(){
     if(d.store&&typeof d.store==='object') Object.assign(STORE,d.store);
     if(d.ship&&typeof d.ship==='object') Object.assign(SHIP,d.ship);
     if(Array.isArray(d.hero)) HERO=d.hero.map(String);
+    if(Array.isArray(d.herocats)) HEROCATS=d.herocats;
   }catch(e){}
 }
 function rebuild(){
@@ -404,10 +414,16 @@ const ZONES = {
   grandSud:[11,32,33,37,49,50,52,53,54,56]
 };
 const shipZone=w=>{ w=Number(w)||16; w=NEW_OF_WILAYAS[w]||w; return w===16?0:ZONES.couronne.includes(w)?1:ZONES.nord.includes(w)?2:ZONES.hautesPlaines.includes(w)?3:ZONES.sudProfond.includes(w)?4:ZONES.grandSud.includes(w)?5:2; };
-const shipFor=(m,w)=>SHIP[m]+ZONE_ADD[m][shipZone(w===undefined?wilaya:w)];
+/* Tarifs réels du transporteur { [wilaya]: [domicile, bureau] }, envoyés par le serveur. */
+let SHIP_FEES=null;
+const shipFor=(m,w)=>{ w=Number(w===undefined?wilaya:w)||16; const r=SHIP_FEES&&SHIP_FEES[NEW_OF_WILAYAS[w]||w]; if(r){ const v=m==='stopdesk'?r[1]:r[0]; if(v>0) return v; if(r[0]>0) return r[0]; } return SHIP[m]+ZONE_ADD[m][shipZone(w)]; };
 const shipCost=()=>shipFor(shipM);
+/* Code promo validé par le serveur ; la remise porte sur les articles, pas sur la livraison. */
+let coupon=null;
+const cpDisc=()=>{ if(!coupon) return 0; const s=cartSum(); if(coupon.min&&s<coupon.min) return 0; return Math.min(s,coupon.type==='amt'?coupon.value:Math.round(s*coupon.value/100)); };
+const ckTotal=()=>cartSum()-cpDisc()+shipCost();
 const fromP=v=>(lang==='ar'?'\u0627\u0628\u062a\u062f\u0627\u0621\u064b \u0645\u0646 ':'\u00c0 partir de ')+fmt(v);
-function refreshShip(){ $$('[data-sh]').forEach(b=>{ b.textContent=fmt(shipFor(b.dataset.sh)); }); const a=$('#ckShip'); if(a) a.textContent=fmt(shipCost()); const tt=$('#ckTot'); if(tt) tt.textContent=fmt(cartSum()+shipCost()); }
+function refreshShip(){ $$('[data-sh]').forEach(b=>{ b.textContent=fmt(shipFor(b.dataset.sh)); }); const a=$('#ckShip'); if(a) a.textContent=fmt(shipCost()); const tt=$('#ckTot'); if(tt) tt.textContent=fmt(ckTotal()); }
 const wilName=code=>code+' - '+WILAYAS[+code-1];
 
 const ICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -473,17 +489,23 @@ const itemCover=(it,pri,w)=>cover({title:it.s.short||it.s.name,explicit:!!it.s.s
 const serCover=(k,v)=>itemCover(byId(k+'-'+v));
 
 /* ================= Cartes ================= */
+/* Les 8 produits les plus récents portent le badge « Nouveau » (recalculé quand le catalogue change). */
+let NEW_C=null;
+function isNew(it){
+  if(!NEW_C||NEW_C.n!==ITEMS.length) NEW_C={n:ITEMS.length,s:new Set(ITEMS.slice().sort((a,b)=>b.order-a.order).slice(0,8).map(x=>x.id))};
+  return NEW_C.s.has(it.id);
+}
+const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
+function badges(it){
+  const st=Math.max(0,+it.s.stock||0), pct=it.old?Math.round((1-it.price/it.old)*100):0;
+  const top=(pct>0?'<span class="bdg k">-'+pct+'%</span>':'')+(isNew(it)?'<span class="bdg">'+SPARK+t('b_new')+'</span>':'');
+  const low=st<=0?'<span class="bdg k lo">'+t('oos')+'</span>':(st<=3?'<span class="bdg lo">'+t('b_left',{n:st})+'</span>':'');
+  return (top?'<span class="bdgs">'+top+'</span>':'')+low;
+}
 function card(it){
-  const fav=favs.includes(it.id), ti=itemTitle(it), oos=!(+it.s.stock>0);
-  const pills=(it.old?'<span class="pillb">'+t('promo')+'</span>':'')+(oos?'<span class="pillb" style="background:#c0392b'+(it.old?';bottom:38px':'')+'">'+t('oos')+'</span>':'');
-  return '<article class="card"><a class="c-img" href="#/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it,0,400)+pills+'</a>'
-   +'<div class="c-body"><p class="c-ser">'+esc(serTag(it))+'</p><h3 class="c-t"><a href="#/p/'+it.id+'">'+esc(dispTitle(it))+'</a></h3>'
-   +'<div class="c-foot"><p class="c-pr">'+(it.old?'<s>'+fmt(it.old)+'</s>':'')+'<b>'+fmt(it.price)+'</b></p>'
-   +'<div class="c-act"><button class="rb s fv" type="button" data-fav="'+it.id+'" aria-pressed="'+fav+'" aria-label="'+esc(t('a_fav')+' : '+ti)+'">'+IC.heart+'</button>'
-   +(oos
-     ?'<button class="rb s atc-s" type="button" disabled aria-label="'+esc(t('oos')+' : '+ti)+'"><span class="atc-i">'+IC.cart+'</span></button>'
-     :'<button class="rb s atc-s" type="button" data-add="'+it.id+'" aria-label="'+esc(t('p_add')+' : '+ti)+'"><span class="atc-i">'+IC.cart+'</span><span class="atc-c">'+ICK+'</span></button>')
-   +'</div></div></div></article>';
+  return '<article class="card"><a class="c-img" href="#/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it,0,400)+badges(it)+'</a>'
+   +'<div class="c-body"><p class="c-ser">'+esc(t('ty_'+it.s.type))+'</p><h3 class="c-t"><a href="#/p/'+it.id+'">'+esc(dispTitle(it))+'</a></h3>'
+   +'<p class="c-pr">'+(it.old?'<s>'+fmt(it.old)+'</s>':'')+'<b>'+fmt(it.price)+'</b></p></div></article>';
 }
 function allCard(href,tagK,titleK,items){
   const a=items[0];
@@ -596,17 +618,13 @@ document.addEventListener('pointercancel',fanDragEnd);
 /* Squelette affiché pendant le tout premier chargement (avant la réponse du serveur).
    Objectif : ne jamais montrer le catalogue de démonstration / d'anciens produits. */
 function viewSkeleton(){
-  const a=t('h1_a');
   const card='<span class="sk"></span>';
   const status='<p class="sr" role="status" aria-live="polite">'+esc(t('loading'))+'</p>';
   if(route.path==='/catalogue'){
     return '<section class="page pad w-xl"><div class="cat-head"><div><h1>'+esc(t('cat_title'))+'</h1></div></div>'
       +'<div class="sk-row" aria-hidden="true">'+card+card+card+card+card+card+card+card+'</div>'+status+'</section>';
   }
-  return '<section class="hero"><div class="hero-in pad"><h1 class="hero-h1"><span class="sr">'+esc(t('h1_sr'))+'</span><span aria-hidden="true">'+(a?esc(a)+' ':'')+'<span class="flip">'+esc(t(FLIP_WORDS[0]))+'</span><br>'+esc(t('h1_b'))+'</span></h1>'
-    +'<a class="btn" style="margin-top:clamp(16px,2vw,26px)" href="#/catalogue">'+t('hero_cta')+'</a></div>'
-    +'<div class="sk-hero" aria-hidden="true">'+card+card+card+card+card+card+card+'</div></section>'
-    +marquee()
+  return heroHtml()
     +'<section class="sec"><div class="sec-in pad w-lg"><div class="sk-row" aria-hidden="true">'+card+card+card+card+'</div></div></section>'
     +status;
 }
@@ -615,36 +633,86 @@ function emptyState(){
     +'<h2 class="sec-h">'+esc(t('cat_off'))+'</h2><p>'+esc(t('cat_off_p'))+'</p>'
     +'<button class="btn soft" type="button" data-retry>'+esc(t('retry'))+'</button></div></div></section>';
 }
-function viewHome(){
-  const SLOTS=FAN_SLOTS, CENTER_OUT=[3,2,4,1,5,0,6];
+/* Hero : une planche de manga. Les cases montrent tes produits, la mascotte sort
+   de la page avec une bulle, lignes de vitesse en fond, bas de bannière en vague. */
+function heroHtml(){
   const a=t('h1_a');
+  return '<section class="hero"><div class="hero-in pad w-xl">'
+    +'<div class="hero-txt"><span class="spkc" aria-hidden="true"><i class="k1">'+SPARK+'</i><i class="k2">'+SPARK+'</i><i class="k3">'+SPARK+'</i><i class="k4"></i></span>'+'<h1 class="hero-h1"><span class="sr">'+esc(t('h1_sr'))+'</span><span aria-hidden="true">'+(a?esc(a)+'<br>':'')+'<span class="flip">'+esc(t('h1_hl'))+'</span><br>'+esc(t('h1_b'))+'</span></h1>'
+    +'<button class="btn inv" type="button" data-hft="all">'+t('hero_cta3')+IC.arrow+'</button>'+heroCats()+'</div>'
+    +'<div class="stage" aria-hidden="true">'
+    +'<img class="stk stk-cat" src="/p/stk-3.webp" alt="" width="380" height="272" decoding="async">'
+    +'<img class="stk stk-duo" src="/p/stk-duo.webp" alt="" width="420" height="384" decoding="async">'
+    +'<img class="stk hm" src="/p/mascot-sticker.webp" alt="" width="560" height="672" fetchpriority="high">'
+    +'<img class="stk stk-nah" src="/p/'+(lang==='ar'?'stk-nah-ar.webp" width="360" height="513"':'stk-nah.webp" width="360" height="505"')+' alt="" decoding="async"></div>'
+    +'</div><button class="scue" type="button" data-scue>'+t('scroll_d')+'<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></section>';
+}
+function heroCats(){
+  const l=HEROCATS.filter(c=>c&&c.on&&c.fr).slice(0,6); if(!l.length) return '';
+  return '<nav class="hcats" aria-label="'+t('cat_h')+'">'+l.map(c=>'<a class="hcat" href="#/catalogue'+(c.type?'?type='+encodeURIComponent(c.type):'')+'">'
+    +'<span class="hc-i">'+(c.img?'<img src="'+esc(cImg(c.img,120))+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
+    +'<span>'+esc(lang==='ar'&&c.ar?c.ar:c.fr)+'</span></a>').join('')+'</nav>';
+}
+const presentTypes=()=>TYPES.map(ty=>{ const l=ITEMS.filter(i=>i.s.type===ty), w=l.find(i=>i.s.img); return {ty:ty,n:l.length,img:w?w.s.img:''}; }).filter(x=>x.n);
+/* Acheter par catégorie : tuiles avec photo ronde, nom et nombre d'articles.
+   Un clic filtre « Tous les produits » plus bas, comme sur le site modèle. */
+function catTiles(){
+  const tys=presentTypes(); if(!tys.length) return '';
+  return '<section class="sec"><div class="sec-in pad w-lg"><div class="sh-c"><h2 class="sec-h">'+t('cat_h')+SPARK+'</h2><p class="sec-sub">'+t('cat_sub2')+'</p></div><div class="ctiles">'
+    +tys.map(x=>'<button class="ctile" type="button" data-hft="'+x.ty+'"><span class="ct-img">'+(x.img?'<img src="'+esc(cImg(x.img,240))+'" alt="" loading="lazy" decoding="async">':(GI[x.ty]||IC.book))+'</span><b>'+esc(t('ty_'+x.ty))+'</b><small>'+t('n_prod',{n:x.n})+'</small></button>').join('')
+    +'</div></div></section>';
+}
+/* Tous les produits, directement sur l'accueil : pastilles de catégories, recherche, prix, tri. */
+let HF={type:'all',q:'',min:'',max:'',sort:'new',page:1};
+function homeAll(){
+  const tys=presentTypes();
+  const pill=(ty,label,n)=>'<button class="hpill" type="button" data-hft="'+ty+'" aria-pressed="'+(HF.type===ty)+'">'+esc(label)+' ('+n+')</button>';
+  const sortOpts=['new','lo','hi','az'].map(s=>'<option value="'+s+'"'+(HF.sort===s?' selected':'')+'>'+t('sort_'+s)+'</option>').join('');
+  return '<section class="sec" id="produits"><div class="sec-in pad w-lg"><div class="sh-c"><img class="sh-m" src="/p/mascot-sticker.webp" alt="" width="560" height="672" loading="lazy"><h2 class="sec-h">'+t('all_h')+SPARK+'</h2><p class="sec-sub">'+t('all_sub')+'</p></div>'
+    +'<div class="hpills" role="group" aria-label="'+esc(t('type'))+'">'+pill('all',t('all'),ITEMS.length)+tys.map(x=>pill(x.ty,t('ty_'+x.ty),x.n)).join('')+'</div>'
+    +'<div class="htools"><label class="hq">'+IC.search+'<input type="search" id="hq" value="'+esc(HF.q)+'" placeholder="'+t('h_q')+'" aria-label="'+t('h_q')+'" autocomplete="off"></label>'
+    +'<input class="hnum" id="hmin" type="number" inputmode="numeric" min="0" step="100" value="'+esc(HF.min)+'" placeholder="'+t('h_min')+'" aria-label="'+t('h_min')+'"><span class="hdash">\u2013</span>'
+    +'<input class="hnum" id="hmax" type="number" inputmode="numeric" min="0" step="100" value="'+esc(HF.max)+'" placeholder="'+t('h_max')+'" aria-label="'+t('h_max')+'">'
+    +'<select class="sel" id="hsort" aria-label="'+t('sort_aria')+'">'+sortOpts+'</select></div>'
+    +'<p class="hcount" id="hcount" aria-live="polite"></p><div class="grid" id="hgrid"></div><div class="more" id="hmoreW"><button class="btn soft" type="button" id="hmore">'+t('load_more')+'</button></div>'
+    +'</div></section>';
+}
+function syncHome(){
+  const g=$('#hgrid'); if(!g) return;
+  const q=HF.q.trim(), mn=HF.min===''?0:+HF.min, mx=HF.max===''?Infinity:+HF.max, st=it=>+it.s.stock>0?1:0;
+  const l=ITEMS.filter(it=>(HF.type==='all'||it.s.type===HF.type)&&it.price>=mn&&it.price<=mx&&(!q||qHit(itemHay(it),q)));
+  if(HF.sort==='lo') l.sort((a,b)=>st(b)-st(a)||a.price-b.price);
+  else if(HF.sort==='hi') l.sort((a,b)=>st(b)-st(a)||b.price-a.price);
+  else if(HF.sort==='az') l.sort((a,b)=>st(b)-st(a)||itemTitle(a).localeCompare(itemTitle(b)));
+  else l.sort((a,b)=>st(b)-st(a)||b.order-a.order);
+  const shown=l.slice(0,HF.page*PAGE);
+  g.innerHTML=shown.length?shown.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><h2>'+t('no_res')+'</h2></div>';
+  $('#hcount').textContent=t('n_prod',{n:l.length});
+  $('#hmoreW').hidden=shown.length>=l.length;
+  $$('.hpill').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hft===HF.type)));
+}
+/* Bande de confiance (sur toutes les pages, au-dessus du footer) */
+function trustBand(){
+  const I={
+    box:'<svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M3.5 7.2L12 12l8.5-4.8M12 12v9.5"/></svg>',
+    ok:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16 9.7"/></svg>',
+    heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-8.6-8.8C2.3 8 4.2 5 7.1 5c1.9 0 3.3 1 4.9 2.7C13.6 6 15 5 16.9 5c2.9 0 4.8 3 3.7 6.2C19 15.7 12 20 12 20z"/></svg>'
+  };
+  const it=[[I.box,'tr1t','tr1d'],[I.ok,'tr2t','tr2d'],[IC.truck,'tr3t','tr3d'],[I.heart,'tr4t','tr4d']];
+  return '<section class="trust"><img class="trust-m" src="/p/mascot-sticker.webp" alt="" width="560" height="672" loading="lazy"><div class="trust-in pad w-lg">'
+    +it.map(x=>'<div class="trs"><span class="tr-i">'+x[0]+'</span><div><b>'+t(x[1])+'</b><small>'+t(x[2])+'</small></div></div>').join('')+'</div></section>';
+}
+function viewHome(){
   const inStock=it=>it&&+it.s.stock>0;
-  const fp=HERO.map(byId).filter(Boolean).slice(0,7);
-  const idx=fp.length===7?[0,1,2,3,4,5,6]:CENTER_OUT.slice(0,fp.length);
-     const fan=fp.length?'<div class="fan">'+fp.map((it,i)=>{ const f=SLOTS[idx[i]]; return '<div class="fc" data-slot="'+idx[i]+'" data-id="'+esc(it.id)+'" role="button" tabindex="0" aria-label="'+esc(itemTitle(it))+'" style="--dx:'+f[0]+';--dy:'+f[1]+';--r:'+f[2]+'deg;--z:'+f[3]+'">'+itemCover(it,idx[i]===3?1:0)+'</div>'; }).join('')+'</div>':'';
-  const hero='<section class="hero">'
-    +'<div class="hero-in pad"><h1 class="hero-h1"><span class="sr">'+esc(t('h1_sr'))+'</span><span aria-hidden="true">'+(a?esc(a)+' ':'')+'<span class="flip" id="flipw">'+esc(t(FLIP_WORDS[0]))+'</span><br>'+esc(t('h1_b'))+'</span></h1>'
-    +'<a class="btn" style="margin-top:clamp(16px,2vw,26px)" href="#/catalogue">'+t('hero_cta')+'</a></div>'+fan+'</section>';
-  const pick=(fn,n=4)=>ITEMS.filter(it=>inStock(it)&&fn(it)).slice(0,n);
   const pop=[];
   SERIES.filter(s=>s.feat&&s.vols.length).forEach(s=>{ const it=s.vols.map(v=>byId(s.k+'-'+v)).find(inStock); if(it) pop.push(it); });
   const seen=new Set(pop.map(x=>x.id));
-  const fill=ok=>ITEMS.forEach(it=>{ if(pop.length<4&&inStock(it)&&ok(it)&&!seen.has(it.id)){ pop.push(it); seen.add(it.id); } });
-  fill(it=>!isGood(it.s.type)); fill(()=>true);
-  const popular=pop.length?pop.slice(0,4):ITEMS.filter(inStock).slice(0,4);
-  const popIds=new Set(popular.map(x=>x.id));
-  const goodsAll=ITEMS.filter(i=>isGood(i.s.type)&&inStock(i)), goodsFresh=goodsAll.filter(i=>!popIds.has(i.id));
-  const pickGoods=(n=4)=>(goodsFresh.length?goodsFresh:goodsAll).slice(0,n);
-  const soon=SOON.length?'<section class="sec"><div class="sec-in pad w-lg"><div class="sec-top"><h2 class="sec-h">'+t('sec_soon')+'</h2><a class="lnk" href="#/catalogue?type=manga">'+t('all_manga')+'</a></div><div class="row four">'
-    +SOON.map(s=>'<article class="card soon"><div class="c-img">'+cover({title:s.name,vol:null,style:s.style,a:s.a,b:s.b,img:s.img})+'<span class="pillb y">'+t('soon')+'</span></div><div class="c-body"><h3 class="c-t">'+esc(s.name)+'</h3></div></article>').join('')+'</div></div></section>':'';
-  if(!ITEMS.length) return hero+marquee()+emptyState();
-  return hero+marquee()
-   +rowSec('sec_popular',popular,{href:'#/catalogue',tag:'tag_popular',title:'all_popular'})
-    +(HOMESEC.promo?rowSec('sec_promo',pick(i=>i.old&&+i.s.stock>0),{href:'#/catalogue?promo=1',tag:'tag_promo',title:'all_promo'}):'')
-   +(HOMESEC.manga?rowSec('sec_manga',pick(i=>i.s.type==='manga'),{href:'#/catalogue?type=manga',tag:'tag_manga',title:'all_manga'}):'')
-   +(HOMESEC.manhwa?rowSec('sec_manhwa',pick(i=>i.s.type==='manhwa'),{href:'#/catalogue?type=manhwa',tag:'tag_manhwa',title:'all_manhwa'}):'')
-   +(HOMESEC.novel?rowSec('sec_novel',pick(i=>i.s.type==='novel'),{href:'#/catalogue?type=novel',tag:'tag_novel',title:'all_novel'}):'')
-   +(HOMESEC.goods?rowSec('sec_goods',pickGoods(),{href:'#/catalogue?type=goods',tag:'tag_goods',title:'all_goods'}):'');
+  ITEMS.forEach(it=>{ if(pop.length<4&&inStock(it)&&!seen.has(it.id)){ pop.push(it); seen.add(it.id); } });
+  const best=pop.slice(0,4);
+  if(!ITEMS.length) return heroHtml()+emptyState();
+  return heroHtml()+catTiles()
+    +(best.length?'<section class="sec"><div class="sec-in pad w-lg"><div class="sec-top"><h2 class="sec-h">'+t('best_h')+'</h2><button class="lnk" type="button" data-hft="all">'+t('see_all')+IC.arrow+'</button></div><div class="grid">'+best.map(card).join('')+'</div></div></section>':'')
+    +homeAll();
 }
 /* Mot qui se retourne dans le titre du hero */
 function startFlip(){
@@ -768,24 +836,18 @@ function viewProduct(id){
   const qtyG=oos?'':'<div class="qty" role="group" aria-label="'+t('p_qty')+'"><button type="button" data-pq="-" aria-label="'+t('qty_less')+'">\u2212</button><output id="pdQty">1</output><button type="button" data-pq="+" aria-label="'+t('qty_more')+'">+</button></div>';
   const addBtn=oos
     ?'<button class="btn atc" type="button" id="pdAdd" disabled aria-disabled="true"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('oos')+'</span></button>'
-    :'<button class="btn atc" type="button" id="pdAdd" data-add="'+it.id+'" data-price="'+it.price+'" data-max="'+max+'"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('p_add')+' \u2014 '+fmt(it.price)+'</span><span class="atc-ok" aria-hidden="true">'+ICK+t('p_added')+'</span></button>';
-  return '<section class="page pad w-lg">'
-   +'<div class="pd"><div class="pd-c">'+itemCover(it,1,900)+'</div><div><p class="c-ser">'+esc(serTag(it))+'</p><h1>'+esc(itemTitle(it))+'</h1>'
-   +'<p class="pr">'+(it.old?'<s>'+fmt(it.old)+'</s>':'')+'<b>'+fmt(it.price)+'</b></p>'
-   +'<p class="hint" style="margin:2px 0 10px'+(oos?';color:#c0392b;font-weight:700':'')+'">'+stockLine+'</p>'
-   +'<div class="acts">'
-   +qtyG
-   +addBtn
-   +'<button class="rb fv" type="button" style="width:54px;height:54px" data-fav="'+it.id+'" aria-pressed="'+fav+'" aria-label="'+t('p_fav')+'">'+IC.heart+'</button>'
-   +'</div>'
-   +'<div class="pd-tabs" role="tablist">'
-   +'<button class="pd-tab" type="button" role="tab" id="pdt-s" aria-selected="true" aria-controls="pdsyn">'+t('p_syn')+'</button>'
-   +'<button class="pd-tab" type="button" role="tab" id="pdt-t" aria-selected="false" aria-controls="pdsheet">'+t('p_sheet')+'</button>'
-   +'</div>'
-   +'<div class="pd-panel" role="tabpanel" id="pdsyn" aria-labelledby="pdt-s"><p class="pd-desc">'+(it.s.desc?esc(it.s.desc).replace(/\n/g,'<br>'):t('p_nod'))+'</p></div>'
-   +'<div class="pd-panel" role="tabpanel" id="pdsheet" aria-labelledby="pdt-t" hidden>'+sheet+'</div>'
+    :'<button class="btn atc" type="button" id="pdAdd" data-add="'+it.id+'" data-price="'+it.price+'" data-max="'+max+'"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('p_add_later')+'</span><span class="atc-ok" aria-hidden="true">'+ICK+t('p_added')+'</span></button>';
+  const pin='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>';
+  return '<section class="page pad w-lg"><a class="pd-back" href="#/catalogue">'+IC.arrow+t('back_shop')+'</a>'
+   +'<div class="pd"><div class="pd-c">'+itemCover(it,1,900)+badges(it)+'</div><div>'
+   +'<p class="c-ser">'+esc(serTag(it))+'</p><h1>'+esc(itemTitle(it))+'</h1>'
+   +'<div class="prline"><b>'+fmt(it.price)+'</b>'+(it.old?'<s>'+fmt(it.old)+'</s><span class="save">-'+fmt(it.old-it.price)+'</span>':'')+'</div>'
+   +'<div class="pd-row1">'+qtyG+addBtn+'</div>'
+   +'<div class="pd-row2">'+(oos?'':'<button class="btn buy" type="button" data-buy="'+it.id+'">'+t('buy_now')+'</button>')
+   +'<button class="btn fvb" type="button" data-fav="'+it.id+'" aria-pressed="'+fav+'">'+IC.heart+'<span>'+t('p_fav_add')+'</span></button></div>'
+   +'<div class="pd-det"><h3>'+t('p_det')+'</h3><p class="pd-desc">'+(it.s.desc?esc(it.s.desc).replace(/\n/g,'<br>'):t('p_nod'))+'</p>'+sheet+'</div>'
    +'</div></div>'
-   +(more.length?'<h2 class="sec-h more-h">'+t(more.every(x=>x.s===it.s)?'p_more':'p_also')+'</h2><div class="grid mini">'+more.map(card).join('')+'</div>':'')+'</section>';
+   +(more.length?'<div class="sh-c more-h"><h2 class="sec-h">'+t(more.every(x=>x.s===it.s)?'p_more':'p_also')+SPARK+'</h2></div><div class="grid">'+more.map(card).join('')+'</div>':'')+'</section>';
 }
 
 /* ---- Panier ---- */
@@ -834,9 +896,11 @@ function viewCheckout(ok){
    +'<aside class="panel sumb">'
      +'<h2>'+t('co_order')+'</h2>'
      +lines
+     +'<div class="cp-box"><label for="f-cp">'+t('cp_label')+'</label><div class="cp-row"><input id="f-cp" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(coupon?coupon.code:'')+'"'+(coupon?' readonly':'')+' aria-describedby="e-cp"><button class="btn soft sm" type="button" data-cp>'+t(coupon?'cp_remove':'cp_apply')+'</button></div><p class="err" id="e-cp" role="alert" hidden></p></div>'
      +'<div class="trow" style="margin-top:14px"><span>'+t('co_sub')+'</span><b>'+fmt(cartSum())+'</b></div>'
+     +'<div class="trow" id="ckDiscRow"'+(cpDisc()?'':' hidden')+'><span>'+t('cp_disc')+(coupon?' ('+esc(coupon.code)+')':'')+'</span><b id="ckDisc">-'+fmt(cpDisc())+'</b></div>'
      +'<div class="trow"><span>'+t('ship_cost')+'</span><b id="ckShip">'+fmt(shipCost())+'</b></div>'
-     +'<div class="trow big"><span>'+t('total')+'</span><b id="ckTot">'+fmt(cartSum()+shipCost())+'</b></div>'
+     +'<div class="trow big"><span>'+t('total')+'</span><b id="ckTot">'+fmt(ckTotal())+'</b></div>'
       +'<label class="co-rem"><input type="checkbox" id="f-rem"'+(hasSavedForm()?' checked':'')+'><span>'+t('co_remember')+'</span></label>'
       +(TS_SITE?'<div class="co-ts" style="margin:14px 0 6px"><p style="font-size:13px;margin:0 0 8px">'+t('co_captcha')+'</p><div id="cf-ts" style="min-height:66px"></div><p class="err" id="cf-ts-err" hidden></p></div>':'')
       +'<button class="btn block" type="submit" form="order">'+t('confirm')+'</button>'
@@ -888,13 +952,13 @@ async function submitOrder(){
 
   const ref='CMD-'+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,4).toUpperCase();
   const lines=Object.keys(cart).map(id=>{ const it=byId(id); return {id,k:it.s.k,title:itemTitle(it),qty:cart[id],price:it.price,img:it.s.img||'',style:it.s.style,a:it.s.a,b:it.s.b,vol:it.vol,short:it.s.short||it.s.name,author:it.s.author||''}; });
-  const sub=cartSum(), sc=shipCost(), tot=sub+sc;
-  const order={id:ref,date:new Date().toISOString(),name,phone,wil:wilName(wil),com,addr,notes,ship:shipM,shipCost:sc,sub,total:tot,status:'new',lines};
+  const sub=cartSum(), sc=shipCost(), disc=cpDisc(), tot=sub-disc+sc;
+  const order={id:ref,date:new Date().toISOString(),name,phone,wil:wilName(wil),com,addr,notes,ship:shipM,shipCost:sc,sub,disc,promo:coupon?coupon.code:'',total:tot,status:'new',lines};
   ordBusy=true;
   const sb=document.querySelector('button[form="order"]'); if(sb) sb.disabled=true;
   let srv=null;
   try{
-    srv=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref,name,phone,wilaya:order.wil,com,addr,notes,shipMethod:shipM,lines,turnstileToken:tsTok}});
+    srv=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref,name,phone,wilaya:order.wil,com,addr,notes,shipMethod:shipM,lines,coupon:coupon?coupon.code:undefined,turnstileToken:tsTok}});
   }catch(x){
     if(x&&x.status===409){
       ordBusy=false; if(sb) sb.disabled=false;
@@ -908,6 +972,7 @@ async function submitOrder(){
          comme enregistrée. */
       ordBusy=false; if(sb) sb.disabled=false;
       resetTurnstile();
+      if(x.body&&x.body.coupon){ coupon=null; ckRefresh(); }
       toast((x.body&&x.body.error)||'La commande n\u2019a pas pu être enregistrée. Réessaie.');
       return;
     }
@@ -917,15 +982,35 @@ async function submitOrder(){
     order._srvId=srv.id;
     if(srv.subTotal!=null) order.sub=Number(srv.subTotal);
     if(srv.shipCost!=null) order.shipCost=Number(srv.shipCost);
+    if(srv.discount!=null) order.disc=Number(srv.discount);
     if(srv.total!=null) order.total=Number(srv.total);
     if(srv.wa_url) order.wa_url=srv.wa_url;
   } else order._pending=true;
   orders.unshift(order); saveOrders();
-  cart={}; save(); updateHdr(); ordBusy=false;
+  cart={}; coupon=null; save(); updateHdr(); ordBusy=false;
   refreshStock(false);
   $('#app').innerHTML=viewCheckout(true); window.scrollTo(0,0);
   if(!srv) toast('Commande enregistrée — serveur injoignable, envoi en attente');
 }
+function ckRefresh(){
+  const d=cpDisc(), r=$('#ckDiscRow');
+  if(r){ r.hidden=!d; $('#ckDisc').textContent='-'+fmt(d); r.querySelector('span').textContent=t('cp_disc')+(coupon?' ('+coupon.code+')':''); }
+  const tt=$('#ckTot'); if(tt) tt.textContent=fmt(ckTotal());
+  const bt=document.querySelector('[data-cp]'); if(bt) bt.textContent=t(coupon?'cp_remove':'cp_apply');
+  const i=$('#f-cp'); if(i){ i.readOnly=!!coupon; if(!coupon) i.value=''; }
+  const e=$('#e-cp'); if(e) e.hidden=true;
+}
+async function applyCoupon(){
+  if(coupon){ coupon=null; ckRefresh(); return; }
+  const inp=$('#f-cp'), err=$('#e-cp'); if(!inp) return;
+  const code=inp.value.trim().toUpperCase(); if(!code){ inp.focus(); return; }
+  try{
+    const r=await apiReq('/api/settings/coupon',{method:'POST',body:{code,sub:cartSum()}});
+    coupon={code:r.code,type:r.type,value:+r.value||0,min:+r.min||0}; ckRefresh(); toast(t('cp_ok'));
+  }catch(x){ err.textContent=(x&&x.body&&x.body.error)||t('cp_bad'); err.hidden=false; inp.focus(); }
+}
+document.addEventListener('click',e=>{ if(e.target.closest('[data-cp]')){ e.preventDefault(); applyCoupon(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='f-cp'){ e.preventDefault(); applyCoupon(); } });
 async function pushPendingOrders(){
   const pend=orders.filter(o=>o._pending&&!o._srvId);
   if(!pend.length) return;
@@ -957,28 +1042,36 @@ function viewFavs(){
   if(!favs.length) return '<section class="page pad w-lg">'+head+'<div class="empty"><span class="big"><svg viewBox="0 0 24 24">'+IC.heart.replace(/<\/?svg[^>]*>/g,'')+'</svg></span><h2>'+t('fav_empty')+'</h2><p>'+t('fav_empty_d')+'</p><a class="btn" href="#/catalogue?type=manga">'+t('browse_manga')+'</a></div></section>';
   return '<section class="page pad w-xl">'+head+'<div class="grid">'+favs.map(id=>card(byId(id))).join('')+'</div></section>';
 }
+const shipMin=i=>{ const r=SHIP_FEES?Object.keys(SHIP_FEES).map(k=>SHIP_FEES[k][i]||SHIP_FEES[k][0]).filter(v=>v>0):[]; return r.length?Math.min(...r):(i?SHIP.stopdesk:SHIP.home); };
+const shLook=w=>w?'<span>'+t('ship_home')+' : <b>'+fmt(shipFor('home',w))+'</b></span><span>'+t('ship_desk')+' : <b>'+fmt(shipFor('stopdesk',w))+'</b></span>':'';
 function viewShipping(){
   const st=[['s1t','s1d'],['s2t','s2d'],['s3t','s3d']];
   return '<section class="page pad w-lg"><h1>'+t('sh_title')+'</h1><hr class="rule"><div class="steps">'
    +st.map((s,i)=>'<button class="flip-c" type="button" data-flip aria-pressed="false"><span class="flip-in"><span class="face f"><span class="num">'+(i+1)+'</span><span class="ft">'+t(s[0])+'</span></span><span class="face b"><span class="fb">'+t(s[1])+'</span></span></span></button>').join('')+'</div>'
    +'<h2 class="sec-h" style="margin:56px 0 24px;font-size:clamp(22px,3vw,34px)">'+t('sh_rates')+'</h2>'
-   +'<div class="plans"><div class="plan hot"><span class="pl">'+IC.truck+t('ship_home')+'</span><b>'+fromP(SHIP.home)+'</b></div><div class="plan"><span class="pl">'+IC.shop+t('ship_desk')+'</span><b>'+fromP(SHIP.stopdesk)+'</b></div></div></section>';
+   +'<div class="plans"><div class="plan hot"><span class="pl">'+IC.truck+t('ship_home')+'</span><b>'+fromP(shipMin(0))+'</b></div><div class="plan"><span class="pl">'+IC.shop+t('ship_desk')+'</span><b>'+fromP(shipMin(1))+'</b></div></div>'
+   +'<div class="panel sh-look"><label for="shW">'+t('sh_look')+'</label><select id="shW" class="sel">'+wilOpts(wilaya)+'</select><p id="shOut" aria-live="polite">'+shLook(wilaya)+'</p></div></section>';
 }
 
 /* ---- Pied de page ---- */
 function renderFoot(){
-  $('#foot').innerHTML='<div class="foot-in pad w-xl"><div><a class="logo" href="#/"><img src="/logo.png" alt="" width="72" height="72"><span class="logo-t">'+STORE.name+'</span></a><p class="tag">'+t('foot_tag')+'</p></div>'
-   +'<div><h4>'+t('f_shop')+'</h4><ul><li><a href="#/catalogue">'+t('f_all')+'</a></li><li><a href="#/catalogue?genre=shonen">Shonen</a></li><li><a href="#/catalogue?genre=seinen">Seinen</a></li><li><a href="#/catalogue?type=goods">'+t('ty_goods')+'</a></li><li><a href="#/catalogue?promo=1">'+t('f_promos')+'</a></li></ul></div>'
-   +'<div><h4>'+t('f_help')+'</h4><ul><li><a href="#/shipping">'+t('f_ship')+'</a></li><li><a href="https://wa.me/'+STORE.whatsapp+'" target="_blank" rel="noopener">'+t('f_contact')+'</a></li></ul></div>'
-   +'<div><h4>'+t('f_join')+'</h4><div class="soc"><a class="rb" href="'+STORE.instagram+'" target="_blank" rel="noopener" aria-label="Instagram">'+IC.insta+'</a><a class="rb" href="https://wa.me/'+STORE.whatsapp+'" target="_blank" rel="noopener" aria-label="WhatsApp">'+IC.wa+'</a></div></div></div>'
-   +'<div class="foot-b pad w-xl"><a class="copy-lnk" href="#/admin">\u00a9 '+new Date().getFullYear()+' '+esc(STORE.name)+'. '+t('f_copy')+'</a></div>';
+  const L=(h,k)=>'<li><a href="'+h+'">'+t(k)+'</a></li>';
+  const S=(h,ic,name,k)=>'<li><a class="fs" href="'+h+'" target="_blank" rel="noopener"><span class="fs-i">'+ic+'</span><span><b>'+name+'</b><small>'+t(k)+'</small></span></a></li>';
+  $('#foot').innerHTML=trustBand()
+   +'<div class="foot-in pad w-lg">'
+   +'<div class="fb"><a class="logo" href="#/" aria-label="RayStore"><img class="logo-wm" src="/p/logotype-blanc.svg" alt="RayStore" width="1903" height="311"></a><p class="ft1">'+t('foot_tag')+'</p><p class="ft2">'+t('foot_cod')+'</p></div>'
+   +'<div><h4>'+t('f_shop')+'</h4><ul>'+L('#/catalogue','nav_catalogue')+L('#/catalogue?type=manga','nav_manga')+L('#/catalogue?type=novel','nav_novel')+L('#/catalogue?type=goods','nav_goods')+'</ul></div>'
+   +'<div><h4>'+t('f_help')+'</h4><ul>'+L('#/shipping','f_ship')+L('#/favorites','a_fav')+L('#/cart','a_cart')+'</ul></div>'
+   +'<div><h4>'+t('f_contact_h')+'</h4><ul class="fsoc">'+S('https://wa.me/'+STORE.whatsapp,IC.wa,'WhatsApp','f_wa_d')+S(STORE.instagram,IC.insta,'Instagram','f_ig_d')+'</ul></div>'
+   +'</div>'
+   +'<div class="foot-b pad w-lg"><a class="copy-lnk" href="#/admin">\u00a9 '+new Date().getFullYear()+' RayStore. '+t('f_copy')+'</a><span>'+t('foot_cod')+'</span></div>';
 }
 
 /* ================= ADMIN ================= */
 let admOK=false; try{ admOK=sessionStorage.getItem('rs_admin')==='1'&&!!apiTok(); }catch(x){}
 let ordSynced=false;
 function mapSrvOrder(o){
-  return { _srvId:o.id, id:o.ref||o.id, date:o.created_at||o.date, name:o.name, phone:o.phone, wil:o.wilaya, com:o.com||'', addr:o.addr||'', notes:o.notes||'', ship:o.ship_method, shipCost:Number(o.ship_cost)||0, sub:Number(o.sub_total)||0, total:Number(o.total)||0, status:o.status||'new', lines:Array.isArray(o.lines)?o.lines:[], carrier:o.carrier||'', tracking:o.tracking||'', tracking_status:o.tracking_status||'', label_url:o.label_url||'' };
+  return { _srvId:o.id, id:o.ref||o.id, date:o.created_at||o.date, name:o.name, phone:o.phone, wil:o.wilaya, com:o.com||'', addr:o.addr||'', notes:o.notes||'', ship:o.ship_method, shipCost:Number(o.ship_cost)||0, sub:Number(o.sub_total)||0, total:Number(o.total)||0, status:o.status||'new', lines:Array.isArray(o.lines)?o.lines:[], carrier:o.carrier||'', tracking:o.tracking||'', tracking_status:o.tracking_status||'', label_url:o.label_url||'', note:o.admin_note||'', promo:o.promo_code||'', disc:Number(o.discount)||0 };
 }
 async function syncOrders(){
   const tok=apiTok(); if(!tok) return;
@@ -1000,6 +1093,29 @@ function ensureCarr(){
     .catch(()=>{ CARR={yalidine:false,zr:false,anderson:false}; return CARR; });
   return CARR_P;
 }
+/* Liste noire et codes promo : réservés à l'admin, chargés à la demande. */
+let PRIV=null, PRIV_P=null;
+function ensurePriv(){
+  if(PRIV) return Promise.resolve(PRIV);
+  if(!PRIV_P) PRIV_P=apiReq('/api/settings/private',{auth:true,timeout:12000})
+    .then(d=>{ PRIV={blacklist:Array.isArray(d&&d.blacklist)?d.blacklist:[],coupons:Array.isArray(d&&d.coupons)?d.coupons:[],fees_at:+(d&&d.fees_at)||0}; return PRIV; })
+    .catch(()=>{ PRIV_P=null; PRIV={blacklist:[],coupons:[],fees_at:0,err:true}; return PRIV; });
+  return PRIV_P;
+}
+function privSet(key,list,msg){
+  if(!PRIV||PRIV.err){ toast('Données admin indisponibles, recharge la page'); return; }
+  const old=PRIV[key]; PRIV[key]=list; render();
+  const o=amO&&!$('#am').hidden?curOrd():null; if(o) ordModal(o);
+  apiReq('/api/settings/private',{method:'PUT',auth:true,body:{[key]:list}}).then(()=>toast(msg)).catch(()=>{ PRIV[key]=old; render(); syncFail(); });
+}
+const pkey=p=>String(p||'').replace(/\D/g,'').slice(-9);
+const isBl=p=>!!(PRIV&&PRIV.blacklist.some(b=>pkey(b.phone)===pkey(p)));
+function custOf(p){
+  const k=pkey(p), l=orders.filter(o=>pkey(o.phone)===k);
+  return {n:l.length, ok:l.filter(o=>o.status==='delivered').length, bad:l.filter(o=>o.status==='returned'||o.status==='cancelled').length, spent:l.filter(o=>o.status==='delivered').reduce((a,o)=>a+(+o.total||0),0)};
+}
+const risky=c=>c.bad>=2||(c.n>=2&&c.bad/c.n>=.5);
+const curOrd=()=>orders.find(x=>(x._srvId||x.id)===amO);
 const STAT={new:'Nouvelle',confirmed:'Confirmée',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée',returned:'Retournée'};
 const fmtA=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+'\u00a0DA';
 const glab=g=>I18N.fr['g_'+g]||g;
@@ -1007,6 +1123,7 @@ const intl=p=>'213'+String(p).replace(/^0/,'');
 const fdate=d=>{ try{ return new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}); }catch(x){ return String(d); } };
 const LOGO='<img src="/logo.png" alt="" width="40" height="40">';
 const ICA={
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
   box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
   tag:'<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>',
@@ -1023,7 +1140,7 @@ const ICA={
 /* ---- Données : sauvegarde / utilitaires ---- */
 function persist(){
   try{
-    localStorage.setItem('rs_data',JSON.stringify({seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk}}));
+    localStorage.setItem('rs_data',JSON.stringify({seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,herocats:HEROCATS,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk}}));
     return true;
   }catch(x){ toast('Stockage plein : utilise des images plus petites ou des liens.'); return false; }
 }
@@ -1106,7 +1223,7 @@ function admLogin(){
 }
 function admShell(key,inner){
   const nn=orders.filter(o=>o.status==='new').length;
-  const N=[['dash','Tableau de bord','/admin',ICA.dash],['products','Produits','/admin/products',ICA.box],['promos','Promotions','/admin/promos',ICA.tag],['soon','Sections d\u2019accueil','/admin/soon',ICA.clock],['orders','Commandes','/admin/orders',ICA.bag],['movements','Mouvements','/admin/movements',ICA.hist],['settings','Paramètres','/admin/settings',IC.filter]];
+  const N=[['dash','Tableau de bord','/admin',ICA.dash],['products','Produits','/admin/products',ICA.box],['promos','Promotions','/admin/promos',ICA.tag],['soon','Sections d\u2019accueil','/admin/soon',ICA.clock],['orders','Commandes','/admin/orders',ICA.bag],['clients','Clients','/admin/clients',ICA.user],['movements','Mouvements','/admin/movements',ICA.hist],['settings','Paramètres','/admin/settings',IC.filter]];
   return '<div class="adm-shell" dir="ltr" lang="fr"><aside class="sidebar">'
    +'<a class="profile" href="#/admin" aria-label="Administration"><span class="avatar">'+LOGO+'</span><span class="details"><p class="name">'+esc(STORE.name)+'</p><p class="role">Admin</p></span></a>'
    +'<div class="scry" data-state="closed"><div class="scry-field"><div class="scry-pane"><input type="text" id="admQ" placeholder="Rechercher" aria-label="Rechercher dans le menu" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="false"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
@@ -1132,10 +1249,17 @@ function admView(p){
   if(p==='/admin/orders') return admShell('orders',admOrders());
   if(p==='/admin/movements') return admShell('movements',admMovements());
   if(p==='/admin/settings') return admShell('settings',admSettings());
+  if(p==='/admin/clients') return admShell('clients',admClients());
   return admShell('dash',admDash());
 }
 
 /* ---- Tableau de bord ---- */
+function lowStock(){
+  const l=SERIES.filter(s=>(+s.stock||0)<=2).sort((a,b)=>(+a.stock||0)-(+b.stock||0));
+  return '<div class="ap"><h2>À réapprovisionner'+(l.length?' <span class="mono mut">'+l.length+'</span>':'')+'</h2>'
+   +(l.length?'<div class="hc-list">'+l.slice(0,10).map(s=>'<a class="hc-row low-r" href="#/admin/edit/'+esc(s.k)+'">'+serThumb(s)+'<div class="hc-tx"><b>'+esc(s.name)+'</b><small>'+((+s.stock||0)<=0?'Plus aucun exemplaire':'Plus que '+s.stock+' en stock')+'</small></div><span class="st '+((+s.stock||0)<=0?'cancelled':'returned')+'">'+((+s.stock||0)<=0?'Épuisé':'Stock bas')+'</span></a>').join('')+'</div>'+(l.length>10?'<a class="lnk" href="#/admin/products" style="display:inline-block;margin-top:10px">Voir les '+l.length+' produits</a>':'')
+    :'<p class="a-empty">Tout est bien en stock.</p>')+'</div>';
+}
 function admDash(){
   const act=orders.filter(o=>!['cancelled','returned'].includes(o.status)), rev=act.reduce((a,o)=>a+o.total,0), nn=orders.filter(o=>o.status==='new').length, pr=SERIES.filter(s=>s.old).length;
   const d14=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i); d14.push(d); }
@@ -1158,6 +1282,7 @@ function admDash(){
    +'<div class="kpis"><div class="kpi hot"><span>Nouvelles commandes</span><b>'+nn+'</b></div><div class="kpi"><span>Commandes</span><b>'+orders.length+'</b></div><div class="kpi"><span>Chiffre d\u2019affaires</span><b>'+fmtA(rev)+'</b></div><div class="kpi"><span>Séries · volumes</span><b>'+SERIES.length+' · '+SUM_ORD+'</b></div><div class="kpi"><span>Promos actives</span><b>'+pr+'</b></div></div>'
    +'<div class="ap"><h2>Chiffre d\u2019affaires \u00b7 14 jours</h2><div class="bars rev" id="revBars" role="img" aria-label="Chiffre d\u2019affaires par jour sur 14 jours : '+revDay.join(', ')+'">'+revBars+'</div></div>'
    +'<div class="cols2"><div class="ap"><h2>Top ventes</h2><div id="topProd">'+topHtml+'</div></div><div class="ap"><h2>Statuts des commandes</h2><div id="statDist">'+statHtml+'</div></div></div>'
+   +lowStock()
    +'<div class="ap"><h2>Dernières commandes</h2>'+(orders.length?ordTable(orders.slice(0,5),false):'<p class="a-empty">Aucune commande pour le moment. Les commandes passées depuis la boutique apparaissent ici.</p>')+'</div>';
 }
 
@@ -1197,6 +1322,27 @@ function admOrders(){
    +'<div class="a-row"><div class="tabs" role="group" aria-label="Filtrer par statut">'+tabs.map(x=>'<button class="chip" type="button" data-a="ost" data-v="'+x[0]+'" aria-pressed="'+(AD.ost===x[0])+'">'+x[1]+' <span class="mono">'+(x[0]==='all'?orders.length:orders.filter(o=>o.status===x[0]).length)+'</span></button>').join('')+'</div><button class="btn soft sm" type="button" data-a="ocsv"'+(orders.length?'':' disabled')+'>Exporter en CSV</button></div>'
    +(list.length?ordTable(list,true):'<div class="empty"><h2>Aucune commande</h2><p>Les commandes envoyées depuis la boutique apparaissent ici.</p></div>');
 }
+function admClients(){
+  if(PRIV===null) ensurePriv().then(()=>{ if(route.path==='/admin/clients') render(); });
+  const g={};
+  orders.forEach(o=>{ const k=pkey(o.phone); if(!k) return; const c=g[k]; if(!c||new Date(o.date)>new Date(c.last)) g[k]={phone:o.phone,name:o.name,last:o.date}; });
+  const all=Object.keys(g).map(k=>Object.assign({k},g[k],custOf(g[k].phone)));
+  const f=AD.cf||'all';
+  const rows=(f==='risk'?all.filter(r=>risky(r)):f==='bl'?all.filter(r=>isBl(r.phone)):all).sort((a,b)=>new Date(b.last)-new Date(a.last));
+  const can=PRIV&&!PRIV.err;
+  const tabs=[['all','Tous',all.length],['risk','À risque',all.filter(r=>risky(r)).length],['bl','Bloqués',can?PRIV.blacklist.length:0]];
+  const tr=rows.map(r=>{ const bl=isBl(r.phone);
+    return '<tr><td><b>'+esc(r.name)+'</b><br><small class="mut">'+esc(r.phone)+'</small></td><td data-l="Commandes">'+r.n+'</td><td data-l="Livrées">'+r.ok+'</td><td data-l="Annulées / retournées">'+(r.bad?'<b style="color:#c0392b">'+r.bad+'</b>':'0')+'</td><td data-l="Dépensé">'+fmtA(r.spent)+'</td>'
+     +'<td data-l="Statut">'+(bl?'<span class="st cancelled">Bloqué</span>':risky(r)?'<span class="st returned">À risque</span>':'<span class="st delivered">Fiable</span>')+'</td>'
+     +'<td><div class="acts"><a class="btn soft sm" href="https://wa.me/'+intl(r.phone)+'" target="_blank" rel="noopener">WhatsApp</a>'+(can?'<button class="btn '+(bl?'soft':'danger')+' sm" type="button" data-a="'+(bl?'bl-del':'bl-add')+'" data-p="'+esc(r.phone)+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div></td></tr>'; }).join('');
+  const blList=can&&PRIV.blacklist.length?'<div class="hc-list">'+PRIV.blacklist.map(b=>'<div class="hc-row"><div class="hc-tx"><b class="mono">'+esc(b.phone)+'</b><small>'+esc(b.reason||'Sans motif')+(b.at?' \u00b7 '+esc(fdate(b.at)):'')+'</small></div><button class="btn soft sm" type="button" data-a="bl-del" data-p="'+esc(b.phone)+'">Débloquer</button></div>').join('')+'</div>'
+    :'<p class="a-empty">'+(PRIV===null?'Chargement…':PRIV.err?'Liste noire indisponible (serveur injoignable).':'Aucun numéro bloqué.')+'</p>';
+  return '<div class="a-top"><div><h1 class="a-h">Clients</h1><p class="a-sub">Historique par numéro de téléphone. Un client est « à risque » après 2 commandes annulées ou retournées.</p></div></div>'
+   +'<div class="a-row"><div class="tabs" role="group" aria-label="Filtrer les clients">'+tabs.map(x=>'<button class="chip" type="button" data-a="cf" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+' <span class="mono">'+x[2]+'</span></button>').join('')+'</div></div>'
+   +(rows.length?'<div class="tw cards"><table class="t"><thead><tr><th>Client</th><th>Commandes</th><th>Livrées</th><th>Annulées / retournées</th><th>Dépensé</th><th>Statut</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'+tr+'</tbody></table></div>':'<div class="empty"><h2>Aucun client ici</h2><p>Les clients apparaissent dès leur première commande.</p></div>')
+   +'<div class="ap" style="margin-top:22px"><h2>Liste noire</h2><p class="a-sub" style="margin:0 0 14px">Les commandes passées avec ces numéros sont refusées sur le site.</p>'+blList
+   +(can?'<form id="blf" class="bl-add" novalidate><input name="phone" inputmode="tel" placeholder="Numéro (ex : 0550123456)" aria-label="Numéro à bloquer" maxlength="20"><input name="reason" placeholder="Motif (facultatif)" aria-label="Motif" maxlength="200"><button class="btn sm" type="submit">Bloquer</button></form><p class="err" id="blf-e" role="alert" hidden></p>':'')+'</div>';
+}
 function parcelBlock(o){
   if(!o._srvId) return '';
   let inner='';
@@ -1225,13 +1371,59 @@ function parcelBlock(o){
 function ordModal(o){
   amO=o._srvId||o.id;
   if(CARR===null&&o._srvId) ensureCarr().then(()=>{ if(amO===(o._srvId||o.id)&&!$('#am').hidden) ordModal(o); });
+  if(PRIV===null) ensurePriv().then(()=>{ if(amO===(o._srvId||o.id)&&!$('#am').hidden) ordModal(o); });
+  const cu=custOf(o.phone), bl=isBl(o.phone);
+  const cust='<div class="cust'+(bl||risky(cu)?' warn':'')+'"><p>'+(bl?'<b>Numéro bloqué</b> \u00b7 ':(risky(cu)?'<b>Client à risque</b> \u00b7 ':''))+cu.n+' commande'+(cu.n>1?'s':'')+' \u00b7 '+cu.ok+' livrée'+(cu.ok>1?'s':'')+' \u00b7 '+cu.bad+' annulée'+(cu.bad>1?'s':'')+' ou retournée'+(cu.bad>1?'s':'')+'</p>'
+    +(PRIV&&!PRIV.err?'<button class="btn '+(bl?'soft':'danger')+' sm" type="button" data-a="'+(bl?'bl-del':'bl-add')+'" data-p="'+esc(o.phone)+'">'+(bl?'Débloquer':'Bloquer ce numéro')+'</button>':'')+'</div>';
+  const noteBox=o._srvId?'<div class="fld" style="margin:14px 0 0"><label for="o-note">Note interne <small class="mut">(visible seulement ici)</small></label><textarea id="o-note" rows="2" maxlength="2000" placeholder="Ex : rappeler à 18h, veut aussi le tome 2…">'+esc(o.note||'')+'</textarea><button class="btn soft sm" type="button" data-a="o-note" style="margin-top:8px">Enregistrer la note</button></div>':'';
   const ths=o.lines.map(l=>{ const it=byId(l.id); return it?itemCover(it):(l.img||l.style?cover({title:l.short||l.title,vol:l.img?null:l.vol,style:l.style,a:l.a,b:l.b,author:l.author,img:l.img}):''); }).filter(Boolean);
   const hero=ths.length?'<div class="am-thumbs">'+ths.map(th=>'<span class="am-hero">'+th+'</span>').join('')+'</div>':'';
   amOpen('<h2 class="am-h">Commande '+esc(o.id)+'</h2><span class="st '+esc(o.status)+'">'+esc(STAT[o.status]||o.status)+'</span>'
-   +'<div class="am-info"><dl class="dl" style="margin-top:16px"><dt>Date</dt><dd>'+esc(fdate(o.date))+'</dd><dt>Client</dt><dd>'+esc(o.name)+'</dd><dt>Téléphone</dt><dd>'+esc(o.phone)+'</dd><dt>Wilaya</dt><dd>'+esc(o.wil)+'</dd><dt>Adresse</dt><dd>'+esc(o.addr||'—')+'</dd><dt>Livraison</dt><dd>'+esc(o.ship==='home'?'À domicile':'Point relais')+' ('+fmtA(o.shipCost)+')</dd></dl>'+hero+'</div>'
-   +'<div class="am-lines">'+o.lines.map(l=>'<div><span>'+esc(l.title)+' \u00d7'+l.qty+'</span><b>'+fmtA(l.price*l.qty)+'</b></div>').join('')+'<div><span>Livraison</span><b>'+fmtA(o.shipCost)+'</b></div><div><b>Total</b><b>'+fmtA(o.total)+'</b></div></div>'
+   +'<div class="am-info"><dl class="dl" style="margin-top:16px"><dt>Date</dt><dd>'+esc(fdate(o.date))+'</dd><dt>Client</dt><dd>'+esc(o.name)+'</dd><dt>Téléphone</dt><dd>'+esc(o.phone)+'</dd><dt>Wilaya</dt><dd>'+esc(o.wil)+'</dd>'+(o.com?'<dt>Commune</dt><dd>'+esc(o.com)+'</dd>':'')+'<dt>Adresse</dt><dd>'+esc(o.addr||'—')+'</dd><dt>Livraison</dt><dd>'+esc(o.ship==='home'?'À domicile':'Point relais')+' ('+fmtA(o.shipCost)+')</dd>'+(o.notes?'<dt>Note du client</dt><dd>'+esc(o.notes)+'</dd>':'')+'</dl>'+hero+'</div>'+cust
+   +'<div class="am-lines">'+o.lines.map(l=>'<div><span>'+esc(l.title)+' \u00d7'+l.qty+'</span><b>'+fmtA(l.price*l.qty)+'</b></div>').join('')+(o.disc?'<div><span>Code '+esc(o.promo||'promo')+'</span><b>-'+fmtA(o.disc)+'</b></div>':'')+'<div><span>Livraison</span><b>'+fmtA(o.shipCost)+'</b></div><div><b>Total</b><b>'+fmtA(o.total)+'</b></div></div>'
+   +noteBox
    +parcelBlock(o)
-   +'<div class="am-act"><a class="btn soft sm" href="https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id)+'" target="_blank" rel="noopener">Écrire sur WhatsApp</a><button class="btn sm" type="button" data-a="am-x">Fermer</button></div>');
+   +'<div class="am-act">'+(o._srvId?'<button class="btn soft sm" type="button" data-a="o-edit">Modifier</button>':'')+'<button class="btn soft sm" type="button" data-a="o-print">Imprimer le bon</button><a class="btn soft sm" href="https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id)+'" target="_blank" rel="noopener">Écrire sur WhatsApp</a><button class="btn sm" type="button" data-a="am-x">Fermer</button></div>');
+}
+function ordEdit(o){
+  const w=parseInt(o.wil,10)||'';
+  amOpen('<form id="oef" novalidate><h2 class="am-h">Modifier la commande '+esc(o.id)+'</h2>'
+   +'<div class="fgrid">'+fld('oe-name','Nom','<input id="oe-name" name="name" maxlength="120" value="'+esc(o.name)+'">')+fld('oe-phone','Téléphone','<input id="oe-phone" name="phone" inputmode="tel" maxlength="40" value="'+esc(o.phone)+'">')
+   +fld('oe-wil','Wilaya','<select id="oe-wil" name="wil">'+wilOpts(w)+'</select>')+fld('oe-com','Commune','<input id="oe-com" name="com" maxlength="120" value="'+esc(o.com||'')+'">')+'</div>'
+   +fld('oe-addr','Adresse','<input id="oe-addr" name="addr" maxlength="300" value="'+esc(o.addr||'')+'">')
+   +fld('oe-ship','Livraison','<select id="oe-ship" name="ship"><option value="home"'+(o.ship==='home'?' selected':'')+'>À domicile</option><option value="stopdesk"'+(o.ship!=='home'?' selected':'')+'>Point relais</option></select>','Changer la wilaya ou le mode recalcule les frais avec le tarif du transporteur.')
+   +'<fieldset class="oe-q"><legend>Quantités <small class="mut">(0 = retirer l\u2019article, le stock est ajusté)</small></legend>'+o.lines.map((l,i)=>'<label><span>'+esc(l.title)+'</span><input type="number" name="q'+i+'" min="0" max="999" value="'+(+l.qty||1)+'" aria-label="Quantité : '+esc(l.title)+'"></label>').join('')+'</fieldset>'
+   +'<p class="err" id="oe-e" role="alert" hidden></p><div class="am-act"><button class="btn ghost sm" type="button" data-a="o-back">Annuler</button><button class="btn sm" type="submit">Enregistrer</button></div></form>');
+}
+function ordApply(o,d){
+  Object.assign(o,{name:d.name,phone:d.phone,wil:d.wilaya,com:d.com||'',addr:d.addr||'',ship:d.ship_method,shipCost:+d.ship_cost||0,sub:+d.sub_total||0,disc:+d.discount||0,total:+d.total||0,note:d.admin_note||''});
+  if(Array.isArray(d.lines)) o.lines=d.lines;
+  saveOrders();
+}
+async function saveOrdEdit(fm){
+  const o=curOrd(); if(!o||!o._srvId) return;
+  const g=n=>String(fm.elements.namedItem(n).value).trim(), err=$('#oe-e');
+  const w=g('wil');
+  if(g('name').length<2||g('phone').replace(/\D/g,'').length<9||!w){ err.textContent='Nom, téléphone et wilaya sont obligatoires.'; err.hidden=false; return; }
+  const qty=o.lines.map((l,i)=>Math.max(0,parseInt(g('q'+i),10)||0));
+  if(!qty.some(q=>q>0)){ err.textContent='Il faut au moins un article. Pour tout retirer, annule la commande.'; err.hidden=false; return; }
+  const bt=fm.querySelector('[type=submit]'); bt.disabled=true;
+  try{
+    const d=await apiReq('/api/orders/'+encodeURIComponent(o._srvId),{method:'PATCH',auth:true,timeout:15000,body:{name:g('name'),phone:g('phone'),wilaya:wilName(w),com:g('com'),addr:g('addr'),ship_method:g('ship'),qty}});
+    ordApply(o,d); render(); ordModal(o); toast('Commande modifiée'); refreshStock(false);
+  }catch(x){ bt.disabled=false; err.textContent=(x&&x.body&&x.body.error)||'Modification impossible (serveur injoignable).'; err.hidden=false; }
+}
+function printSlip(o){
+  const w=window.open('','_blank','width=760,height=900');
+  if(!w){ toast('Autorise les fenêtres pop-up pour imprimer'); return; }
+  const P=n=>esc(fmtA(n));
+  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bon '+esc(o.id)+'</title><style>body{font:14px/1.5 system-ui,sans-serif;margin:36px;color:#111}header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:12px}h1{font-size:24px;margin:0}h2{font-size:13px;margin:22px 0 6px;text-transform:uppercase;letter-spacing:.06em}table{width:100%;border-collapse:collapse;margin-top:8px}th,td{padding:8px 4px;border-bottom:1px solid #ddd;text-align:left}th:not(:first-child),td:not(:first-child){text-align:right}.tot td{border:0;padding:3px 4px}.big td{font-size:18px;font-weight:700;border-top:2px solid #111;padding-top:8px}.m{color:#555}footer{margin-top:28px;text-align:center;color:#555}</style></head><body>'
+   +'<header><div><h1>'+esc(STORE.name)+'</h1><div class="m">Bon de commande</div></div><div style="text-align:right"><b>'+esc(o.id)+'</b><div class="m">'+esc(fdate(o.date))+'</div></div></header>'
+   +'<h2>Client</h2><div><b>'+esc(o.name)+'</b> \u00b7 '+esc(o.phone)+'</div><div>'+esc(o.wil)+(o.com?' \u00b7 '+esc(o.com):'')+'</div><div>'+esc(o.addr||'')+'</div><div class="m">Livraison '+(o.ship==='home'?'à domicile':'en point relais')+'</div>'
+   +'<h2>Articles</h2><table><thead><tr><th>Article</th><th>Qté</th><th>Prix</th><th>Total</th></tr></thead><tbody>'+o.lines.map(l=>'<tr><td>'+esc(l.title)+'</td><td>'+(+l.qty||1)+'</td><td>'+P(l.price)+'</td><td>'+P(l.price*l.qty)+'</td></tr>').join('')+'</tbody></table>'
+   +'<table class="tot" style="width:50%;margin-left:50%"><tr><td>Sous-total</td><td>'+P(o.sub||o.lines.reduce((a,l)=>a+l.price*l.qty,0))+'</td></tr>'+(o.disc?'<tr><td>Code '+esc(o.promo||'')+'</td><td>-'+P(o.disc)+'</td></tr>':'')+'<tr><td>Livraison</td><td>'+P(o.shipCost)+'</td></tr><tr class="big"><td>À payer</td><td>'+P(o.total)+'</td></tr></table>'
+   +'<footer>Paiement à la livraison \u00b7 Merci pour ta commande !</footer></body></html>');
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),300);
 }
 function ordersCSV(){
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
@@ -1379,7 +1571,35 @@ function admPromos(){
   return '<div class="a-top"><div><h1 class="a-h">Promotions</h1><p class="a-sub">Applique une réduction à plusieurs séries en une fois.</p></div><div class="a-acts"><select class="sel" data-a="ptype" aria-label="Filtrer par type"><option value="all">Tous les types</option>'+TYPES.map(k=>'<option value="'+k+'"'+(AD.ptype===k?' selected':'')+'>'+esc(I18N.fr['ty_'+k])+'</option>').join('')+'</select></div></div>'
    +'<div class="ap promo-bar"><div class="fld"><label for="ppct">Réduction (%)</label><input id="ppct" type="number" min="1" max="90" value="20" inputmode="numeric"></div>'
    +'<button class="btn" type="button" data-a="promo-apply">Appliquer aux séries cochées</button><button class="btn ghost" type="button" data-a="promo-clear">Retirer la promo des séries cochées</button><button class="btn soft" type="button" data-a="promo-all">Tout cocher / décocher</button></div>'
-   +(list.length?'<div class="tw promo-t"><table class="t"><thead><tr><th><span class="sr">Choisir</span></th><th><span class="sr">Couverture</span></th><th>Série</th><th>Prix normal</th><th>Prix actuel</th><th>Réduction</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty"><h2>Aucune série de ce type</h2><p>Choisis un autre type ou ajoute des produits.</p></div>');
+   +(list.length?'<div class="tw promo-t"><table class="t"><thead><tr><th><span class="sr">Choisir</span></th><th><span class="sr">Couverture</span></th><th>Série</th><th>Prix normal</th><th>Prix actuel</th><th>Réduction</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty"><h2>Aucune série de ce type</h2><p>Choisis un autre type ou ajoute des produits.</p></div>')+couponsBlock();
+}
+function couponsBlock(){
+  if(PRIV===null) ensurePriv().then(()=>{ if(route.path==='/admin/promos') render(); });
+  const l=PRIV&&!PRIV.err?PRIV.coupons:[];
+  const body=PRIV===null?'<p class="a-empty">Chargement…</p>':PRIV.err?'<p class="a-empty">Codes promo indisponibles (serveur injoignable).</p>'
+    :(l.length?'<div class="hc-list">'+l.map((c,i)=>'<div class="hc-row"><div class="hc-tx"><b class="mono">'+esc(c.code)+'</b><small>'+(c.type==='pct'?'-'+c.value+'\u00a0%':'-'+fmtA(c.value))+(c.min?' \u00b7 dès '+fmtA(c.min):'')+' \u00b7 utilisé '+(c.uses||0)+(c.max?' / '+c.max:'')+' fois</small></div><label class="hc-on"><input type="checkbox" data-a="cp-tog" data-i="'+i+'"'+(c.on?' checked':'')+'> Actif</label><button class="btn soft sm" type="button" data-a="cp-edit" data-i="'+i+'">Modifier</button><button class="btn ghost sm" type="button" data-a="cp-del" data-i="'+i+'">Supprimer</button></div>').join('')+'</div>':'<p class="a-empty">Aucun code promo pour l\u2019instant.</p>')
+      +'<button class="btn" type="button" data-a="cp-new" style="margin-top:14px">Créer un code</button>';
+  return '<div class="ap" style="margin-top:22px"><h2>Codes promo</h2><p class="a-sub" style="margin:0 0 14px">Le client saisit le code au moment de commander. La réduction porte sur les articles, pas sur la livraison.</p>'+body+'</div>';
+}
+function cpForm(i){
+  const c=i>=0?PRIV.coupons[i]:{code:'',type:'pct',value:10,min:0,max:0,on:true};
+  amOpen('<form id="cpf" data-i="'+i+'" novalidate><h2 class="am-h">'+(i>=0?'Modifier le code':'Nouveau code promo')+'</h2>'
+   +fld('cp-code','Code','<input id="cp-code" name="code" maxlength="30" autocapitalize="characters" spellcheck="false" value="'+esc(c.code)+'" placeholder="RAY10">','Lettres et chiffres, sans espace.')
+   +'<div class="fgrid">'+fld('cp-type','Type','<select id="cp-type" name="type"><option value="pct"'+(c.type==='pct'?' selected':'')+'>Pourcentage (%)</option><option value="amt"'+(c.type==='amt'?' selected':'')+'>Montant fixe (DA)</option></select>')
+   +fld('cp-val','Valeur','<input id="cp-val" name="value" type="number" min="1" step="1" value="'+(+c.value||'')+'">')
+   +fld('cp-min','Achat minimum (DA)','<input id="cp-min" name="min" type="number" min="0" step="100" value="'+(+c.min||0)+'">','0 = aucun minimum.')
+   +fld('cp-max','Utilisations max','<input id="cp-max" name="max" type="number" min="0" step="1" value="'+(+c.max||0)+'">','0 = illimité.')+'</div>'
+   +'<label class="hc-on" style="margin:4px 0 14px"><input type="checkbox" name="on"'+(c.on?' checked':'')+'> Code actif</label>'
+   +'<p class="err" id="cp-e" role="alert" hidden></p><div class="am-act"><button class="btn ghost sm" type="button" data-a="am-x">Annuler</button><button class="btn sm" type="submit">Enregistrer</button></div></form>');
+}
+function saveCoupon(fm){
+  const g=n=>String(fm.elements.namedItem(n).value).trim(), err=$('#cp-e'), i=+fm.dataset.i;
+  const code=g('code').toUpperCase().replace(/\s+/g,''), type=g('type'), value=Math.round(+g('value')||0);
+  const bad=!/^[A-Z0-9_-]{3,30}$/.test(code)?'Le code doit faire 3 à 30 lettres ou chiffres.':value<=0?'La valeur doit être supérieure à 0.':type==='pct'&&value>90?'90 % maximum.':PRIV.coupons.some((c,j)=>c.code===code&&j!==i)?'Ce code existe déjà.':'';
+  if(bad){ err.textContent=bad; err.hidden=false; return; }
+  const o={code,type,value,min:Math.max(0,Math.round(+g('min')||0)),max:Math.max(0,Math.round(+g('max')||0)),uses:i>=0?(PRIV.coupons[i].uses||0):0,on:fm.elements.namedItem('on').checked};
+  const l=PRIV.coupons.slice(); if(i>=0) l[i]=o; else l.push(o);
+  amClose(); privSet('coupons',l,'Code promo enregistré');
 }
 function promoKeys(){ return SERIES.filter(s=>AD.sel[s.k]).map(s=>s.k); }
 
@@ -1413,18 +1633,21 @@ function saveSoon(fm){
 }
 
 /* ---- Paramètres ---- */
+function feesInfo(){
+  if(PRIV===null) ensurePriv().then(()=>{ if(route.path==='/admin/settings') render(); });
+  const at=PRIV&&PRIV.fees_at;
+  return '<div class="fees-i"><p><b>Tarifs de livraison : '+(SHIP_FEES?'ceux d\u2019Anderson Delivery':'grille par zones (transporteur injoignable)')+'</b><br><small class="mut">'+(at?'Synchronisés le '+esc(fdate(new Date(at).toISOString()))+', mis à jour tout seuls toutes les 12 h. ':'')+'Les tarifs de secours ci-dessous ne servent que si le transporteur ne répond pas.</small></p><button class="btn soft sm" type="button" data-a="fees-sync">Actualiser maintenant</button></div>';
+}
 function admSettings(){
-  const optsFor=sel=>ITEMS.map(it=>'<option value="'+esc(it.id)+'"'+(it.id===sel?' selected':'')+'>'+esc(itemTitle(it))+(+it.s.stock>0?'':' — épuisé')+'</option>').join('');
-  const slots=HERO.slice(0,7).concat(Array(7).fill('')).slice(0,7);
-  const heroRows=slots.map((id,i)=>{
-    const cur=byId(id);
-    return '<div class="fld"><label for="hero-'+i+'">Carte '+(i+1)+'</label><div class="imgrow"><div class="imgprev">'+(cur?itemCover(cur):'<span>Aucune</span>')+'</div>'
-     +'<select id="hero-'+i+'" name="hero'+i+'" data-csimg style="flex:1;min-width:0">'+optsFor(id)+'</select></div></div>';
-   }).join('');
+  const hcRows=HEROCATS.length?HEROCATS.map((c,i)=>'<div class="hc-row"><span class="hc-th">'+(c.img?'<img src="'+esc(cImg(c.img,120))+'" alt="">':'')+'</span>'
+    +'<div class="hc-tx"><b>'+esc(c.fr)+'</b><small>'+(c.type?esc(I18N.fr['ty_'+c.type]||c.type):'Tout le catalogue')+'</small></div>'
+    +'<label class="hc-on"><input type="checkbox" data-a="hc-tog" data-i="'+i+'"'+(c.on?' checked':'')+'> Afficher</label>'
+    +'<button class="btn soft sm" type="button" data-a="hc-edit" data-i="'+i+'">Modifier</button>'
+    +'<button class="btn ghost sm" type="button" data-a="hc-del" data-i="'+i+'">Supprimer</button></div>').join(''):'<p class="a-empty">Aucune catégorie pour l\u2019instant.</p>';
   return '<div class="a-top"><div><h1 class="a-h">Paramètres</h1><p class="a-sub">Boutique, livraison, sécurité et sauvegarde.</p></div></div><div class="set-grid">'
    +'<div class="set-duo set-duo-home">'
-   +'<form class="ap" id="herof" novalidate style="grid-column:1/-1"><h2>Bannière d\u2019accueil</h2><p class="a-sub" style="margin:0 0 16px">Choisis les 7 volumes affichés en éventail sur la page d\u2019accueil. Les volumes épuisés peuvent aussi être choisis. La bannière reste exactement comme tu l\u2019as choisie, même si un volume tombe en rupture. Pour changer une photo, modifie la « Couverture » du volume choisi dans <a href="#/admin/products">Produits</a>.</p>'
-   +heroRows+'<button class="btn" type="submit">Enregistrer la bannière</button></form>'
+   +'<div class="ap" style="grid-column:1/-1"><h2>Catégories du hero</h2><p class="a-sub" style="margin:0 0 16px">Crée des catégories avec leur image : celles cochées « Afficher » apparaissent sous le bouton du hero (6 au maximum). Un clic ouvre le catalogue filtré sur la catégorie liée.</p>'
+   +'<div class="hc-list">'+hcRows+'</div><button class="btn" type="button" data-a="hc-new" style="margin-top:14px"'+(HEROCATS.length>=12?' disabled':'')+'>Ajouter une catégorie</button></div>'
     +'</div>'
    +'<div class="set-duo">'
    +'<form class="ap" id="stf" novalidate><h2>Boutique et livraison</h2>'
@@ -1432,7 +1655,8 @@ function admSettings(){
    +fld('st-wa','Numéro WhatsApp','<input id="st-wa" name="swa" inputmode="numeric" value="'+esc(STORE.whatsapp)+'">','Format international sans « + » (ex : 213550000000). Reçoit les commandes.')
     +fld('st-ig','Lien Instagram','<input id="st-ig" name="sig" type="url" value="'+esc(STORE.instagram)+'">')
     +fld('st-api','URL du backend (API)','<input id="st-api" name="sapi" type="url" inputmode="url" placeholder="https://mon-backend.exemple.com" value="'+esc(API_BASE)+'">','Adresse qui reçoit les commandes et envoie la notification Telegram. Laisse vide si la boutique et le backend sont sur le même domaine.')
-   +'<div class="fgrid">'+fld('st-home','Livraison à domicile (DA) – base zone Centre','<input id="st-home" name="shome" type="number" min="0" step="50" value="'+SHIP.home+'">')+fld('st-desk','Point relais (DA) – base zone Centre','<input id="st-desk" name="sdesk" type="number" min="0" step="50" value="'+SHIP.stopdesk+'">')+'</div>'
+   +feesInfo()
+   +'<div class="fgrid">'+fld('st-home','Domicile – tarif de secours (DA)','<input id="st-home" name="shome" type="number" min="0" step="50" value="'+SHIP.home+'">')+fld('st-desk','Point relais – tarif de secours (DA)','<input id="st-desk" name="sdesk" type="number" min="0" step="50" value="'+SHIP.stopdesk+'">')+'</div>'
    +'<p class="err" id="stf-e" role="alert" hidden></p><button class="btn" type="submit">Enregistrer</button></form>'
    +'<form class="ap" id="pwf" novalidate><h2>Mot de passe admin</h2>'
    +fld('pw-c','Mot de passe actuel','<input id="pw-c" name="cp" type="password" autocomplete="current-password">')
@@ -1472,12 +1696,24 @@ function saveSettings(fm){
   ordSynced=false;
   if(persist()){ applyLang(); renderFoot(); render(); toast('Paramètres enregistrés'); pushSettings({store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk}}).catch(syncFail); }
 }
-function saveHero(fm){
-  const ids=[];
-  for(let i=0;i<7;i++){ const el=fm.elements.namedItem('hero'+i); if(el&&el.value&&byId(el.value)) ids.push(el.value); }
-  if(!ids.length){ toast('Choisis au moins un volume'); return; }
-  HERO=ids;
-  if(persist()){ render(); toast('Bannière d\u2019accueil mise à jour'); pushHero().catch(syncFail); }
+function hcForm(i){
+  const c=i>=0?HEROCATS[i]:{fr:'',ar:'',type:'',img:'',on:true};
+  amOpen('<form id="hcf" data-i="'+i+'" novalidate><h2 class="am-h">'+(i>=0?'Modifier la catégorie':'Nouvelle catégorie')+'</h2>'
+   +fld('hc-fr','Nom (français)','<input id="hc-fr" name="fr" maxlength="40" value="'+esc(c.fr)+'" autocomplete="off" aria-describedby="hc-e"><p class="err" id="hc-e" role="alert" hidden>Le nom est obligatoire.</p>')
+   +fld('hc-ar','Nom (arabe, facultatif)','<input id="hc-ar" name="ar" maxlength="40" dir="rtl" value="'+esc(c.ar)+'" autocomplete="off">')
+   +fld('hc-ty','Ouvre la catégorie','<select id="hc-ty" name="type"><option value="">Tout le catalogue</option>'+TYPES.map(k=>'<option value="'+k+'"'+(c.type===k?' selected':'')+'>'+esc(I18N.fr['ty_'+k])+'</option>').join('')+'</select>','Les produits de cette catégorie s\u2019afficheront au clic.')
+   +imgField('img','Image','Carrée de préférence : elle s\u2019affiche dans un rond.',c.img||'')
+   +'<label class="hc-on" style="margin:4px 0 14px"><input type="checkbox" name="on"'+(c.on?' checked':'')+'> Afficher dans le hero</label>'
+   +'<div class="am-act"><button class="btn ghost sm" type="button" data-a="am-x">Annuler</button><button class="btn sm" type="submit">Enregistrer</button></div></form>');
+}
+function pushHeroCats(){ return pushSettings({herocats:HEROCATS}); }
+function saveHeroCat(fm){
+  const g=n=>String(fm.elements.namedItem(n).value).trim(), fr=g('fr');
+  if(fr.length<2){ $('#hc-e').hidden=false; fm.elements.namedItem('fr').focus(); return; }
+  const o={fr,ar:g('ar'),type:g('type'),img:g('img'),on:fm.elements.namedItem('on').checked}, i=+fm.dataset.i;
+  if(i>=0) HEROCATS[i]=o; else HEROCATS.push(o);
+  persist(); amClose(); render(); toast('Catégorie enregistrée');
+  pushHeroCats().catch(syncFail);
 }
 function savePass(fm){
   const g=n=>String(fm.elements.namedItem(n).value), e=$('#pwf-e');
@@ -1551,6 +1787,38 @@ document.addEventListener('click',e=>{
     Promise.all(changed.map(pushSeries)).catch(syncFail); return;
   }
   if(a==='promo-row'){ const s=SERIES.find(x=>x.k===k); if(s&&s.old){ s.price=s.old; s.old=0; persist(); rebuild(); render(); toast('Promotion retirée'); pushSeries(s).catch(syncFail); } return; }
+  if(a==='cf'){ AD.cf=b.dataset.v; render(); return; }
+  if(a==='bl-add'){ const p=b.dataset.p; amConfirm('Bloquer ce numéro ?','Les prochaines commandes passées avec le '+p+' seront refusées sur le site.','Bloquer',()=>privSet('blacklist',PRIV.blacklist.concat([{phone:p,reason:'Bloqué depuis l\u2019admin',at:new Date().toISOString()}]),'Numéro bloqué')); return; }
+  if(a==='bl-del'){ const k2=pkey(b.dataset.p); privSet('blacklist',PRIV.blacklist.filter(x=>pkey(x.phone)!==k2),'Numéro débloqué'); return; }
+  if(a==='cp-new'){ cpForm(-1); return; }
+  if(a==='cp-edit'){ cpForm(+b.dataset.i); return; }
+  if(a==='cp-tog'){ const i=+b.dataset.i; privSet('coupons',PRIV.coupons.map((c,j)=>j===i?Object.assign({},c,{on:b.checked}):c),b.checked?'Code activé':'Code désactivé'); return; }
+  if(a==='cp-del'){ const i=+b.dataset.i, c=PRIV.coupons[i]; if(!c) return; amConfirm('Supprimer ce code ?','Le code « '+c.code+' » ne fonctionnera plus.','Supprimer',()=>privSet('coupons',PRIV.coupons.filter((x,j)=>j!==i),'Code supprimé')); return; }
+  if(a==='o-edit'){ const o=curOrd(); if(o) ordEdit(o); return; }
+  if(a==='o-back'){ const o=curOrd(); if(o) ordModal(o); else amClose(); return; }
+  if(a==='o-print'){ const o=curOrd(); if(o) printSlip(o); return; }
+  if(a==='o-note'){
+    const o=curOrd(); if(!o||!o._srvId) return;
+    b.disabled=true;
+    apiReq('/api/orders/'+encodeURIComponent(o._srvId),{method:'PATCH',auth:true,body:{admin_note:$('#o-note').value.trim()}})
+      .then(d=>{ ordApply(o,d); toast('Note enregistrée'); }).catch(()=>toast('Note non enregistrée (serveur injoignable)')).finally(()=>{ b.disabled=false; });
+    return;
+  }
+  if(a==='fees-sync'){
+    b.disabled=true;
+    apiReq('/api/settings/ship-refresh',{method:'POST',auth:true,timeout:20000})
+      .then(d=>{ if(d&&d.fees) SHIP_FEES=d.fees; if(PRIV) PRIV.fees_at=+d.at||Date.now(); render(); toast('Tarifs du transporteur mis à jour'); })
+      .catch(x=>{ b.disabled=false; toast((x&&x.body&&x.body.error)||'Transporteur injoignable'); });
+    return;
+  }
+  if(a==='hc-new'){ hcForm(-1); return; }
+  if(a==='hc-edit'){ hcForm(+b.dataset.i); return; }
+  if(a==='hc-tog'){ const c=HEROCATS[+b.dataset.i]; if(c){ c.on=b.checked; persist(); toast(c.on?'Affichée dans le hero':'Masquée du hero'); pushHeroCats().catch(syncFail); } return; }
+  if(a==='hc-del'){
+    const i=+b.dataset.i, c=HEROCATS[i]; if(!c) return;
+    amConfirm('Supprimer cette catégorie ?','\u00ab '+c.fr+' \u00bb sera retirée du hero.','Supprimer',()=>{ HEROCATS.splice(i,1); persist(); render(); toast('Catégorie supprimée'); pushHeroCats().catch(syncFail); });
+    return;
+  }
   if(a==='soon-new'){ soonForm(-1); return; }
   if(a==='soon-edit'){ soonForm(+b.dataset.i); return; }
   if(a==='soon-del'){
@@ -1694,7 +1962,16 @@ document.addEventListener('submit',e=>{
   else if(f.id==='sf'){ e.preventDefault(); saveSeries(f); }
   else if(f.id==='soonf'){ e.preventDefault(); saveSoon(f); }
   else if(f.id==='stf'){ e.preventDefault(); saveSettings(f); }
-  else if(f.id==='herof'){ e.preventDefault(); saveHero(f); }
+  else if(f.id==='hcf'){ e.preventDefault(); saveHeroCat(f); }
+  else if(f.id==='oef'){ e.preventDefault(); saveOrdEdit(f); }
+  else if(f.id==='cpf'){ e.preventDefault(); saveCoupon(f); }
+  else if(f.id==='blf'){
+    e.preventDefault();
+    const ph=String(f.elements.namedItem('phone').value).trim(), er=$('#blf-e');
+    if(pkey(ph).length<9){ er.textContent='Numéro invalide.'; er.hidden=false; return; }
+    if(isBl(ph)){ er.textContent='Ce numéro est déjà bloqué.'; er.hidden=false; return; }
+    privSet('blacklist',PRIV.blacklist.concat([{phone:ph,reason:String(f.elements.namedItem('reason').value).trim(),at:new Date().toISOString()}]),'Numéro bloqué');
+  }
   else if(f.id==='pwf'){ e.preventDefault(); savePass(f); }
 });
 
@@ -1724,7 +2001,7 @@ function go(raw){ forcedRaw=raw; try{ location.hash='#'+raw; }catch(e){} sync();
 window.addEventListener('hashchange',()=>{ forcedRaw=null; sync(); });
 window.addEventListener('popstate',()=>{ forcedRaw=null; sync(); });
 const SPA_ROUTES=['/','/catalogue','/cart','/checkout','/favorites','/shipping'];
-const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/promos','/admin/soon','/admin/orders','/admin/movements','/admin/settings'];
+const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/promos','/admin/soon','/admin/orders','/admin/movements','/admin/settings','/admin/clients'];
 function isKnownRoute(p){
   if(SPA_ROUTES.indexOf(p)>=0||ADMIN_ROUTES.indexOf(p)>=0) return true;
   if(p.indexOf('/admin/edit/')===0&&p.length>12) return true;
@@ -1793,7 +2070,7 @@ function render(){
   if(p==='/catalogue') syncCat();
   sfPreview();
   renderFoot(); updateHdr();
-  if(home) startFlip();
+  if(home){ startFlip(); syncHome(); }
   if(isAd){ const l=$('#lg-p'); if(l) l.focus(); }
   applySeo();
   if(p==='/checkout') mountTurnstile();
@@ -1879,11 +2156,17 @@ app.addEventListener('click',e=>{
     sec.querySelectorAll('.pd-panel').forEach(p=>{ p.hidden=p.id!==b.getAttribute('aria-controls'); });
     return;
   }
+  if((b=e.target.closest('[data-buy]'))){
+    const id=b.dataset.buy, o=$('#pdQty');
+    if(!cart[id]) addCart(id,o?Math.max(1,+o.textContent||1):1);
+    if(cart[id]) go('/checkout');
+    return;
+  }
   if((b=e.target.closest('[data-add]'))){
     atcFx(b);
     const o=b.id==='pdAdd'?$('#pdQty'):null, q=o?Math.max(1,+o.textContent||1):1;
     addCart(b.dataset.add,q);
-    if(o){ o.textContent='1'; const l=b.querySelector('.atc-l'); if(l) l.textContent=t('p_add')+' \u2014 '+fmt(+b.dataset.price||0); }
+    if(o){ o.textContent='1'; const l=b.querySelector('.atc-l'); if(l) l.textContent=t('p_add_later'); }
     return;
   }
   if((b=e.target.closest('[data-fav]'))) return toggleFav(b.dataset.fav);
@@ -1900,10 +2183,18 @@ app.addEventListener('click',e=>{
   if(e.target.closest('#freset')||e.target.closest('#creset2')){ F=newF({}); render(); return; }
   if(e.target.closest('#fclose')){ const p=$('#fpanel'); if(p) p.removeAttribute('open'); return; }
   if(e.target.closest('#cmore')){ F.page++; return syncCat(); }
+  if(e.target.closest('[data-scue]')){ const h=$('.hero'); if(h&&h.nextElementSibling) h.nextElementSibling.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); return; }
+  if((b=e.target.closest('[data-hft]'))){
+    HF.type=b.dataset.hft; HF.page=1; syncHome();
+    if(!b.classList.contains('hpill')){ const sec=$('#produits'); if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'}); }
+    return;
+  }
+  if(e.target.closest('#hmore')){ HF.page++; return syncHome(); }
 });
 let _catT=null;
 app.addEventListener('input',e=>{
   if(e.target.id==='cq'){ F.q=e.target.value; F.page=1; clearTimeout(_catT); _catT=setTimeout(syncCat,120); }
+  if(e.target.id==='hq'||e.target.id==='hmin'||e.target.id==='hmax'){ HF[e.target.id.slice(1)]=e.target.value; HF.page=1; clearTimeout(_catT); _catT=setTimeout(syncHome,150); }
 });
 app.addEventListener('change',e=>{
   if(e.target.id==='rmin'||e.target.id==='rmax'){
@@ -1920,10 +2211,12 @@ app.addEventListener('keydown',e=>{
 app.addEventListener('change',e=>{
   const id=e.target.id;
   if(id==='csort'){ F.sort=e.target.value; F.page=1; syncCat(); }
+  else if(id==='hsort'){ HF.sort=e.target.value; HF.page=1; syncHome(); }
   else if(id==='cseries'){ F.series=e.target.value; F.page=1; syncCat(); }
+  else if(id==='shW'){ if(e.target.value){ wilaya=e.target.value; save(); } $('#shOut').innerHTML=shLook(e.target.value); }
   else if(id==='cwil'){ if(e.target.value){ wilaya=e.target.value; save(); refreshShip(); } }
   else if(id==='f-wil'){ if(e.target.value){ wilaya=e.target.value; save(); refreshShip(); } setErr('wil',''); }
-  else if(e.target.name==='ship'){ shipM=e.target.value; $('#ckShip').textContent=fmt(shipCost()); $('#ckTot').textContent=fmt(cartSum()+shipCost()); }
+  else if(e.target.name==='ship'){ shipM=e.target.value; $('#ckShip').textContent=fmt(shipCost()); $('#ckTot').textContent=fmt(ckTotal()); }
 });
 app.addEventListener('submit',e=>{ if(e.target.id==='order'){ e.preventDefault(); submitOrder(); } });
 document.addEventListener('click',e=>{

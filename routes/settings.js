@@ -1,10 +1,32 @@
 const express = require('express');
 const { getSetting, setSetting } = require('../db');
 const { authRequired } = require('../middleware/auth');
+const { rateLimit } = require('../middleware/ratelimit');
+const { getFees } = require('../shipping');
+const rules = require('../shop_rules');
 
 const router = express.Router();
 
+/* Catégories affichées dans le hero (gérées dans Admin > Paramètres) :
+   [{ fr, ar, type, img, on }], stockées en JSON dans settings.herocats. */
+const MAX_CATS = 12;
+function parseCats(v) {
+  try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function cleanCats(list) {
+  if (!Array.isArray(list)) return null;
+  const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+  return list.slice(0, MAX_CATS).map(c => ({
+    fr: str(c && c.fr, 40),
+    ar: str(c && c.ar, 40),
+    type: str(c && c.type, 30).replace(/[^a-z]/g, ''),
+    img: /^(https?:\/\/|\/)/i.test(str(c && c.img, 600)) ? str(c && c.img, 600) : '',
+    on: !!(c && c.on)
+  })).filter(c => c.fr);
+}
+
 router.get('/', async (req, res) => {
+  try {
   res.json({
     store: {
       name: await getSetting('store_name'),
@@ -13,7 +35,8 @@ router.get('/', async (req, res) => {
     },
     ship: {
       home: await getSetting('ship_home'),
-      stopdesk: await getSetting('ship_stopdesk')
+      stopdesk: await getSetting('ship_stopdesk'),
+      fees: await getFees().then((f) => (f ? f.fees : null)).catch(() => null)
     },
     homesec: {
       promo: !!(await getSetting('homesec_promo')),
@@ -22,11 +45,16 @@ router.get('/', async (req, res) => {
       novel: !!(await getSetting('homesec_novel')),
       goods: !!(await getSetting('homesec_goods'))
     },
+    herocats: parseCats(await getSetting('herocats')),
     hasPasswordHash: !!(await getSetting('admin_password_hash')),
     turnstile: {
       site_key: process.env.TURNSTILE_SITE_KEY || ''
     }
   });
+  } catch (e) {
+    console.error('[settings]', e.message);
+    res.status(503).json({ error: 'Base de données injoignable' });
+  }
 });
 
 router.put('/', authRequired, async (req, res) => {
@@ -47,7 +75,48 @@ router.put('/', authRequired, async (req, res) => {
     if (body.homesec.novel != null) await setSetting('homesec_novel', !!body.homesec.novel);
     if (body.homesec.goods != null) await setSetting('homesec_goods', !!body.homesec.goods);
   }
+  if (body.herocats !== undefined) {
+    const cats = cleanCats(body.herocats);
+    if (!cats) return res.status(400).json({ error: 'herocats doit être une liste' });
+    await setSetting('herocats', JSON.stringify(cats));
+  }
   res.json({ success: true });
+});
+
+/* Vérifie un code promo saisi au panier (n'expose jamais la liste des codes). */
+router.post('/coupon', rateLimit({ windowMs: 10 * 60 * 1000, max: 20, scale: 'coupon' }), async (req, res) => {
+  const b = req.body || {};
+  const c = await rules.findCoupon(b.code);
+  const r = rules.couponDiscount(c, Math.max(0, Number(b.sub) || 0));
+  if (r.error) return res.status(400).json({ error: r.error });
+  res.json({ code: c.code, type: c.type, value: c.value, min: c.min, discount: r.discount });
+});
+
+/* Réglages réservés à l'admin : liste noire et codes promo. */
+router.get('/private', authRequired, async (req, res) => {
+  const f = await getFees().catch(() => null);
+  res.json({ blacklist: await rules.getBlacklist(), coupons: await rules.getCoupons(), fees_at: f ? f.at : 0, fees_src: f ? f.src : '' });
+});
+router.put('/private', authRequired, async (req, res) => {
+  const b = req.body || {};
+  if (b.blacklist !== undefined) {
+    const l = rules.cleanBlacklist(b.blacklist);
+    if (!l) return res.status(400).json({ error: 'blacklist doit être une liste' });
+    await setSetting('blacklist', JSON.stringify(l));
+  }
+  if (b.coupons !== undefined) {
+    const l = rules.cleanCoupons(b.coupons);
+    if (!l) return res.status(400).json({ error: 'coupons doit être une liste' });
+    await rules.saveCoupons(l);
+  }
+  res.json({ success: true });
+});
+router.post('/ship-refresh', authRequired, async (req, res) => {
+  try {
+    const f = await getFees(true);
+    if (!f) return res.status(503).json({ error: 'Transporteur Anderson non configuré' });
+    res.json({ fees: f.fees, at: f.at });
+  } catch (e) { res.status(502).json({ error: e.message }); }
 });
 
 module.exports = router;

@@ -18,6 +18,9 @@ const { ready: dbReady, query } = require('./db');
 const { autoMigrate } = require('./auto_migrate');
 const maintenance = require('./maintenance');
 
+/* Une erreur asynchrone non rattrapée (ex : base momentanément injoignable)
+   ne doit pas arrêter tout le serveur. */
+process.on('unhandledRejection', (e) => console.error('[unhandled]', e && e.message));
 const app = express();
 const PORT = process.env.PORT || 3000;
 

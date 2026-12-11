@@ -395,6 +395,17 @@ async function andTest() {
   return { ok: true, msg: 'Connexion Anderson Delivery réussie' };
 }
 
+/* Grille tarifaire réelle d'Anderson : { [wilaya]: [domicile, bureau] }. */
+async function andFees() {
+  const d = await andGet('/get/fees');
+  const out = {};
+  for (const x of (d && Array.isArray(d.livraison) ? d.livraison : [])) {
+    const w = Number(x.wilaya_id), h = Number(x.tarif), s = Number(x.tarif_stopdesk);
+    if (w > 0 && h > 0) out[w] = [h, s > 0 ? s : 0];
+  }
+  return out;
+}
+
 let andComm = { at: 0, byWil: {} };
 
 async function andCommunes(wilCode) {
@@ -602,4 +613,4 @@ async function cancelParcel(c, tracking) {
   throw new Error('Annulation non disponible pour ce transporteur');
 }
 
-module.exports = { available, testCarrier, createParcel, getTracking, listStops, getLabel, cancelParcel, normPhoneLocal, normPhoneZr };
+module.exports = { andFees, available, testCarrier, createParcel, getTracking, listStops, getLabel, cancelParcel, normPhoneLocal, normPhoneZr };

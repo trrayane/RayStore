@@ -160,6 +160,9 @@ async function initDb() {
     CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at DESC);
   `);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS carrier TEXT`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS admin_note TEXT DEFAULT ''`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code TEXT DEFAULT ''`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount INTEGER DEFAULT 0`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking TEXT`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_status TEXT`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS label_url TEXT`);
