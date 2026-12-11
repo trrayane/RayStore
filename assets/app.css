@@ -1745,3 +1745,21 @@ html[dir="rtl"] .pd-back svg{transform:none}
 #cf-ts{display:flex;justify-content:center}
 /* Badges « Nouveau » / promo en haut à gauche de la carte */
 .bdgs{inset-inline-end:auto;inset-inline-start:8px;align-items:flex-start}
+
+/* Admin : menu toujours ouvert avec les noms sur grand écran */
+@media (min-width:1280px){
+  .sidebar,.sidebar:hover{width:232px}
+  .sidebar .details,.sidebar .item .lbl{opacity:1}
+  .sidebar .item{height:48px}
+  .sidebar .item::before,.sidebar:hover .item::before{width:100%;height:48px}
+  .sidebar .badge{top:50%;right:8px;translate:0 -50%}
+  .sidebar .action:nth-child(2){left:52px}
+  .sidebar .action:nth-child(3){left:104px}
+  .adm-main{margin-left:280px}
+}
+/* Boutons-icônes (dupliquer, supprimer) : actions sur une ligne dans les tableaux */
+.btn.sm.ib{width:40px;padding:0;flex:none}
+.btn.sm.ib .ic svg{width:18px;height:18px}
+@media (min-width:1024px){.t .acts{flex-wrap:nowrap}}
+.cards .pa .acts{grid-template-columns:minmax(0,1fr) auto auto}
+.cards .pa .btn.sm.ib{width:44px}
