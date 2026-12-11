@@ -16,6 +16,7 @@ const stockRoutes = require('./routes/stock');
 const { rateLimit } = require('./middleware/ratelimit');
 const { ready: dbReady, query } = require('./db');
 const { autoMigrate } = require('./auto_migrate');
+const maintenance = require('./maintenance');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -47,6 +48,18 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+/* Mode maintenance : par défaut, tout le site est bloqué et affiche une page
+   « site en construction ». MAINTENANCE_MODE=off pour rouvrir le site. */
+app.use((req, res, next) => {
+  if (!maintenance.enabled()) return next();
+  if (maintenance.grantBypass(req, res)) return next();
+  res.set(NO_CACHE).set('Retry-After', '3600');
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    return res.status(503).json({ error: 'Site en construction' });
+  }
+  return res.status(503).type('html').send(maintenance.page());
+});
 
 app.use('/api', (req, res, next) => { res.set(NO_CACHE); next(); });
 
