@@ -1474,7 +1474,8 @@ html[dir="rtl"] .stk-cat{--r:-10deg}
 button.lnk{background:none;border:0;padding:0;cursor:pointer;font-size:14px}
 
 /* Tuiles de catégories */
-.ctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.ctiles{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.ctile{flex:0 0 calc(50% - 7px);max-width:200px}
 .ctile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px 16px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);text-align:center;cursor:pointer;transition:transform var(--move) var(--spring),box-shadow var(--move),border-color var(--snap)}
 .ctile:hover{transform:translateY(-4px);border-color:var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.08)}
 .ct-img{display:grid;place-items:center;width:92px;height:92px;margin-bottom:6px;border-radius:50%;overflow:hidden;background:var(--hi);border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
