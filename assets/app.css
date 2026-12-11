@@ -1763,3 +1763,71 @@ html[dir="rtl"] .pd-back svg{transform:none}
 @media (min-width:1024px){.t .acts{flex-wrap:nowrap}}
 .cards .pa .acts{grid-template-columns:minmax(0,1fr) auto auto}
 .cards .pa .btn.sm.ib{width:44px}
+
+.sidebar .lbl-s{display:none}
+/* =====================================================================
+   ADMIN MOBILE : barre fine en haut, menu fixe en bas, tableaux en cartes
+   ===================================================================== */
+@media (max-width:639px){
+  .sidebar{margin:10px 10px 0;padding:8px 10px;gap:8px;flex-wrap:nowrap;border-radius:18px}
+  .sidebar .profile{flex:0 0 44px;height:44px}
+  .sidebar .avatar{width:44px;height:44px;border-radius:12px}
+  .sidebar nav{position:fixed;left:0;right:0;bottom:0;z-index:60;order:initial;width:auto;margin:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;overflow:visible;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.07)}
+  .sidebar .item{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;height:54px;padding:0}
+  .sidebar .item .ic{margin:0}
+  .sidebar .item::before,.sidebar:hover .item::before{left:50%;top:2px;translate:-50% 0;width:48px!important;height:30px!important;border-radius:999px}
+  .sidebar .item .lbl-s{display:block;position:relative;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;font-weight:700;white-space:nowrap}
+  .sidebar .badge,.sidebar:hover .badge{top:0;right:auto;left:calc(50% + 8px);translate:0 0}
+  .adm-main{padding-top:22px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+  .tw.mc{overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+  .mc .t,.mc .t tbody{display:block;width:100%;min-width:0}
+  .mc .t thead{display:none}
+  .mc .t tr{display:grid;gap:10px 14px;align-items:center;padding:14px;margin-bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r24);box-shadow:var(--e1)}
+  .mc .t td{display:block;min-width:0;padding:0;border:0;background:none!important;overflow-wrap:anywhere}
+  .mc .t td[data-l]::before{content:attr(data-l);display:block;margin-bottom:2px;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted)}
+  .mc .acts{flex-wrap:nowrap}
+  .mc .acts .btn{flex:1 1 auto;min-height:44px}
+  .mc .acts .btn.ib{flex:none;width:44px}
+  .ap .tw.mc .t tr{box-shadow:none}
+
+  /* commandes : réf + total / client / date + wilaya / statut / actions */
+  .oc .t tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ref tot" "cli cli" "dat wil" "st st" "act act"}
+  .oc .t td:nth-child(1){grid-area:ref}
+  .oc .t td:nth-child(2){grid-area:dat}
+  .oc .t td:nth-child(3){grid-area:cli}
+  .oc .t td:nth-child(4){grid-area:wil}
+  .oc .t td:nth-child(5){grid-area:tot;text-align:right;font-size:17px}
+  .oc .t td:nth-child(6){grid-area:st}
+  .oc .t td:nth-child(6) .sel{width:100%}
+  .oc .t td:nth-child(7){grid-area:act}
+
+  /* clients */
+  .cc .t tr{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"nm nm st" "n ok bad" "sp sp sp" "act act act"}
+  .cc .t td:nth-child(1){grid-area:nm}
+  .cc .t td:nth-child(2){grid-area:n}
+  .cc .t td:nth-child(3){grid-area:ok}
+  .cc .t td:nth-child(4){grid-area:bad}
+  .cc .t td:nth-child(5){grid-area:sp}
+  .cc .t td:nth-child(6){grid-area:st;justify-self:end;align-self:start}
+  .cc .t td:nth-child(6)::before{display:none}
+  .cc .t td:nth-child(7){grid-area:act}
+
+  /* promotions : case + couverture à gauche, prix à droite */
+  .pc .t tr{grid-template-columns:24px 52px repeat(2,minmax(0,1fr));grid-template-areas:"cb th nm nm" "cb th old pr" "cb th red act"}
+  .pc .t td:nth-child(1){grid-area:cb;align-self:center}
+  .pc .t td:nth-child(2){grid-area:th;align-self:start}
+  .pc .t td:nth-child(3){grid-area:nm}
+  .pc .t td:nth-child(4){grid-area:old}
+  .pc .t td:nth-child(5){grid-area:pr}
+  .pc .t td:nth-child(6){grid-area:red}
+  .pc .t td:nth-child(7){grid-area:act;justify-self:end}
+  .pc .t td:nth-child(7):empty{display:none}
+  .pc .th{width:52px}
+  .promo-bar .btn{width:100%}
+  .adm-main .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+  .adm-main .tabs::-webkit-scrollbar{display:none}
+  .adm-main .tabs .chip{flex:none}
+  .sidebar .item .lbl-s{font-size:9.5px;letter-spacing:-.03em}
+  .sidebar nav{padding-inline:0}
+}
