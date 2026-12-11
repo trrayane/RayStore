@@ -121,12 +121,12 @@ const LANGFR = { fr: 'Français', en: 'Anglais', ar: 'Arabe' };
 const BOOKS = ['manga', 'manhwa', 'novel'];
 const DEFAULT_SEO = {
   title: 'raystore — Manga, goodies et plus',
-  desc: 'RayStore — mangas et goodies en Algérie. Paiement à la livraison, livraison rapide partout en Algérie.',
+  desc: 'Mangas, manhwas, novels et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.',
   url: PUBLIC + '/',
   img: OG_IMG,
   ld: [
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'RayStore', url: PUBLIC + '/' },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: 'RayStore', url: PUBLIC + '/', logo: PUBLIC + '/p/icons/icon-512.png' }
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'raystore', url: PUBLIC + '/' },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: 'raystore', url: PUBLIC + '/', logo: PUBLIC + '/p/icons/icon-512.png' }
   ]
 };
 let seoCache = null, seoCacheMtime = 0;
@@ -157,7 +157,7 @@ function seoBlock(o) {
   const p = [];
   p.push('<meta name="description" content="' + esc(o.desc) + '">');
   p.push('<meta name="robots" content="' + (o.noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large') + '">');
-  p.push('<meta property="og:site_name" content="RayStore">');
+  p.push('<meta property="og:site_name" content="raystore">');
   p.push('<meta property="og:locale" content="fr_FR">');
   p.push('<meta property="og:type" content="' + (o.type || 'website') + '">');
   p.push('<meta property="og:title" content="' + esc(o.title) + '">');
@@ -240,39 +240,39 @@ async function buildSeo(req) {
         sku: id,
         url: url,
         description: desc,
-        brand: { '@type': 'Organization', name: 'RayStore' },
+        brand: { '@type': 'Organization', name: 'raystore' },
         offers: {
           '@type': 'Offer',
           price: Number(s.price) || 0,
           priceCurrency: 'DZD',
           itemCondition: 'https://schema.org/NewCondition',
           availability: st > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-          seller: { '@type': 'Organization', name: 'RayStore' },
+          seller: { '@type': 'Organization', name: 'raystore' },
           url: url
         }
       };
       if (img) ld.image = [img];
       if (s.author) ld.author = { '@type': 'Person', name: s.author };
       const bc = breadcrumbLd([
-        { name: 'RayStore', item: PUBLIC + '/' },
+        { name: 'raystore', item: PUBLIC + '/' },
         { name: 'Catalogue', item: PUBLIC + '/catalogue' },
         { name: TYPE_LABEL[s.type] || 'Catalogue', item: PUBLIC + '/catalogue?type=' + s.type },
         { name: base, item: url }
       ]);
-      return { title: base + ' | RayStore', desc: desc, url: url, img: img, ld: [ld, bc], type: 'product' };
+      return { title: base + ' | raystore', desc: desc, url: url, img: img, ld: [ld, bc], type: 'product' };
     }
     return { notFound: true };
   }
   if (req.path === '/admin' || req.path.indexOf('/admin/') === 0) {
-    return { title: 'Admin — RayStore', desc: 'Administration RayStore', url: url, noindex: true };
+    return { title: 'Admin — raystore', desc: 'Administration raystore', url: url, noindex: true };
   }
   if (req.path === '/catalogue') {
     return Object.assign({}, DEFAULT_SEO, {
-      title: 'Catalogue — RayStore',
-      desc: 'Parcourez tous les mangas, manhwa et goodies disponibles chez RayStore. Livraison rapide partout en Algérie.',
+      title: 'Catalogue — raystore',
+      desc: 'Parcourez tous les mangas, manhwa et goodies disponibles chez raystore. Livraison rapide partout en Algérie.',
       url: url, img: '',
       ld: [DEFAULT_SEO.ld, breadcrumbLd([
-        { name: 'RayStore', item: PUBLIC + '/' },
+        { name: 'raystore', item: PUBLIC + '/' },
         { name: 'Catalogue', item: url }
       ])]
     });
@@ -280,7 +280,7 @@ async function buildSeo(req) {
   if (req.path === '/cart' || req.path === '/checkout' || req.path === '/favorites') {
     const label = req.path === '/cart' ? 'Panier' : req.path === '/checkout' ? 'Commander' : 'Favoris';
     return Object.assign({}, DEFAULT_SEO, {
-      title: label + ' — RayStore',
+      title: label + ' — raystore',
       url: url, img: '', noindex: true
     });
   }
@@ -336,7 +336,7 @@ function isKnownSpaPath(p) {
 
 function notFoundSeo(req) {
   return {
-    title: 'Page introuvable — RayStore',
+    title: 'Page introuvable — raystore',
     desc: "La page demandée n'existe pas ou n'est plus disponible.",
     url: PUBLIC + req.path,
     img: '',

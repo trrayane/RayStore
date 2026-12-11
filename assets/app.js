@@ -80,7 +80,7 @@ fr:{
   nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', nav_promo:'Promos', a_menu:'Navigation',
   a_search:'Rechercher', a_fav:'Favoris', a_cart:'Panier', a_lang:'العربية', lang_btn:'AR', a_wa:'Nous écrire sur WhatsApp', a_theme:'Changer de thème', f_admin:'Administration', m_ref:'Réf.',
   b_new:'Nouveau', b_left:'Plus que {n}', cat_h:'Acheter par catégorie', cat_sub2:'Mangas, figurines et goodies officiels, rangés pour toi', best_h:'Meilleures ventes', see_all:'Voir tout', all_h:'Tous les produits', all_sub:'Chaque article est officiel, en quantité limitée', h_q:'Rechercher un manga, une figurine…', h_min:'Prix min', h_max:'Prix max', n_prod:'{n} produits', hero_cta3:'Découvrir nos produits', tr1t:'Emballage soigné', tr1d:'On protège chaque commande', tr2t:'Produits officiels', tr2d:'Volumes et goodies authentiques', tr3t:'69 wilayas', tr3d:'À domicile ou en point relais', tr4t:'Support sympa', tr4d:'On te répond sur WhatsApp', foot_cod:'Paiement à la livraison • Livraison dans les 69 wilayas', f_follow:'Suis-nous', back_shop:'Retour à la boutique', ship_fast:'livraison rapide dans les 69 wilayas', save:'Économise', p_cod:'Paiement à la livraison', p_add_later:'Ajouter au panier', p_fav_add:'Ajouter aux favoris', p_det:'Détails du produit', scroll_d:'Défiler',
-  hero_sub:'Mangas, manhwas, novels et goodies officiels. Paiement à la livraison et envoi dans les 69 wilayas.', st_pill:'RayStore en chiffres', st_h:'Des chiffres qui parlent', st_items:'Volumes et goodies', st_series:'Séries disponibles', st_wil:'Wilayas livrées', mos_h:'Explore par catégorie', mos_sub:'Choisis ton rayon, on s\u2019occupe du reste.', buy_now:'Commander', f_contact_h:'Contact', f_wa_d:'Réponse rapide', f_ig_d:'Suis nos arrivages',
+  hero_sub:'Mangas, manhwas, novels et goodies officiels. Paiement à la livraison et envoi dans les 69 wilayas.', st_pill:'raystore en chiffres', st_h:'Des chiffres qui parlent', st_items:'Volumes et goodies', st_series:'Séries disponibles', st_wil:'Wilayas livrées', mos_h:'Explore par catégorie', mos_sub:'Choisis ton rayon, on s\u2019occupe du reste.', buy_now:'Commander', f_contact_h:'Contact', f_wa_d:'Réponse rapide', f_ig_d:'Suis nos arrivages',
   h1_a:'Ta prochaine', h1_hl:'obsession', h1_b:'est ici.', h1_sr:'Ta prochaine obsession est ici', hero_kick:'Mangas · Figurines · Goodies', feat_h:'À la une', tape:'For the otaku|New drop|Anime goods|Livraison 69 wilayas', hero_cta:'Explorer la collection',
   mq:'Volumes officiels|Livraison dans les 69 wilayas|Paiement à la livraison|Confirmation sur WhatsApp',
   sec_popular:'Séries populaires', sec_promo:'Promotions', sec_soon:'Prochaines sorties', sec_manga:'Nouveaux mangas', sec_manhwa:'Nouveaux manhwas', sec_novel:'Nouveaux novels', sec_goods:'Nouveaux goodies',
@@ -119,7 +119,7 @@ ar:{
   nav_catalogue:'الكتالوج', nav_manga:'مانجا', nav_manhwa:'مانهوا', nav_novel:'روايات', nav_promo:'العروض', a_menu:'التنقل',
   a_search:'بحث', a_fav:'المفضلة', a_cart:'السلة', a_lang:'Français', lang_btn:'FR', a_wa:'راسلنا على واتساب', a_theme:'تغيير المظهر', f_admin:'الإدارة', m_ref:'المرجع',
   b_new:'جديد', b_left:'بقي {n} فقط', cat_h:'تسوّق حسب الفئة', cat_sub2:'مانجا ومجسمات ومقتنيات أصلية مرتبة لك', best_h:'الأكثر مبيعًا', see_all:'عرض الكل', all_h:'كل المنتجات', all_sub:'كل منتج أصلي وبكميات محدودة', h_q:'ابحث عن مانجا أو مجسم…', h_min:'أدنى سعر', h_max:'أعلى سعر', n_prod:'{n} منتج', hero_cta3:'اكتشف منتجاتنا', tr1t:'تغليف آمن', tr1d:'نهتم بكل طلب', tr2t:'منتجات أصلية', tr2d:'مجلدات ومقتنيات أصلية', tr3t:'69 ولاية', tr3d:'للمنزل أو نقطة الاستلام', tr4t:'دعم لطيف', tr4d:'نرد عليك عبر واتساب', foot_cod:'الدفع عند الاستلام • توصيل إلى 69 ولاية', f_follow:'تابعونا', back_shop:'العودة إلى المتجر', ship_fast:'شحن سريع إلى 69 ولاية', save:'وفّر', p_cod:'الدفع عند الاستلام', p_add_later:'أضف إلى السلة', p_fav_add:'إضافة إلى المفضلة', p_det:'تفاصيل المنتج', scroll_d:'مرّر للأسفل',
-  hero_sub:'مانجا ومانهوا وروايات ومقتنيات أصلية. الدفع عند الاستلام والتوصيل إلى 69 ولاية.', st_pill:'RayStore بالأرقام', st_h:'أرقام تتحدث', st_items:'مجلدات ومقتنيات', st_series:'سلاسل متوفرة', st_wil:'ولاية نوصل إليها', mos_h:'تصفّح حسب الفئة', mos_sub:'اختر قسمك ونحن نتكفل بالباقي.', buy_now:'اطلب الآن', f_contact_h:'تواصل', f_wa_d:'رد سريع', f_ig_d:'تابع الوصولات الجديدة',
+  hero_sub:'مانجا ومانهوا وروايات ومقتنيات أصلية. الدفع عند الاستلام والتوصيل إلى 69 ولاية.', st_pill:'raystore بالأرقام', st_h:'أرقام تتحدث', st_items:'مجلدات ومقتنيات', st_series:'سلاسل متوفرة', st_wil:'ولاية نوصل إليها', mos_h:'تصفّح حسب الفئة', mos_sub:'اختر قسمك ونحن نتكفل بالباقي.', buy_now:'اطلب الآن', f_contact_h:'تواصل', f_wa_d:'رد سريع', f_ig_d:'تابع الوصولات الجديدة',
   h1_a:'', h1_hl:'هوسك القادم', h1_b:'موجود هنا.', h1_sr:'هوسك القادم موجود هنا', hero_kick:'مانجا · مجسمات · مقتنيات', feat_h:'مختارات', tape:'For the otaku|New drop|Anime goods|توصيل إلى 69 ولاية', hero_cta:'استكشف المجموعة',
   mq:'مجلدات أصلية|توصيل إلى 69 ولاية|الدفع عند الاستلام|التأكيد عبر واتساب',
   sec_popular:'سلاسل رائجة', sec_promo:'العروض', sec_soon:'قريبًا', sec_manga:'مانجا جديدة', sec_manhwa:'مانهوا جديدة', sec_novel:'روايات جديدة', sec_goods:'مقتنيات جديدة',
@@ -1061,12 +1061,12 @@ function renderFoot(){
   const S=(h,ic,name,k)=>'<li><a class="fs" href="'+h+'" target="_blank" rel="noopener"><span class="fs-i">'+ic+'</span><span><b>'+name+'</b><small>'+t(k)+'</small></span></a></li>';
   $('#foot').innerHTML=trustBand()
    +'<div class="foot-in pad w-lg">'
-   +'<div class="fb"><a class="logo" href="#/" aria-label="RayStore"><img class="logo-wm" src="/p/logotype-blanc.svg" alt="RayStore" width="1903" height="311"></a><p class="ft1">'+t('foot_tag')+'</p><p class="ft2">'+t('foot_cod')+'</p></div>'
+   +'<div class="fb"><a class="logo" href="#/" aria-label="raystore"><img class="logo-wm" src="/p/logotype-blanc.svg" alt="raystore" width="1903" height="311"></a><p class="ft1">'+t('foot_tag')+'</p><p class="ft2">'+t('foot_cod')+'</p></div>'
    +'<div><h4>'+t('f_shop')+'</h4><ul>'+L('#/catalogue','nav_catalogue')+L('#/catalogue?type=manga','nav_manga')+L('#/catalogue?type=novel','nav_novel')+L('#/catalogue?type=goods','nav_goods')+'</ul></div>'
    +'<div><h4>'+t('f_help')+'</h4><ul>'+L('#/shipping','f_ship')+L('#/favorites','a_fav')+L('#/cart','a_cart')+'</ul></div>'
    +'<div><h4>'+t('f_contact_h')+'</h4><ul class="fsoc">'+S('https://wa.me/'+STORE.whatsapp,IC.wa,'WhatsApp','f_wa_d')+S(STORE.instagram,IC.insta,'Instagram','f_ig_d')+'</ul></div>'
    +'</div>'
-   +'<div class="foot-b pad w-lg"><a class="copy-lnk" href="#/admin">\u00a9 '+new Date().getFullYear()+' RayStore. '+t('f_copy')+'</a><span>'+t('foot_cod')+'</span></div>';
+   +'<div class="foot-b pad w-lg"><a class="copy-lnk" href="#/admin">\u00a9 '+new Date().getFullYear()+' raystore. '+t('f_copy')+'</a><span>'+t('foot_cod')+'</span></div>';
 }
 
 /* ================= ADMIN ================= */
@@ -2011,7 +2011,7 @@ function isKnownRoute(p){
 }
 function applySeo(){
   if(document.body.classList.contains('adm')) return;
-  const defD='RayStore — mangas et goodies en Algérie. Paiement à la livraison, livraison rapide partout en Algérie.';
+  const defD='Mangas, manhwas, novels et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.';
   const OG_DEF='https://raystore.space/p/og-banner.png?v=5';
   let ti=t('title'), de=defD, img=OG_DEF, url=location.origin+location.pathname+location.search;
   const p=route.path;
