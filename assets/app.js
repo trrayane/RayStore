@@ -1129,6 +1129,8 @@ const fdate=d=>{ try{ return new Date(d).toLocaleString('fr-FR',{dateStyle:'shor
 const LOGO='<img src="/logo.png" alt="" width="40" height="40">';
 const ICA={
   user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  ticket:'<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
+  cog:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
   box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
   tag:'<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>',
@@ -1228,7 +1230,7 @@ function admLogin(){
 }
 function admShell(key,inner){
   const nn=orders.filter(o=>o.status==='new').length;
-  const N=[['dash','Tableau de bord','/admin',ICA.dash],['products','Produits','/admin/products',ICA.box],['promos','Promotions','/admin/promos',ICA.tag],['orders','Commandes','/admin/orders',ICA.bag],['clients','Clients','/admin/clients',ICA.user],['settings','Paramètres','/admin/settings',IC.filter]];
+  const N=[['dash','Tableau de bord','/admin',ICA.dash],['orders','Commandes','/admin/orders',ICA.bag],['products','Produits','/admin/products',ICA.box],['promos','Promotions','/admin/promos',ICA.tag],['coupons','Codes promo','/admin/coupons',ICA.ticket],['clients','Clients','/admin/clients',ICA.user],['settings','Paramètres','/admin/settings',ICA.cog]];
   return '<div class="adm-shell" dir="ltr" lang="fr"><aside class="sidebar">'
    +'<a class="profile" href="#/admin" aria-label="Administration"><span class="avatar">'+LOGO+'</span><span class="details"><p class="name">'+esc(STORE.name)+'</p><p class="role">Admin</p></span></a>'
    +'<div class="scry" data-state="closed"><div class="scry-field"><div class="scry-pane"><input type="text" id="admQ" placeholder="Rechercher" aria-label="Rechercher dans le menu" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="false"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
@@ -1250,6 +1252,7 @@ function admView(p){
     return admShell('products',s?admSeriesForm(s):'<div class="empty"><h2>Série introuvable</h2><a class="btn" href="#/admin/products">Retour aux produits</a></div>');
   }
   if(p==='/admin/promos') return admShell('promos',admPromos());
+  if(p==='/admin/coupons') return admShell('coupons','<div class="a-top"><div><h1 class="a-h">Codes promo</h1><p class="a-sub">Crée des codes que tes clients saisissent au moment de commander.</p></div><div class="a-acts"><button class="btn sm" type="button" data-a="cp-new">'+ICA.plus+'Créer un code</button></div></div>'+couponsBlock());
   if(p==='/admin/soon') return admShell('settings',admSettings());
   if(p==='/admin/orders') return admShell('orders',admOrders());
   if(p==='/admin/settings') return admShell('settings',admSettings());
@@ -1282,7 +1285,7 @@ function admDash(){
   const cntS={}; Object.keys(STAT).forEach(k=>{ cntS[k]=orders.filter(o=>o.status===k).length; });
   const mxS=Math.max(1,...Object.keys(STAT).map(k=>cntS[k]));
   const statHtml=Object.keys(STAT).map(k=>'<div class="hbar"><span class="hb-t">'+STAT[k]+'</span><span class="hb-v mono">'+cntS[k]+'</span><div class="hb-r"><i style="width:'+(cntS[k]?Math.max(2,Math.round(cntS[k]/mxS*100)):0)+'%"></i></div></div>').join('');
-  return '<div class="a-top"><div><h1 class="a-h">Tableau de bord</h1><p class="a-sub">Vue d\u2019ensemble de ta boutique.</p></div><div class="a-acts"><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a><a class="btn ghost sm" href="#/admin/orders">Voir les commandes</a></div></div>'
+  return '<div class="a-top"><div><h1 class="a-h">Tableau de bord</h1><p class="a-sub">Vue d\u2019ensemble de ta boutique.</p></div><div class="a-acts"><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a><a class="btn ghost sm" href="#/admin/coupons">Créer un code promo</a><a class="btn ghost sm" href="#/admin/orders">Voir les commandes</a></div></div>'
    +'<div class="kpis"><div class="kpi hot"><span>Nouvelles commandes</span><b>'+nn+'</b></div><div class="kpi"><span>Commandes</span><b>'+orders.length+'</b></div><div class="kpi"><span>Chiffre d\u2019affaires</span><b>'+fmtA(rev)+'</b></div><div class="kpi"><span>Séries · volumes</span><b>'+SERIES.length+' · '+SUM_ORD+'</b></div><div class="kpi"><span>Promos actives</span><b>'+pr+'</b></div></div>'
    +'<div class="ap"><h2>Chiffre d\u2019affaires \u00b7 14 jours</h2><div class="bars rev" id="revBars" role="img" aria-label="Chiffre d\u2019affaires par jour sur 14 jours : '+revDay.join(', ')+'">'+revBars+'</div></div>'
    +'<div class="cols2"><div class="ap"><h2>Top ventes</h2><div id="topProd">'+topHtml+'</div></div><div class="ap"><h2>Statuts des commandes</h2><div id="statDist">'+statHtml+'</div></div></div>'
@@ -1555,15 +1558,15 @@ function admPromos(){
   return '<div class="a-top"><div><h1 class="a-h">Promotions</h1><p class="a-sub">Applique une réduction à plusieurs séries en une fois.</p></div><div class="a-acts"><select class="sel" data-a="ptype" aria-label="Filtrer par type"><option value="all">Tous les types</option>'+TYPES.map(k=>'<option value="'+k+'"'+(AD.ptype===k?' selected':'')+'>'+esc(I18N.fr['ty_'+k])+'</option>').join('')+'</select></div></div>'
    +'<div class="ap promo-bar"><div class="fld"><label for="ppct">Réduction (%)</label><input id="ppct" type="number" min="1" max="90" value="20" inputmode="numeric"></div>'
    +'<button class="btn" type="button" data-a="promo-apply">Appliquer aux séries cochées</button><button class="btn ghost" type="button" data-a="promo-clear">Retirer la promo des séries cochées</button><button class="btn soft" type="button" data-a="promo-all">Tout cocher / décocher</button></div>'
-   +(list.length?'<div class="tw promo-t"><table class="t"><thead><tr><th><span class="sr">Choisir</span></th><th><span class="sr">Couverture</span></th><th>Série</th><th>Prix normal</th><th>Prix actuel</th><th>Réduction</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty"><h2>Aucune série de ce type</h2><p>Choisis un autre type ou ajoute des produits.</p></div>')+couponsBlock();
+   +(list.length?'<div class="tw promo-t"><table class="t"><thead><tr><th><span class="sr">Choisir</span></th><th><span class="sr">Couverture</span></th><th>Série</th><th>Prix normal</th><th>Prix actuel</th><th>Réduction</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty"><h2>Aucune série de ce type</h2><p>Choisis un autre type ou ajoute des produits.</p></div>');
 }
 function couponsBlock(){
-  if(PRIV===null) ensurePriv().then(()=>{ if(route.path==='/admin/promos') render(); });
+  if(PRIV===null) ensurePriv().then(()=>{ if(route.path==='/admin/coupons') render(); });
   const l=PRIV&&!PRIV.err?PRIV.coupons:[];
   const body=PRIV===null?'<p class="a-empty">Chargement…</p>':PRIV.err?'<p class="a-empty">Codes promo indisponibles (serveur injoignable).</p>'
     :(l.length?'<div class="hc-list">'+l.map((c,i)=>'<div class="hc-row"><div class="hc-tx"><b class="mono">'+esc(c.code)+'</b><small>'+(c.type==='pct'?'-'+c.value+'\u00a0%':'-'+fmtA(c.value))+(c.min?' \u00b7 dès '+fmtA(c.min):'')+' \u00b7 utilisé '+(c.uses||0)+(c.max?' / '+c.max:'')+' fois</small></div><label class="hc-on"><input type="checkbox" data-a="cp-tog" data-i="'+i+'"'+(c.on?' checked':'')+'> Actif</label><button class="btn soft sm" type="button" data-a="cp-edit" data-i="'+i+'">Modifier</button><button class="btn ghost sm" type="button" data-a="cp-del" data-i="'+i+'">Supprimer</button></div>').join('')+'</div>':'<p class="a-empty">Aucun code promo pour l\u2019instant.</p>')
       +'<button class="btn" type="button" data-a="cp-new" style="margin-top:14px">Créer un code</button>';
-  return '<div class="ap" style="margin-top:22px"><h2>Codes promo</h2><p class="a-sub" style="margin:0 0 14px">Le client saisit le code au moment de commander. La réduction porte sur les articles, pas sur la livraison.</p>'+body+'</div>';
+  return '<div class="ap"><h2>Tes codes</h2><p class="a-sub" style="margin:0 0 14px">Le client saisit le code au moment de commander. La réduction porte sur les articles, pas sur la livraison.</p>'+body+'</div>';
 }
 function cpForm(i){
   const c=i>=0?PRIV.coupons[i]:{code:'',type:'pct',value:10,min:0,max:0,on:true};
@@ -1692,7 +1695,15 @@ function hcForm(i){
 function ciForm(ty){
   amOpen('<form id="cif" data-k="'+ty+'" novalidate><h2 class="am-h">Image : '+esc(I18N.fr['ty_'+ty]||ty)+'</h2>'
    +imgField('img','Image du rond','Carrée de préférence. Retire l\u2019image pour revenir à la 1re couverture automatiquement.',CATIMG[ty]||'')
+   +ciPicker(ty)
    +'<div class="am-act"><button class="btn ghost sm" type="button" data-a="am-x">Annuler</button><button class="btn sm" type="submit">Enregistrer</button></div></form>');
+}
+/* Grille des produits du site (ceux de la catégorie d'abord) : un clic prend leur photo. */
+function ciPicker(ty){
+  const l=SERIES.filter(x=>x.img).sort((a,b)=>(b.type===ty)-(a.type===ty));
+  if(!l.length) return '';
+  return '<div class="fld"><span class="lbl-t">… ou choisis un produit du site</span><div class="ci-pick">'
+   +l.map(x=>'<button type="button" data-a="ci-pick" data-u="'+esc(x.img)+'" title="'+esc(x.name)+'" aria-label="'+esc(x.name)+'"><img src="'+esc(cImg(x.img,160))+'" alt="" loading="lazy"></button>').join('')+'</div></div>';
 }
 function saveCatImg(fm){
   const v=String(fm.elements.namedItem('img').value).trim(), ty=fm.dataset.k;
@@ -1807,6 +1818,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='ci-edit'){ ciForm(k); return; }
+  if(a==='ci-pick'){ const u=b.dataset.u, h=document.querySelector('#cif input[name="img"]'); if(h) h.value=u; $('#pv-img').innerHTML='<img src="'+esc(cImg(u,300))+'" alt="">'; $('#lnk-img').value=/^https?:/i.test(u)?u:''; document.querySelectorAll('#cif .ci-pick button').forEach(x=>x.setAttribute('aria-pressed',x===b)); return; }
   if(a==='hc-new'){ hcForm(-1); return; }
   if(a==='hc-edit'){ hcForm(+b.dataset.i); return; }
   if(a==='hc-tog'){ const c=HEROCATS[+b.dataset.i]; if(c){ c.on=b.checked; persist(); toast(c.on?'Affichée dans le hero':'Masquée du hero'); pushHeroCats().catch(syncFail); } return; }
@@ -1988,7 +2000,7 @@ function go(raw){ forcedRaw=raw; try{ location.hash='#'+raw; }catch(e){} sync();
 window.addEventListener('hashchange',()=>{ forcedRaw=null; sync(); });
 window.addEventListener('popstate',()=>{ forcedRaw=null; sync(); });
 const SPA_ROUTES=['/','/catalogue','/cart','/checkout','/favorites','/shipping'];
-const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/promos','/admin/soon','/admin/orders','/admin/settings','/admin/clients'];
+const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/promos','/admin/coupons','/admin/soon','/admin/orders','/admin/settings','/admin/clients'];
 function isKnownRoute(p){
   if(SPA_ROUTES.indexOf(p)>=0||ADMIN_ROUTES.indexOf(p)>=0) return true;
   if(p.indexOf('/admin/edit/')===0&&p.length>12) return true;

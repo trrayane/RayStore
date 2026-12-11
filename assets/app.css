@@ -1480,6 +1480,11 @@ button.lnk{background:none;border:0;padding:0;cursor:pointer;font-size:14px}
 .ctile:hover{transform:translateY(-4px);border-color:var(--ink);box-shadow:0 14px 30px rgba(0,0,0,.08)}
 .ct-img{display:grid;place-items:center;width:92px;height:92px;margin-bottom:6px;border-radius:50%;overflow:hidden;background:var(--hi);border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .ct-img img{width:100%;height:100%;object-fit:cover}
+.ci-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:260px;overflow:auto;padding:2px}
+.ci-pick button{aspect-ratio:2/3;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--hi);cursor:pointer}
+.ci-pick button[aria-pressed="true"],.ci-pick button:hover{border-color:var(--ink)}
+.ci-pick img{width:100%;height:100%;object-fit:cover;display:block}
+.lbl-t{display:block;font-weight:600;font-size:13.5px;margin-bottom:8px}
 .ct-fit img{object-fit:contain;padding:10px;box-sizing:border-box;background:#fff}
 .ct-img svg{width:38px;height:38px;fill:none;stroke:var(--ink);stroke-width:1.6}
 .ctile b{font-family:var(--disp);font-size:14px;line-height:1.2}
