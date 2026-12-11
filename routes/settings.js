@@ -25,6 +25,20 @@ function cleanCats(list) {
   })).filter(c => c.fr);
 }
 
+/* Image du rond de chaque tuile « Acheter par catégorie » : { type: url }. */
+function parseImgs(v) {
+  try { const o = JSON.parse(v || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+function cleanImgs(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(o).slice(0, 30)) {
+    const ty = String(k).replace(/[^a-z]/g, '').slice(0, 30), u = String(v == null ? '' : v).trim().slice(0, 600);
+    if (ty && /^(https?:\/\/|\/)/i.test(u)) out[ty] = u;
+  }
+  return out;
+}
+
 router.get('/', async (req, res) => {
   try {
   res.json({
@@ -46,6 +60,7 @@ router.get('/', async (req, res) => {
       goods: !!(await getSetting('homesec_goods'))
     },
     herocats: parseCats(await getSetting('herocats')),
+    catimg: parseImgs(await getSetting('catimg')),
     hasPasswordHash: !!(await getSetting('admin_password_hash')),
     turnstile: {
       site_key: process.env.TURNSTILE_SITE_KEY || ''
@@ -79,6 +94,11 @@ router.put('/', authRequired, async (req, res) => {
     const cats = cleanCats(body.herocats);
     if (!cats) return res.status(400).json({ error: 'herocats doit être une liste' });
     await setSetting('herocats', JSON.stringify(cats));
+  }
+  if (body.catimg !== undefined) {
+    const imgs = cleanImgs(body.catimg);
+    if (!imgs) return res.status(400).json({ error: 'catimg doit être un objet' });
+    await setSetting('catimg', JSON.stringify(imgs));
   }
   res.json({ success: true });
 });

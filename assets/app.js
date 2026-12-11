@@ -66,6 +66,7 @@ let SERIES = [];
 let HOMESEC = { promo:true, manga:true, manhwa:true, novel:true, goods:true };
 /* Catégories du hero : [{fr, ar, type, img, on}], gérées dans Admin > Paramètres. */
 let HEROCATS = [];
+let CATIMG = {}; /* image choisie par l'admin pour chaque tuile « Acheter par catégorie » */
 let SOON = [];
 let HERO = [];
 
@@ -263,6 +264,7 @@ async function bootSync(){
       if(st.homesec) Object.keys(HOMESEC).forEach(k=>{ if(st.homesec[k]!=null) HOMESEC[k]=!!st.homesec[k]; });
       if(st.turnstile&&st.turnstile.site_key) TS_SITE=String(st.turnstile.site_key);
       if(Array.isArray(st.herocats)) HEROCATS=st.herocats;
+      if(st.catimg&&typeof st.catimg==='object') CATIMG=st.catimg;
     }
     if(Array.isArray(pr)){
       const next=JSON.stringify(pr);
@@ -342,6 +344,7 @@ function loadData(){
     if(d.ship&&typeof d.ship==='object') Object.assign(SHIP,d.ship);
     if(Array.isArray(d.hero)) HERO=d.hero.map(String);
     if(Array.isArray(d.herocats)) HEROCATS=d.herocats;
+    if(d.catimg&&typeof d.catimg==='object') CATIMG=d.catimg;
   }catch(e){}
 }
 function rebuild(){
@@ -653,7 +656,7 @@ function heroCats(){
     +'<span class="hc-i">'+(c.img?'<img src="'+esc(cImg(c.img,120))+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
     +'<span>'+esc(lang==='ar'&&c.ar?c.ar:c.fr)+'</span></a>').join('')+'</nav>';
 }
-const presentTypes=()=>TYPES.map(ty=>{ const l=ITEMS.filter(i=>i.s.type===ty), w=l.find(i=>i.s.img); return {ty:ty,n:l.length,img:w?w.s.img:''}; }).filter(x=>x.n);
+const presentTypes=()=>TYPES.map(ty=>{ const l=ITEMS.filter(i=>i.s.type===ty), w=l.find(i=>i.s.img); return {ty:ty,n:l.length,img:CATIMG[ty]||(w?w.s.img:'')}; }).filter(x=>x.n);
 /* Acheter par catégorie : tuiles avec photo ronde, nom et nombre d'articles.
    Un clic filtre « Tous les produits » plus bas, comme sur le site modèle. */
 function catTiles(){
@@ -1087,7 +1090,7 @@ async function syncOrders(){
   }catch(x){}
 }
 const AD={q:'',type:'all',stock:'all',ost:'all',sel:{},ptype:'all'};
-let CARR=null, CARR_P=null, PX=null, MOV=null, MOV_K='', amO='';
+let CARR=null, CARR_P=null, PX=null, amO='';
 function ensureCarr(){
   if(CARR) return Promise.resolve(CARR);
   if(!CARR_P) CARR_P=apiReq('/api/orders/carriers',{auth:true,timeout:12000})
@@ -1142,7 +1145,7 @@ const ICA={
 /* ---- Données : sauvegarde / utilitaires ---- */
 function persist(){
   try{
-    localStorage.setItem('rs_data',JSON.stringify({seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,herocats:HEROCATS,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk}}));
+    localStorage.setItem('rs_data',JSON.stringify({seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,herocats:HEROCATS,catimg:CATIMG,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk}}));
     return true;
   }catch(x){ toast('Stockage plein : utilise des images plus petites ou des liens.'); return false; }
 }
@@ -1225,7 +1228,7 @@ function admLogin(){
 }
 function admShell(key,inner){
   const nn=orders.filter(o=>o.status==='new').length;
-  const N=[['dash','Tableau de bord','/admin',ICA.dash],['products','Produits','/admin/products',ICA.box],['promos','Promotions','/admin/promos',ICA.tag],['soon','Sections d\u2019accueil','/admin/soon',ICA.clock],['orders','Commandes','/admin/orders',ICA.bag],['clients','Clients','/admin/clients',ICA.user],['movements','Mouvements','/admin/movements',ICA.hist],['settings','Paramètres','/admin/settings',IC.filter]];
+  const N=[['dash','Tableau de bord','/admin',ICA.dash],['products','Produits','/admin/products',ICA.box],['promos','Promotions','/admin/promos',ICA.tag],['orders','Commandes','/admin/orders',ICA.bag],['clients','Clients','/admin/clients',ICA.user],['settings','Paramètres','/admin/settings',IC.filter]];
   return '<div class="adm-shell" dir="ltr" lang="fr"><aside class="sidebar">'
    +'<a class="profile" href="#/admin" aria-label="Administration"><span class="avatar">'+LOGO+'</span><span class="details"><p class="name">'+esc(STORE.name)+'</p><p class="role">Admin</p></span></a>'
    +'<div class="scry" data-state="closed"><div class="scry-field"><div class="scry-pane"><input type="text" id="admQ" placeholder="Rechercher" aria-label="Rechercher dans le menu" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="false"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
@@ -1247,9 +1250,8 @@ function admView(p){
     return admShell('products',s?admSeriesForm(s):'<div class="empty"><h2>Série introuvable</h2><a class="btn" href="#/admin/products">Retour aux produits</a></div>');
   }
   if(p==='/admin/promos') return admShell('promos',admPromos());
-  if(p==='/admin/soon') return admShell('soon',admHomeSec());
+  if(p==='/admin/soon') return admShell('settings',admSettings());
   if(p==='/admin/orders') return admShell('orders',admOrders());
-  if(p==='/admin/movements') return admShell('movements',admMovements());
   if(p==='/admin/settings') return admShell('settings',admSettings());
   if(p==='/admin/clients') return admShell('clients',admClients());
   return admShell('dash',admDash());
@@ -1286,26 +1288,6 @@ function admDash(){
    +'<div class="cols2"><div class="ap"><h2>Top ventes</h2><div id="topProd">'+topHtml+'</div></div><div class="ap"><h2>Statuts des commandes</h2><div id="statDist">'+statHtml+'</div></div></div>'
    +lowStock()
    +'<div class="ap"><h2>Dernières commandes</h2>'+(orders.length?ordTable(orders.slice(0,5),false):'<p class="a-empty">Aucune commande pour le moment. Les commandes passées depuis la boutique apparaissent ici.</p>')+'</div>';
-}
-
-/* ---- Mouvements de stock ---- */
-function admMovements(){
-  const head='<div class="a-top"><div><h1 class="a-h">Mouvements de stock</h1><p class="a-sub">Entrées et sorties : commandes, annulations, corrections, import.</p></div><div class="a-acts"><select class="sel" data-a="movf" aria-label="Filtrer par produit"><option value="">Tous les produits</option>'+SERIES.map(s=>'<option value="'+esc(s.k)+'"'+(MOV_K===s.k?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></div></div>';
-  if(!MOV){
-    apiReq('/api/stock/movements?limit=100'+(MOV_K?'&k='+encodeURIComponent(MOV_K):''),{auth:true,timeout:15000})
-      .then(rows=>{ MOV=Array.isArray(rows)?rows:[]; if(route.path==='/admin/movements') render(); })
-      .catch(()=>{ MOV=[]; if(route.path==='/admin/movements'){ render(); toast('Journal de stock indisponible'); } });
-    return head+'<div class="ap"><p class="a-empty">Chargement…</p></div>';
-  }
-  if(!MOV.length) return head+'<div class="empty"><h2>Aucun mouvement</h2><p>Les changements de stock (commandes, corrections, import) apparaîtront ici.</p></div>';
-  const inSum=MOV.reduce((a,m)=>a+(Number(m.delta)>0?Number(m.delta):0),0);
-  const outSum=MOV.reduce((a,m)=>a+(Number(m.delta)<0?-Number(m.delta):0),0);
-  const sum='<div class="kpis"><div class="kpi"><span>Mouvements affichés</span><b>'+MOV.length+'</b></div><div class="kpi"><span>Entrées</span><b class="mv-up">+'+inSum+'</b></div><div class="kpi"><span>Sorties</span><b class="mv-dn">-'+outSum+'</b></div></div>';
-  const body=MOV.map(m=>{
-    const d=Number(m.delta)||0, s=SERIES.find(x=>x.k===m.k);
-    return '<tr><td>'+esc(fdate(m.created_at))+'</td><td>'+(s?'<span class="mv-prod">'+serThumb(s)+'<b>'+esc(m.name||m.k)+'</b></span>':'<b>'+esc(m.name||m.k)+'</b>')+'</td><td><span class="mv-chip '+(d>0?'up':'dn')+'">'+(d>0?'+':'')+d+'</span></td><td class="mono">'+(Number(m.stock_after)||0)+'</td><td><span class="mv-rsn">'+esc(m.reason||'—')+'</span>'+(m.ref?'<br><small class="mut mono">'+esc(m.ref)+'</small>':'')+'</td></tr>';
-  }).join('');
-  return head+sum+'<div class="tw"><table class="t"><thead><tr><th>Date</th><th>Produit</th><th>Δ</th><th>Stock après</th><th>Motif</th></tr></thead><tbody>'+body+'</tbody></table></div>';
 }
 
 /* ---- Commandes ---- */
@@ -1606,10 +1588,9 @@ function saveCoupon(fm){
 function promoKeys(){ return SERIES.filter(s=>AD.sel[s.k]).map(s=>s.k); }
 
 /* ---- Sections d'accueil ---- */
-function admHomeSec(){
+function homeSecRows(){
   const R=[['promo','Promotions'],['manga','Nouveaux mangas'],['manhwa','Nouveaux manhwas'],['novel','Nouveaux novels'],['goods','Nouveaux goodies']];
-  return '<div class="a-top"><div><h1 class="a-h">Sections d\u2019accueil</h1><p class="a-sub">Choisis les rangées affichées sur la page d\u2019accueil de la boutique.</p></div></div>'
-   +'<div class="ap">'+R.map(r=>'<div class="sw-row" style="padding:14px 0;border-bottom:1px solid var(--line)"><div><h3>'+r[1]+'</h3><p>'+(HOMESEC[r[0]]?'Affichée sur l\u2019accueil':'Masquée')+'</p></div><button class="sw" type="button" role="switch" data-a="homesec" data-k="'+r[0]+'" aria-checked="'+(!!HOMESEC[r[0]])+'" aria-label="'+r[1]+'"></button></div>').join('')+'</div>';
+  return R.map(r=>'<div class="sw-row" style="padding:14px 0;border-bottom:1px solid var(--line)"><div><h3>'+r[1]+'</h3><p>'+(HOMESEC[r[0]]?'Affichée sur l\u2019accueil':'Masquée')+'</p></div><button class="sw" type="button" role="switch" data-a="homesec" data-k="'+r[0]+'" aria-checked="'+(!!HOMESEC[r[0]])+'" aria-label="'+r[1]+'"></button></div>').join('');
 }
 /* ---- Prochaines sorties (ancienne section, plus affichée) ---- */
 function admSoon(){
@@ -1646,8 +1627,13 @@ function admSettings(){
     +'<label class="hc-on"><input type="checkbox" data-a="hc-tog" data-i="'+i+'"'+(c.on?' checked':'')+'> Afficher</label>'
     +'<button class="btn soft sm" type="button" data-a="hc-edit" data-i="'+i+'">Modifier</button>'
     +'<button class="btn ghost sm" type="button" data-a="hc-del" data-i="'+i+'">Supprimer</button></div>').join(''):'<p class="a-empty">Aucune catégorie pour l\u2019instant.</p>';
-  return '<div class="a-top"><div><h1 class="a-h">Paramètres</h1><p class="a-sub">Boutique, livraison, sécurité et sauvegarde.</p></div></div><div class="set-grid">'
+  const ciRows=presentTypes().map(x=>'<div class="hc-row"><span class="hc-th">'+(x.img?'<img src="'+esc(cImg(x.img,120))+'" alt="">':'')+'</span>'
+    +'<div class="hc-tx"><b>'+esc(I18N.fr['ty_'+x.ty]||x.ty)+'</b><small>'+(CATIMG[x.ty]?'Image choisie':'Automatique (1re couverture)')+'</small></div>'
+    +'<button class="btn soft sm" type="button" data-a="ci-edit" data-k="'+x.ty+'">Changer l\u2019image</button></div>').join('')||'<p class="a-empty">Aucun produit pour l\u2019instant.</p>';
+  return '<div class="a-top"><div><h1 class="a-h">Paramètres</h1><p class="a-sub">Page d\u2019accueil, boutique, livraison et sécurité.</p></div></div><div class="set-grid">'
    +'<div class="set-duo set-duo-home">'
+   +'<div class="ap"><h2>Rangées de l\u2019accueil</h2><p class="a-sub" style="margin:0 0 6px">Choisis les rangées affichées sur la page d\u2019accueil.</p>'+homeSecRows()+'</div>'
+   +'<div class="ap"><h2>Images des catégories</h2><p class="a-sub" style="margin:0 0 16px">L\u2019image du rond de chaque tuile « Acheter par catégorie ».</p><div class="hc-list">'+ciRows+'</div></div>'
    +'<div class="ap" style="grid-column:1/-1"><h2>Catégories du hero</h2><p class="a-sub" style="margin:0 0 16px">Crée des catégories avec leur image : celles cochées « Afficher » apparaissent sous le bouton du hero (6 au maximum). Un clic ouvre le catalogue filtré sur la catégorie liée.</p>'
    +'<div class="hc-list">'+hcRows+'</div><button class="btn" type="button" data-a="hc-new" style="margin-top:14px"'+(HEROCATS.length>=12?' disabled':'')+'>Ajouter une catégorie</button></div>'
     +'</div>'
@@ -1656,19 +1642,18 @@ function admSettings(){
    +fld('st-name','Nom de la boutique','<input id="st-name" name="sname" value="'+esc(STORE.name)+'">')
    +fld('st-wa','Numéro WhatsApp','<input id="st-wa" name="swa" inputmode="numeric" value="'+esc(STORE.whatsapp)+'">','Format international sans « + » (ex : 213550000000). Reçoit les commandes.')
     +fld('st-ig','Lien Instagram','<input id="st-ig" name="sig" type="url" value="'+esc(STORE.instagram)+'">')
-    +fld('st-api','URL du backend (API)','<input id="st-api" name="sapi" type="url" inputmode="url" placeholder="https://mon-backend.exemple.com" value="'+esc(API_BASE)+'">','Adresse qui reçoit les commandes et envoie la notification Telegram. Laisse vide si la boutique et le backend sont sur le même domaine.')
    +feesInfo()
    +'<div class="fgrid">'+fld('st-home','Domicile – tarif de secours (DA)','<input id="st-home" name="shome" type="number" min="0" step="50" value="'+SHIP.home+'">')+fld('st-desk','Point relais – tarif de secours (DA)','<input id="st-desk" name="sdesk" type="number" min="0" step="50" value="'+SHIP.stopdesk+'">')+'</div>'
    +'<p class="err" id="stf-e" role="alert" hidden></p><button class="btn" type="submit">Enregistrer</button></form>'
+   +'<div class="ap"><h2>Transporteurs (colis)</h2><p class="a-sub" style="margin:0 0 6px">Yalidine, ZR Express et Anderson Delivery : crée les colis et suis-les depuis la fiche d\u2019une commande. Les clés API se mettent dans le fichier .env du serveur, jamais ici.</p>'+carrRows()+'</div>'
+   +'</div>'
+   +'<div class="set-duo">'
    +'<form class="ap" id="pwf" novalidate><h2>Mot de passe admin</h2>'
    +fld('pw-c','Mot de passe actuel','<input id="pw-c" name="cp" type="password" autocomplete="current-password">')
    +fld('pw-n','Nouveau mot de passe','<input id="pw-n" name="np" type="password" autocomplete="new-password">','4 caractères minimum.')
    +fld('pw-n2','Confirmer','<input id="pw-n2" name="np2" type="password" autocomplete="new-password">')
    +'<p class="err" id="pwf-e" role="alert" hidden></p><button class="btn" type="submit">Changer le mot de passe</button><p class="hint" style="margin-top:12px">Ce mot de passe protège seulement l\u2019accès depuis ce navigateur : ce n\u2019est pas une sécurité serveur.</p></form>'
-   +'</div>'
-   +'<div class="set-duo">'
-   +'<div class="ap"><h2>Sauvegarde des données</h2><p class="a-sub" style="margin:0 0 16px">Les données sont enregistrées dans ce navigateur. Exporte-les pour les garder ou les déplacer.</p><div class="a-acts"><button class="btn soft" type="button" data-a="export">Exporter (JSON)</button><label class="btn soft" for="imp">Importer</label><input class="sr" id="imp" type="file" accept="application/json,.json" data-a-import><button class="btn danger" type="button" data-a="reset">Réinitialiser le catalogue</button></div></div>'
-    +'<div class="ap"><h2>Transporteurs (colis)</h2><p class="a-sub" style="margin:0 0 6px">Yalidine, ZR Express et Anderson Delivery : crée les colis et suis-les depuis la fiche d\u2019une commande. Les clés API se mettent dans le fichier .env du serveur, jamais ici.</p>'+carrRows()+'</div>'
+   +'<div class="ap"><h2>Sauvegarde</h2><p class="a-sub" style="margin:0 0 16px">Télécharge une copie du catalogue pour la garder, ou remets une copie enregistrée.</p><div class="a-acts"><button class="btn soft" type="button" data-a="export">Exporter (JSON)</button><label class="btn soft" for="imp">Importer</label><input class="sr" id="imp" type="file" accept="application/json,.json" data-a-import></div></div>'
    +'</div></div>';
 }
 function carrRows(){
@@ -1683,18 +1668,14 @@ function carrRows(){
 function saveSettings(fm){
   const g=n=>String(fm.elements.namedItem(n).value).trim(), e=$('#stf-e');
   const wa=g('swa').replace(/\D/g,''), home=parseInt(g('shome'),10), desk=parseInt(g('sdesk'),10);
-  const api=g('sapi').replace(/\/+$/,'');
   let m='';
   if(g('sname').length<2) m='Le nom de la boutique est obligatoire.';
   else if(wa.length<9||wa.length>15) m='Numéro WhatsApp invalide (9 à 15 chiffres, sans « + »).';
   else if(g('sig')&&!/^https?:\/\//i.test(g('sig'))) m='Le lien Instagram doit commencer par https://';
-  else if(api&&!/^https?:\/\/.+/i.test(api)) m='L\u2019URL du backend doit commencer par http:// ou https://';
   else if(!(home>=0)||!(desk>=0)) m='Les tarifs de livraison doivent être des nombres.';
   if(m){ e.textContent=m; e.hidden=false; return; }
   e.hidden=true;
   STORE.name=g('sname'); STORE.whatsapp=wa; STORE.instagram=g('sig'); SHIP.home=home; SHIP.stopdesk=desk;
-  API_BASE=api;
-  try{ if(api) localStorage.setItem('rs_api_base',api); else localStorage.removeItem('rs_api_base'); }catch(x){}
   ordSynced=false;
   if(persist()){ applyLang(); renderFoot(); render(); toast('Paramètres enregistrés'); pushSettings({store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk}}).catch(syncFail); }
 }
@@ -1707,6 +1688,18 @@ function hcForm(i){
    +imgField('img','Image','Carrée de préférence : elle s\u2019affiche dans un rond.',c.img||'')
    +'<label class="hc-on" style="margin:4px 0 14px"><input type="checkbox" name="on"'+(c.on?' checked':'')+'> Afficher dans le hero</label>'
    +'<div class="am-act"><button class="btn ghost sm" type="button" data-a="am-x">Annuler</button><button class="btn sm" type="submit">Enregistrer</button></div></form>');
+}
+function ciForm(ty){
+  amOpen('<form id="cif" data-k="'+ty+'" novalidate><h2 class="am-h">Image : '+esc(I18N.fr['ty_'+ty]||ty)+'</h2>'
+   +imgField('img','Image du rond','Carrée de préférence. Retire l\u2019image pour revenir à la 1re couverture automatiquement.',CATIMG[ty]||'')
+   +'<div class="am-act"><button class="btn ghost sm" type="button" data-a="am-x">Annuler</button><button class="btn sm" type="submit">Enregistrer</button></div></form>');
+}
+function saveCatImg(fm){
+  const v=String(fm.elements.namedItem('img').value).trim(), ty=fm.dataset.k;
+  if(v&&!/^(https?:\/\/|\/)/i.test(v)){ toast('Image non enregistrée : téléverse-la à nouveau ou colle un lien https://'); return; }
+  if(v) CATIMG[ty]=v; else delete CATIMG[ty];
+  persist(); amClose(); render(); toast('Image enregistrée');
+  pushSettings({catimg:CATIMG}).catch(syncFail);
 }
 function pushHeroCats(){ return pushSettings({herocats:HEROCATS}); }
 function saveHeroCat(fm){
@@ -1813,6 +1806,7 @@ document.addEventListener('click',e=>{
       .catch(x=>{ b.disabled=false; toast((x&&x.body&&x.body.error)||'Transporteur injoignable'); });
     return;
   }
+  if(a==='ci-edit'){ ciForm(k); return; }
   if(a==='hc-new'){ hcForm(-1); return; }
   if(a==='hc-edit'){ hcForm(+b.dataset.i); return; }
   if(a==='hc-tog'){ const c=HEROCATS[+b.dataset.i]; if(c){ c.on=b.checked; persist(); toast(c.on?'Affichée dans le hero':'Masquée du hero'); pushHeroCats().catch(syncFail); } return; }
@@ -1893,20 +1887,10 @@ document.addEventListener('click',e=>{
     download('ray-store-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk},orders},null,2),'application/json');
     toast('Sauvegarde téléchargée'); return;
   }
-  if(a==='reset'){
-    amConfirm('Réinitialiser le catalogue ?','Les séries, sorties, tarifs et infos de la boutique reviennent aux valeurs d\u2019origine. Les commandes sont conservées.','Réinitialiser',()=>{
-      SERIES=JSON.parse(JSON.stringify(DEF.series)); SERIES.forEach(normSeries); SOON=JSON.parse(JSON.stringify(DEF.soon));
-      Object.assign(STORE,DEF.store); Object.assign(SHIP,DEF.ship); Object.assign(HOMESEC,DEF.homesec); AD.sel={};
-      persist(); rebuild(); applyLang(); renderFoot(); render(); toast('Catalogue réinitialisé');
-      pushStoreAll().catch(syncFail);
-    });
-    return;
-  }
 });
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id&&(el.id.indexOf('hero-')===0||el.id.indexOf('col-')===0)){ const it=el.value?byId(el.value):null; const row=el.closest('.imgrow'); const box=row&&row.querySelector('.imgprev'); if(box) box.innerHTML=it?itemCover(it):'<span>Aucune</span>'; return; }
-  if(el.dataset.a==='movf'){ MOV_K=el.value||''; MOV=null; render(); return; }
   if(el.dataset.a==='ptype'){ AD.ptype=el.value||'all'; render(); return; }
   if(el.dataset.aStatus){ const o=orders.find(x=>x.id===el.dataset.aStatus); if(o){ o.status=el.value; saveOrders(); render(); toast('Statut mis à jour'); if(o._srvId){ apiReq('/api/orders/'+encodeURIComponent(o._srvId)+'/status',{method:'PATCH',auth:true,body:{status:o.status,notes:o.notes||''}}).catch(()=>toast('Statut non synchronisé avec le serveur')); } } return; }
   if(el.dataset.aSel!==undefined){ AD.sel[el.dataset.aSel]=el.checked; return; }
@@ -1965,6 +1949,7 @@ document.addEventListener('submit',e=>{
   else if(f.id==='soonf'){ e.preventDefault(); saveSoon(f); }
   else if(f.id==='stf'){ e.preventDefault(); saveSettings(f); }
   else if(f.id==='hcf'){ e.preventDefault(); saveHeroCat(f); }
+  else if(f.id==='cif'){ e.preventDefault(); saveCatImg(f); }
   else if(f.id==='oef'){ e.preventDefault(); saveOrdEdit(f); }
   else if(f.id==='cpf'){ e.preventDefault(); saveCoupon(f); }
   else if(f.id==='blf'){
@@ -2003,7 +1988,7 @@ function go(raw){ forcedRaw=raw; try{ location.hash='#'+raw; }catch(e){} sync();
 window.addEventListener('hashchange',()=>{ forcedRaw=null; sync(); });
 window.addEventListener('popstate',()=>{ forcedRaw=null; sync(); });
 const SPA_ROUTES=['/','/catalogue','/cart','/checkout','/favorites','/shipping'];
-const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/promos','/admin/soon','/admin/orders','/admin/movements','/admin/settings','/admin/clients'];
+const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/promos','/admin/soon','/admin/orders','/admin/settings','/admin/clients'];
 function isKnownRoute(p){
   if(SPA_ROUTES.indexOf(p)>=0||ADMIN_ROUTES.indexOf(p)>=0) return true;
   if(p.indexOf('/admin/edit/')===0&&p.length>12) return true;
