@@ -659,7 +659,7 @@ const presentTypes=()=>TYPES.map(ty=>{ const l=ITEMS.filter(i=>i.s.type===ty), w
 function catTiles(){
   const tys=presentTypes(); if(!tys.length) return '';
   return '<section class="sec"><div class="sec-in pad w-lg"><div class="sh-c"><h2 class="sec-h">'+t('cat_h')+SPARK+'</h2><p class="sec-sub">'+t('cat_sub2')+'</p></div><div class="ctiles">'
-    +tys.map(x=>'<button class="ctile" type="button" data-hft="'+x.ty+'"><span class="ct-img">'+(x.img?'<img src="'+esc(cImg(x.img,240))+'" alt="" loading="lazy" decoding="async">':(GI[x.ty]||IC.book))+'</span><b>'+esc(t('ty_'+x.ty))+'</b><small>'+t(x.n===1?'n_prod1':'n_prod',{n:x.n})+'</small></button>').join('')
+    +tys.map(x=>'<button class="ctile" type="button" data-hft="'+x.ty+'"><span class="ct-img'+(GOODS.includes(x.ty)?' ct-fit':'')+'">'+(x.img?'<img src="'+esc(cImg(x.img,240))+'" alt="" loading="lazy" decoding="async">':(GI[x.ty]||IC.book))+'</span><b>'+esc(t('ty_'+x.ty))+'</b><small>'+t(x.n===1?'n_prod1':'n_prod',{n:x.n})+'</small></button>').join('')
     +'</div></div></section>';
 }
 /* Tous les produits, directement sur l'accueil : pastilles de catégories, recherche, prix, tri. */
