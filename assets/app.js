@@ -1131,6 +1131,8 @@ const ICA={
   user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   ticket:'<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
   cog:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+  trash:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>',
   dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
   box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
   tag:'<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>',
@@ -1299,7 +1301,7 @@ function ordTable(list,full){
    +list.map(o=>'<tr><td><b class="mono">'+esc(o.id)+'</b></td><td>'+esc(fdate(o.date))+'</td><td>'+esc(o.name)+'<br><small class="mut">'+esc(o.phone)+'</small></td><td>'+esc(o.wil)+'</td><td><b>'+fmtA(o.total)+'</b></td>'
     +'<td>'+(full?'<select class="sel sm" data-a-status="'+esc(o.id)+'" aria-label="Statut de '+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select>':'<span class="st '+esc(o.status)+'">'+esc(STAT[o.status]||o.status)+'</span>')+'</td>'
     +'<td><div class="acts"><button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>'
-    +(full?'<a class="btn soft sm" href="https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id)+'" target="_blank" rel="noopener">WhatsApp</a><button class="btn danger sm" type="button" data-a="odel" data-id="'+esc(o.id)+'">Supprimer</button>':'')
+    +(full?'<a class="btn soft sm" href="https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id)+'" target="_blank" rel="noopener">WhatsApp</a><button class="btn danger sm ib" type="button" data-a="odel" data-id="'+esc(o.id)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button>':'')
     +'</div></td></tr>').join('')+'</tbody></table></div>';
 }
 function admOrders(){
@@ -1430,7 +1432,7 @@ function prodRows(){
     +'<td data-l="Prix">'+(s.old?'<s>'+fmtA(s.old)+'</s><br>':'')+'<b>'+fmtA(s.price)+'</b></td><td data-l="Volumes">'+s.vols.length+' <small class="mut">('+esc(volsTxt(s.vols))+')</small></td>'
     +'<td data-l="Stock">'+(s.stock>0?'<b>'+s.stock+'</b>':'<span class="st" style="color:#c0392b">Épuisé</span>')+'</td>'
     +'<td class="pf"><button class="rb s fv" type="button" data-a="feat" data-k="'+esc(s.k)+'" aria-pressed="'+(!!s.feat)+'" aria-label="Mettre en avant : '+esc(s.name)+'">'+ICA.star+'</button></td>'
-    +'<td class="pa"><div class="acts"><a class="btn soft sm" href="#/admin/edit/'+esc(s.k)+'">Modifier</a><button class="btn soft sm" type="button" data-a="dup" data-k="'+esc(s.k)+'">Dupliquer</button><button class="btn danger sm" type="button" data-a="del" data-k="'+esc(s.k)+'">Supprimer</button></div></td></tr>').join('');
+    +'<td class="pa"><div class="acts"><a class="btn soft sm" href="#/admin/edit/'+esc(s.k)+'">Modifier</a><button class="btn soft sm ib" type="button" data-a="dup" data-k="'+esc(s.k)+'" aria-label="Dupliquer" title="Dupliquer"><span class="ic">'+ICA.copy+'</span></button><button class="btn danger sm ib" type="button" data-a="del" data-k="'+esc(s.k)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button></div></td></tr>').join('');
 }
 function admProducts(){
   return '<div class="a-top"><div><h1 class="a-h">Produits</h1><p class="a-sub">Séries et volumes affichés dans la boutique.</p></div><div class="a-acts"><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a></div></div>'
@@ -1565,7 +1567,7 @@ function couponsBlock(){
   const l=PRIV&&!PRIV.err?PRIV.coupons:[];
   const body=PRIV===null?'<p class="a-empty">Chargement…</p>':PRIV.err?'<p class="a-empty">Codes promo indisponibles (serveur injoignable).</p>'
     :(l.length?'<div class="hc-list">'+l.map((c,i)=>'<div class="hc-row"><div class="hc-tx"><b class="mono">'+esc(c.code)+'</b><small>'+(c.type==='pct'?'-'+c.value+'\u00a0%':'-'+fmtA(c.value))+(c.min?' \u00b7 dès '+fmtA(c.min):'')+' \u00b7 utilisé '+(c.uses||0)+(c.max?' / '+c.max:'')+' fois</small></div><label class="hc-on"><input type="checkbox" data-a="cp-tog" data-i="'+i+'"'+(c.on?' checked':'')+'> Actif</label><button class="btn soft sm" type="button" data-a="cp-edit" data-i="'+i+'">Modifier</button><button class="btn ghost sm" type="button" data-a="cp-del" data-i="'+i+'">Supprimer</button></div>').join('')+'</div>':'<p class="a-empty">Aucun code promo pour l\u2019instant.</p>')
-      +'<button class="btn" type="button" data-a="cp-new" style="margin-top:14px">Créer un code</button>';
+;
   return '<div class="ap"><h2>Tes codes</h2><p class="a-sub" style="margin:0 0 14px">Le client saisit le code au moment de commander. La réduction porte sur les articles, pas sur la livraison.</p>'+body+'</div>';
 }
 function cpForm(i){
