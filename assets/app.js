@@ -896,12 +896,11 @@ function viewCheckout(ok){
    +'<aside class="panel sumb">'
      +'<h2>'+t('co_order')+'</h2>'
      +lines
-     +'<div class="cp-box"><label for="f-cp">'+t('cp_label')+'</label><div class="cp-row"><input id="f-cp" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(coupon?coupon.code:'')+'"'+(coupon?' readonly':'')+' aria-describedby="e-cp"><button class="btn soft sm" type="button" data-cp>'+t(coupon?'cp_remove':'cp_apply')+'</button></div><p class="err" id="e-cp" role="alert" hidden></p></div>'
+     +'<div class="cp-box"><label for="f-cp">'+t('cp_label')+'</label><div class="cp-row"><input id="f-cp" placeholder="RAY10" autocomplete="off" autocapitalize="characters" spellcheck="false" value="'+esc(coupon?coupon.code:'')+'"'+(coupon?' readonly':'')+' aria-describedby="e-cp"><button class="btn soft sm" type="button" data-cp>'+t(coupon?'cp_remove':'cp_apply')+'</button></div><p class="err" id="e-cp" role="alert" hidden></p></div>'
      +'<div class="trow" style="margin-top:14px"><span>'+t('co_sub')+'</span><b>'+fmt(cartSum())+'</b></div>'
      +'<div class="trow" id="ckDiscRow"'+(cpDisc()?'':' hidden')+'><span>'+t('cp_disc')+(coupon?' ('+esc(coupon.code)+')':'')+'</span><b id="ckDisc">-'+fmt(cpDisc())+'</b></div>'
      +'<div class="trow"><span>'+t('ship_cost')+'</span><b id="ckShip">'+fmt(shipCost())+'</b></div>'
      +'<div class="trow big"><span>'+t('total')+'</span><b id="ckTot">'+fmt(ckTotal())+'</b></div>'
-      +'<label class="co-rem"><input type="checkbox" id="f-rem"'+(hasSavedForm()?' checked':'')+'><span>'+t('co_remember')+'</span></label>'
       +(TS_SITE?'<div class="co-ts" style="margin:14px 0 6px"><p style="font-size:13px;margin:0 0 8px">'+t('co_captcha')+'</p><div id="cf-ts" style="min-height:66px"></div><p class="err" id="cf-ts-err" hidden></p></div>':'')
       +'<button class="btn block" type="submit" form="order">'+t('confirm')+'</button>'
    +'</aside>'
@@ -948,7 +947,7 @@ async function submitOrder(){
   if(!(a&&b&&c&&d&&e)){ $(!a?'#f-name':!b?'#f-phone':!c?'#f-wil':!d?'#f-com':'#f-addr').focus(); return; }
   const tsTok=tsToken();
   if(TS_SITE&&!tsTok){ tsError(t('co_captcha')); resetTurnstile(); return; }
-  try{ if($('#f-rem').checked) localStorage.setItem('rs_checkout_form',JSON.stringify({name:form.name,phone:form.phone,wil:wilaya,com:com,addr:form.addr})); else localStorage.removeItem('rs_checkout_form'); }catch(x){}
+  try{ if($('#f-rem')&&$('#f-rem').checked) localStorage.setItem('rs_checkout_form',JSON.stringify({name:form.name,phone:form.phone,wil:wilaya,com:com,addr:form.addr})); else localStorage.removeItem('rs_checkout_form'); }catch(x){}
 
   const ref='CMD-'+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,4).toUpperCase();
   const lines=Object.keys(cart).map(id=>{ const it=byId(id); return {id,k:it.s.k,title:itemTitle(it),qty:cart[id],price:it.price,img:it.s.img||'',style:it.s.style,a:it.s.a,b:it.s.b,vol:it.vol,short:it.s.short||it.s.name,author:it.s.author||''}; });
