@@ -5,7 +5,7 @@
    - Assets statiques (/p/, icônes, logo, polices) : stale-while-revalidate.
    - Mutations et appels authentifiés (Authorization) : jamais interceptés ni mis en cache. */
 
-const VERSION = 'raystore-pwa-v7';
+const VERSION = 'raystore-pwa-v58';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const API_CACHE = VERSION + '-api';
@@ -92,18 +92,22 @@ async function staleWhileRevalidate(request, cacheName) {
   return cached || (await network) || Response.error();
 }
 
-/* Assets versionnés (?v=...) : on ignore la query pour retrouver la copie
-   mise en cache (install ou passage précédent), même après un changement de
-   version. Le réseau met ensuite à jour la copie en arrière-plan. */
+/* Assets versionnés (?v=...) : la copie en cache n'est servie que si c'est la
+   même version (query comprise). Nouvelle version : réseau d'abord, sinon le
+   site afficherait l'ancien design après une mise en ligne. L'ancienne copie
+   (query ignorée) ne sert qu'en secours hors ligne. */
 async function assetHandler(request) {
-  const cached = await caches.match(request, { ignoreSearch: true });
-  const network = fetch(request).then((res) => {
+  const exact = await caches.match(request);
+  if (exact) return exact;
+  try {
+    const res = await fetch(request);
     if (cacheable(res)) {
       caches.open(RUNTIME_CACHE).then((c) => putSafe(c, request, res.clone())).catch(() => {});
     }
     return res;
-  }).catch(() => null);
-  return cached || (await network) || Response.error();
+  } catch (e) {
+    return (await caches.match(request, { ignoreSearch: true })) || Response.error();
+  }
 }
 
 async function navigationHandler(event) {

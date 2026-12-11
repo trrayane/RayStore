@@ -47,6 +47,7 @@ function buildText(o) {
   });
   parts.push('');
   parts.push(`\u2796 Sous-total : ${fmt(o.subTotal)}`);
+  if (o.discount) parts.push(`\ud83c\udff7\ufe0f Code ${o.promo || ''} : -${fmt(o.discount)}`);
   parts.push(`\ud83d\ude9a Livraison : ${fmt(o.shipCost)}`);
   parts.push(`\ud83d\udcb0 <b>TOTAL : ${fmt(o.total)}</b>`);
   return parts.join('\n');

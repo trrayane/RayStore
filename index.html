@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#f5efeb">
+<meta name="theme-color" content="#F4F1EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="RayStore">
@@ -36,14 +36,15 @@
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 <link rel="dns-prefetch" href="https://res.cloudinary.com">
 <link rel="stylesheet" href="/assets/fonts.css?v=1">
-<link rel="stylesheet" href="/assets/app.css?v=5">
+<link rel="stylesheet" href="/assets/app.css?v=53">
 </head>
 <body>
 
 <header class="hdr" id="hdr">
   <div class="hdr-in pad">
+    <button class="rb burger" id="btnMenu" type="button" aria-expanded="false" aria-controls="nav" data-i18n-aria="a_menu"><span class="bg" aria-hidden="true"><i></i><i></i><i></i></span></button>
     <a class="logo" href="#/" aria-label="raystore">
-      <img src="/logo.png" alt="" width="72" height="72">
+      <img src="/p/logo-mascot.webp" alt="" width="72" height="72">
       <span class="logo-t">raystore</span>
     </a>
     <nav class="nav" id="nav" data-i18n-aria="a_menu">
@@ -58,7 +59,6 @@
       <a class="rb" href="#/favorites" data-i18n-aria="a_fav"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9.5C1.5 8.3 3.5 5 6.7 5c2 0 3.5 1 5.3 2.9C13.8 6 15.3 5 17.3 5c3.2 0 5.2 3.3 4 6.5C19.5 16.4 12 21 12 21z"/></svg></a>
       <a class="rb" href="#/cart" data-i18n-aria="a_cart"><svg viewBox="0 0 24 24"><path d="M3 4h2.4l2.1 10.5h10.2l1.9-7.8H6.1"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><span class="badge" id="cartN" hidden>0</span></a>
       <button class="pill" id="btnLang" type="button"></button>
-      <button class="rb burger" id="btnMenu" type="button" aria-expanded="false" aria-controls="nav" data-i18n-aria="a_menu"><span class="bg" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div>
   </div>
 </header>
@@ -86,7 +86,7 @@
   </div>
 </div>
 
-<script src="/assets/app.js?v=6" defer></script>
+<script src="/assets/app.js?v=36" defer></script>
 
 </body>
 </html>
