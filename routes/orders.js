@@ -9,6 +9,7 @@ const carriers = require('../carriers');
 const { rateLimit } = require('../middleware/ratelimit');
 const { computeShipCost } = require('../shipping');
 const rules = require('../shop_rules');
+const { waitUntil } = require('@vercel/functions');
 
 const router = express.Router();
 
@@ -321,14 +322,17 @@ router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), 
     } finally {
       client.release();
     }
-    await Promise.all([
+    /* Les notifications (Telegram, alertes de stock) partent après la réponse :
+       le client voit sa commande confirmée tout de suite. waitUntil garde la
+       fonction Vercel en vie jusqu'à la fin de l'envoi. */
+    waitUntil(Promise.all([
       notifyNewOrder({
         ref, name, phone, wilaya: String(wilaya), com: String(com||''), addr: addr||'',
         notes: String(notes||''), shipMethod, shipCost: sc, subTotal: st, discount: disc, promo: pcode, total: tt,
         lines: finalLines, created: new Date().toISOString()
       }).catch((e) => console.error('[telegram] :', e && e.message)),
-      checkStockAlerts([...need.keys()])
-    ]);
+      checkStockAlerts([...need.keys()]).catch((e) => console.error('[stock-alert] :', e && e.message))
+    ]));
     return res.status(201).json({ success: true, id, ref, wa_url: wa, subTotal: st, shipCost: sc, discount: disc, total: tt });
   } catch (err) {
     console.error('[orders]', err && err.message);
