@@ -103,7 +103,7 @@ fr:{
   cp_label:'Code promo', cp_apply:'Appliquer', cp_remove:'Retirer', cp_disc:'Réduction', cp_ok:'Code promo appliqué', cp_bad:'Code promo invalide', sh_look:'Le prix pour ta wilaya',
   co_title:'Commande', co_back:'Retour au panier', co_fin:'Finaliser la commande', co_info:'Informations de livraison', co_order:'Votre commande', co_sub:'Sous-total', co_notes:'Notes (facultatif)', co_remember:'Se souvenir de mes informations pour la prochaine fois', co_captcha:'Vérifie le captcha pour continuer.', f_name:'Nom complet', f_phone:'Téléphone', f_wilaya:'Wilaya', f_com:'Commune', f_addr:'Adresse complète', f_notes_ph:'Ex : Appeler avant de livrer…', ship_method:'Type de livraison', ship_cost:'Livraison', total:'Total', confirm:'Confirmer la commande',
   err_name:'Entre ton nom complet.', err_phone:'Numéro invalide : 10 chiffres, il commence par 05, 06 ou 07.', err_wilaya:'Choisis ta wilaya.', err_com:'Indique ta commune.', err_addr:'Indique ton adresse complète.',
-  ok_t:'Commande passée !', ok_d:'Merci ! Ta commande a bien été enregistrée. On t\u2019appelle très vite pour confirmer la livraison.', ok_btn:'OK', ok_home:'Retour à la boutique', choose_wilaya:'Choisis ta wilaya',
+  ok_t:'Commande passée !', ok_d:'Merci ! Ta commande a bien été enregistrée. On t\u2019appelle très vite pour confirmer la livraison.', ok_btn:'OK', ok_home:'Retour à la boutique', choose_wilaya:'Choisis ta wilaya', choose_com:'Choisis ta commune',
   oos:'Épuisé', oos_msg:'Stock épuisé — commande impossible', stock_msg:'Stock disponible : {n}', stock_lbl:'Disponibilité', in_stock:'En stock ({n})',
   m_title:'Nouvelle commande', m_name:'Nom', m_phone:'Téléphone', m_wilaya:'Wilaya', m_addr:'Adresse', m_ship:'Livraison', m_prod:'Produits', m_total:'Total',
   fav_title:'Favoris', fav_sub:'Volumes enregistrés pour plus tard ({n})', fav_empty:'Aucun favori pour l\u2019instant', fav_empty_d:'Parcours le catalogue et enregistre les volumes que tu veux retrouver.', browse_manga:'Voir les mangas',
@@ -142,7 +142,7 @@ ar:{
   cp_label:'رمز التخفيض', cp_apply:'تطبيق', cp_remove:'إزالة', cp_disc:'التخفيض', cp_ok:'تم تطبيق رمز التخفيض', cp_bad:'رمز التخفيض غير صالح', sh_look:'سعر التوصيل إلى ولايتك',
   co_title:'إتمام الطلب', co_back:'العودة إلى السلة', co_fin:'إتمام الطلب', co_info:'معلومات التوصيل', co_order:'طلبك', co_sub:'المجموع الفرعي', co_notes:'ملاحظات (اختياري)', co_remember:'تذكّر بمعلوماتي على هذا الجهاز', co_captcha:'أكّد أنك لست روبوتاً للمتابعة.', f_name:'الاسم الكامل', f_phone:'الهاتف', f_wilaya:'الولاية', f_com:'البلدية', f_addr:'العنوان الكامل', f_notes_ph:'مثال: اتصل بي قبل التسليم…', ship_method:'طريقة التوصيل', ship_cost:'التوصيل', total:'المجموع', confirm:'تأكيد الطلب',
   err_name:'أدخل اسمك الكامل.', err_phone:'رقم غير صحيح: 10 أرقام تبدأ بـ 05 أو 06 أو 07.', err_wilaya:'اختر ولايتك.', err_com:'أدخل بلديتك.', err_addr:'أدخل عنوانك الكامل.',
-  ok_t:'تم تأكيد الطلب', ok_d:'شكراً! تم تسجيل طلبك بنجاح. سنتصل بك قريباً لتأكيد التوصيل.', ok_btn:'حسناً', ok_home:'العودة إلى المتجر', choose_wilaya:'اختر ولايتك',
+  ok_t:'تم تأكيد الطلب', ok_d:'شكراً! تم تسجيل طلبك بنجاح. سنتصل بك قريباً لتأكيد التوصيل.', ok_btn:'حسناً', ok_home:'العودة إلى المتجر', choose_wilaya:'اختر ولايتك', choose_com:'اختر بلديتك',
   oos:'نفذ المخزون', oos_msg:'الكمية نفدت — لا يمكن الطلب', stock_msg:'المخزون المتوفر : {n}', stock_lbl:'التوفر', in_stock:'متوفر ({n})',
   m_title:'طلب جديد', m_name:'الاسم', m_phone:'الهاتف', m_wilaya:'الولاية', m_addr:'العنوان', m_ship:'التوصيل', m_prod:'المنتجات', m_total:'المجموع',
   fav_title:'المفضلة', fav_sub:'مجلدات حفظتها لوقت لاحق ({n})', fav_empty:'لا توجد مفضلات بعد', fav_empty_d:'تصفّح الكتالوج واحفظ المجلدات التي تريد العودة إليها.', browse_manga:'تصفّح المانجا',
@@ -854,6 +854,20 @@ function viewProduct(id){
 }
 
 /* ---- Panier ---- */
+/* Communes de la wilaya (liste d'Anderson) : un menu comme pour la wilaya, sinon saisie libre. */
+const COMS={};
+function comField(list){
+  if(list&&list.length) return '<select id="f-com" autocomplete="address-level2" aria-describedby="e-com"><option value="">'+t('choose_com')+'</option>'+list.map(c=>'<option'+(c===form.com?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>';
+  return '<input id="f-com" autocomplete="address-level2" placeholder="Ex : El Harrach" value="'+esc(form.com||'')+'" aria-describedby="e-com">';
+}
+function loadCom(w){
+  const box=()=>{ const b=$('#com-box'), sel=$('#f-wil'); if(b&&sel&&sel.value===String(w)) b.innerHTML=comField(COMS[w]); };
+  if(!w) return;
+  if(COMS[w]){ box(); return; }
+  apiReq('/api/orders/communes?w='+encodeURIComponent(w),{timeout:12000})
+    .then(l=>{ COMS[w]=Array.isArray(l)?l:[]; box(); })
+    .catch(()=>{ COMS[w]=[]; box(); });
+}
 const wilOpts=sel=>'<option value="">'+t('choose_wilaya')+'</option>'+WILAYAS.map((w,i)=>'<option value="'+(i+1)+'"'+(String(i+1)===String(sel)?' selected':'')+'>'+(i+1)+' - '+esc(w)+'</option>').join('');
 function viewCart(){
   const ids=Object.keys(cart);
@@ -885,7 +899,7 @@ function viewCheckout(ok){
      +'<div class="fld"><label for="f-phone">'+t('f_phone')+' <span class="req">*</span></label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex : 0550123456" value="'+esc(form.phone)+'" aria-describedby="e-phone"><p class="err" id="e-phone" hidden></p></div>'
      +'<div class="co-2">'
        +'<div class="fld"><label for="f-wil">'+t('f_wilaya')+' <span class="req">*</span></label><select id="f-wil" aria-describedby="e-wil">'+wilOpts(wilaya)+'</select><p class="err" id="e-wil" hidden></p></div>'
-       +'<div class="fld"><label for="f-com">'+t('f_com')+' <span class="req">*</span></label><input id="f-com" autocomplete="address-level2" placeholder="Ex : El Harrach" value="'+esc(form.com)+'" aria-describedby="e-com"><p class="err" id="e-com" hidden></p></div>'
+       +'<div class="fld"><label for="f-com">'+t('f_com')+' <span class="req">*</span></label><span id="com-box">'+comField(COMS[wilaya])+'</span><p class="err" id="e-com" hidden></p></div>'
      +'</div>'
       +'<fieldset><legend class="co-legend">'+t('ship_method')+'</legend>'
         +'<div class="ship-cards">'
@@ -1267,7 +1281,7 @@ function admView(p){
 function lowStock(){
   const l=SERIES.filter(s=>(+s.stock||0)<=2).sort((a,b)=>(+a.stock||0)-(+b.stock||0));
   return '<div class="ap"><h2>À réapprovisionner'+(l.length?' <span class="mono mut">'+l.length+'</span>':'')+'</h2>'
-   +(l.length?'<div class="hc-list">'+l.slice(0,10).map(s=>'<a class="hc-row low-r" href="#/admin/edit/'+esc(s.k)+'">'+serThumb(s)+'<div class="hc-tx"><b>'+esc(s.name)+'</b><small>'+((+s.stock||0)<=0?'Plus aucun exemplaire':'Plus que '+s.stock+' en stock')+'</small></div><span class="st '+((+s.stock||0)<=0?'cancelled':'returned')+'">'+((+s.stock||0)<=0?'Épuisé':'Stock bas')+'</span></a>').join('')+'</div>'+(l.length>10?'<a class="lnk" href="#/admin/products" style="display:inline-block;margin-top:10px">Voir les '+l.length+' produits</a>':'')
+   +(l.length?'<div class="hc-list low-g">'+l.slice(0,9).map(s=>'<a class="hc-row low-r" href="#/admin/edit/'+esc(s.k)+'">'+serThumb(s)+'<div class="hc-tx"><b>'+esc(s.name)+'</b><small>'+((+s.stock||0)<=0?'Plus aucun exemplaire':'Plus que '+s.stock+' en stock')+'</small></div><span class="st '+((+s.stock||0)<=0?'cancelled':'returned')+'">'+((+s.stock||0)<=0?'Épuisé':'Stock bas')+'</span></a>').join('')+'</div>'+(l.length>9?'<a class="lnk" href="#/admin/products" style="display:inline-block;margin-top:10px">Voir les '+l.length+' produits</a>':'')
     :'<p class="a-empty">Tout est bien en stock.</p>')+'</div>';
 }
 function admDash(){
@@ -1346,34 +1360,49 @@ function parcelBlock(o){
   } else if(CARR===null){ inner='<p class="a-empty">Chargement…</p>'; }
   else{
     const bs=[];
-    if(CARR.yalidine) bs.push('<button class="btn soft sm" type="button" data-a="px-create" data-id="'+esc(o._srvId)+'" data-c="yalidine">Créer le colis Yalidine</button>');
-    if(CARR.zr) bs.push('<button class="btn soft sm" type="button" data-a="px-create" data-id="'+esc(o._srvId)+'" data-c="zr">Créer le colis ZR Express</button>');
-    if(CARR.anderson) bs.push('<button class="btn soft sm" type="button" data-a="px-create" data-id="'+esc(o._srvId)+'" data-c="anderson">Créer le colis Anderson Delivery</button>');
-    inner=bs.length?'<p class="hint" style="margin:0 0 8px">Colis non créé : le transporteur reçoit adresse, téléphone et montant à encaisser.</p><div class="a-acts">'+bs.join('')+'</div>'
+    if(CARR.yalidine) bs.push('<button class="btn sm" type="button" data-a="px-create" data-id="'+esc(o._srvId)+'" data-c="yalidine">Créer le colis Yalidine</button>');
+    if(CARR.zr) bs.push('<button class="btn sm" type="button" data-a="px-create" data-id="'+esc(o._srvId)+'" data-c="zr">Créer le colis ZR Express</button>');
+    if(CARR.anderson) bs.push('<button class="btn sm" type="button" data-a="px-create" data-id="'+esc(o._srvId)+'" data-c="anderson">Créer le colis Anderson Delivery</button>');
+    inner=bs.length?'<p class="om-hint">Pas encore de colis. Le transporteur reçoit l\u2019adresse, le téléphone et le montant à encaisser.</p><div class="om-create">'+bs.join('')+'</div>'
       :'<p class="a-empty">Aucun transporteur configuré — ajoute les clés API dans .env puis redéploie (voir Paramètres \u2192 Transporteurs).</p>';
   }
   if(PX&&PX.id===o._srvId&&PX.stops&&PX.stops.length){
     inner+='<div class="fld" style="margin-top:12px"><label for="px-stop">Point relais</label><select id="px-stop">'+PX.stops.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</select></div>'
      +'<div class="a-acts" style="margin-top:8px"><button class="btn sm" type="button" data-a="px-go" data-id="'+esc(o._srvId)+'" data-c="'+esc(PX.c)+'">Valider le bureau</button></div>';
   }
-  return '<div class="ap" style="margin:14px 0 0"><h2>Livraison</h2>'+inner+'</div>';
+  return '<section class="om-sec"><h3>Colis</h3>'+inner+'</section>';
 }
 function ordModal(o){
   amO=o._srvId||o.id;
   if(CARR===null&&o._srvId) ensureCarr().then(()=>{ if(amO===(o._srvId||o.id)&&!$('#am').hidden) ordModal(o); });
   if(PRIV===null) ensurePriv().then(()=>{ if(amO===(o._srvId||o.id)&&!$('#am').hidden) ordModal(o); });
-  const cu=custOf(o.phone), bl=isBl(o.phone);
-  const cust='<div class="cust'+(bl||risky(cu)?' warn':'')+'"><p>'+(bl?'<b>Numéro bloqué</b> \u00b7 ':(risky(cu)?'<b>Client à risque</b> \u00b7 ':''))+cu.n+' commande'+(cu.n>1?'s':'')+' \u00b7 '+cu.ok+' livrée'+(cu.ok>1?'s':'')+' \u00b7 '+cu.bad+' annulée'+(cu.bad>1?'s':'')+' ou retournée'+(cu.bad>1?'s':'')+'</p>'
-    +(PRIV&&!PRIV.err?'<button class="btn '+(bl?'soft':'danger')+' sm" type="button" data-a="'+(bl?'bl-del':'bl-add')+'" data-p="'+esc(o.phone)+'">'+(bl?'Débloquer':'Bloquer ce numéro')+'</button>':'')+'</div>';
-  const noteBox=o._srvId?'<div class="fld" style="margin:14px 0 0"><label for="o-note">Note interne <small class="mut">(visible seulement ici)</small></label><textarea id="o-note" rows="2" maxlength="2000" placeholder="Ex : rappeler à 18h, veut aussi le tome 2…">'+esc(o.note||'')+'</textarea><button class="btn soft sm" type="button" data-a="o-note" style="margin-top:8px">Enregistrer la note</button></div>':'';
-  const ths=o.lines.map(l=>{ const it=byId(l.id); return it?itemCover(it):(l.img||l.style?cover({title:l.short||l.title,vol:l.img?null:l.vol,style:l.style,a:l.a,b:l.b,author:l.author,img:l.img}):''); }).filter(Boolean);
-  const hero=ths.length?'<div class="am-thumbs">'+ths.map(th=>'<span class="am-hero">'+th+'</span>').join('')+'</div>':'';
-  amOpen('<h2 class="am-h">Commande '+esc(o.id)+'</h2><span class="st '+esc(o.status)+'">'+esc(STAT[o.status]||o.status)+'</span>'
-   +'<div class="am-info"><dl class="dl" style="margin-top:16px"><dt>Date</dt><dd>'+esc(fdate(o.date))+'</dd><dt>Client</dt><dd>'+esc(o.name)+'</dd><dt>Téléphone</dt><dd>'+esc(o.phone)+'</dd><dt>Wilaya</dt><dd>'+esc(o.wil)+'</dd>'+(o.com?'<dt>Commune</dt><dd>'+esc(o.com)+'</dd>':'')+'<dt>Adresse</dt><dd>'+esc(o.addr||'—')+'</dd><dt>Livraison</dt><dd>'+esc(o.ship==='home'?'À domicile':'Point relais')+' ('+fmtA(o.shipCost)+')</dd>'+(o.notes?'<dt>Note du client</dt><dd>'+esc(o.notes)+'</dd>':'')+'</dl>'+hero+'</div>'+cust
-   +'<div class="am-lines">'+o.lines.map(l=>'<div><span>'+esc(l.title)+' \u00d7'+l.qty+'</span><b>'+fmtA(l.price*l.qty)+'</b></div>').join('')+(o.disc?'<div><span>Code '+esc(o.promo||'promo')+'</span><b>-'+fmtA(o.disc)+'</b></div>':'')+'<div><span>Livraison</span><b>'+fmtA(o.shipCost)+'</b></div><div><b>Total</b><b>'+fmtA(o.total)+'</b></div></div>'
-   +noteBox
-   +parcelBlock(o)
-   +'<div class="am-act">'+(o._srvId?'<button class="btn soft sm" type="button" data-a="o-edit">Modifier</button>':'')+'<button class="btn soft sm" type="button" data-a="o-print">Imprimer le bon</button><a class="btn soft sm" href="https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id)+'" target="_blank" rel="noopener">Écrire sur WhatsApp</a><button class="btn sm" type="button" data-a="am-x">Fermer</button></div>');
+  const cu=custOf(o.phone), bl=isBl(o.phone), pl=(n,w)=>n+' '+w+(n>1?'s':'');
+  const svg=p=>'<span class="ic"><svg viewBox="0 0 24 24">'+p+'</svg></span>';
+  const wa='https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id);
+  const bar='<div class="om-bar">'
+   +'<a class="btn soft sm" href="'+wa+'" target="_blank" rel="noopener">'+svg('<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/>')+'WhatsApp</a>'
+   +'<a class="btn soft sm" href="tel:'+esc(o.phone)+'">'+svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')+'Appeler</a>'
+   +(o._srvId?'<button class="btn soft sm" type="button" data-a="o-edit">'+svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>')+'Modifier</button>':'')
+   +'<button class="btn soft sm" type="button" data-a="o-print">'+svg('<path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/>')+'Imprimer</button></div>';
+  const head='<div class="om-head"><div><h2 class="am-h">Commande '+esc(o.id)+'</h2><p class="om-sub">'+esc(fdate(o.date))+'</p></div>'
+   +'<button class="om-x" type="button" data-a="am-x" aria-label="Fermer">'+svg('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></div>'
+   +'<div class="om-st"><label for="om-st">Statut</label><select id="om-st" class="sel sm" data-a-status="'+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select></div>';
+  const client='<section class="om-sec"><h3>Client</h3><dl class="om-kv">'
+   +'<dt>Nom</dt><dd><b>'+esc(o.name)+'</b></dd>'
+   +'<dt>Téléphone</dt><dd><a class="lnk" href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></dd>'
+   +'<dt>Adresse</dt><dd>'+esc([o.addr,o.com].filter(Boolean).filter((v,k,a)=>a.indexOf(v)===k).join(', ')||'—')+'<br><span class="mut">'+esc(o.wil)+'</span></dd>'
+   +'<dt>Livraison</dt><dd>'+esc(o.ship==='home'?'À domicile':'Point relais')+'</dd>'
+   +(o.notes?'<dt>Message</dt><dd>'+esc(o.notes)+'</dd>':'')+'</dl>'
+   +'<div class="om-hist'+(bl||risky(cu)?' warn':'')+'"><span>'+(bl?'<b>Numéro bloqué</b> · ':(risky(cu)?'<b>Client à risque</b> · ':''))+pl(cu.n,'commande')+' · '+pl(cu.ok,'livrée')+' · '+cu.bad+' annulée'+(cu.bad>1?'s':'')+'/retour</span>'
+   +(PRIV&&!PRIV.err?'<button class="om-link'+(bl?'':' danger')+'" type="button" data-a="'+(bl?'bl-del':'bl-add')+'" data-p="'+esc(o.phone)+'">'+(bl?'Débloquer':'Bloquer ce numéro')+'</button>':'')+'</div></section>';
+  const thumb=l=>{ const it=byId(l.id); return it?itemCover(it):(l.img||l.style?cover({title:l.short||l.title,vol:l.img?null:l.vol,style:l.style,a:l.a,b:l.b,author:l.author,img:l.img}):''); };
+  const items='<section class="om-sec"><h3>Articles</h3><div class="om-lines">'
+   +o.lines.map(l=>'<div class="om-ln"><span class="om-th">'+thumb(l)+'</span><span class="om-t">'+esc(l.title)+'<small>'+l.qty+' × '+fmtA(l.price)+'</small></span><b>'+fmtA(l.price*l.qty)+'</b></div>').join('')
+   +(o.disc?'<div class="om-sum"><span>Code '+esc(o.promo||'promo')+'</span><b>-'+fmtA(o.disc)+'</b></div>':'')
+   +'<div class="om-sum"><span>Livraison</span><b>'+fmtA(o.shipCost)+'</b></div>'
+   +'<div class="om-sum om-tot"><span>Total à encaisser</span><b>'+fmtA(o.total)+'</b></div></div></section>';
+  const note=o._srvId?'<section class="om-sec"><h3><label for="o-note">Note interne</label></h3><div class="fld" style="margin:0"><textarea id="o-note" rows="2" maxlength="2000" placeholder="Ex : rappeler à 18h, veut aussi le tome 2…">'+esc(o.note||'')+'</textarea></div><div class="om-note-act"><span class="mut">Visible seulement par toi</span><button class="btn soft sm" type="button" data-a="o-note">Enregistrer</button></div></section>':'';
+  amOpen(head+bar+client+items+parcelBlock(o)+note);
 }
 function ordEdit(o){
   const w=parseInt(o.wil,10)||'';
@@ -2075,7 +2104,7 @@ function render(){
   if(home){ startFlip(); syncHome(); }
   if(isAd){ const l=$('#lg-p'); if(l) l.focus(); }
   applySeo();
-  if(p==='/checkout') mountTurnstile();
+  if(p==='/checkout'){ mountTurnstile(); loadCom(wilaya); }
 }
 function updateHdr(){
   const n=cartCount(), b=$('#cartN'); b.hidden=n===0; b.textContent=n;
@@ -2217,7 +2246,7 @@ app.addEventListener('change',e=>{
   else if(id==='cseries'){ F.series=e.target.value; F.page=1; syncCat(); }
   else if(id==='shW'){ if(e.target.value){ wilaya=e.target.value; save(); } $('#shOut').innerHTML=shLook(e.target.value); }
   else if(id==='cwil'){ if(e.target.value){ wilaya=e.target.value; save(); refreshShip(); } }
-  else if(id==='f-wil'){ if(e.target.value){ wilaya=e.target.value; save(); refreshShip(); } setErr('wil',''); }
+  else if(id==='f-wil'){ if(e.target.value){ wilaya=e.target.value; save(); refreshShip(); form.com=''; loadCom(wilaya); } setErr('wil',''); }
   else if(e.target.name==='ship'){ shipM=e.target.value; $('#ckShip').textContent=fmt(shipCost()); $('#ckTot').textContent=fmt(ckTotal()); }
 });
 app.addEventListener('submit',e=>{ if(e.target.id==='order'){ e.preventDefault(); submitOrder(); } });

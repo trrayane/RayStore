@@ -129,6 +129,19 @@ async function loadParcelOrder(id) {
   return r.rows.length ? r.rows[0] : null;
 }
 
+// Public : liste des communes d'une wilaya pour le formulaire de commande ([] si indisponible).
+router.get('/communes', async (req, res) => {
+  const w = parseInt(req.query.w, 10);
+  if (!(w >= 1 && w <= 69)) return res.status(400).json({ error: 'Wilaya invalide' });
+  try {
+    const list = await carriers.communeNames(w);
+    if (list.length) res.set('Cache-Control', 'public, max-age=86400');
+    res.json(list);
+  } catch (e) {
+    res.json([]);
+  }
+});
+
 router.get('/carriers', authRequired, async (req, res) => {
   res.json(carriers.available());
 });
