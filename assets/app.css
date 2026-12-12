@@ -1958,3 +1958,14 @@ html[dir="rtl"] .pd-back svg{transform:none}
 .o-bulk p{margin:0;color:var(--muted);font-size:14px}
 .o-bulk p b{color:var(--ink)}
 @media (max-width:639px){.o-ck-sp{display:none}}
+/* case de sélection ronde, dans le style du site */
+.o-ck,.o-ck-sp{width:22px;height:22px;vertical-align:-6px}
+.o-ck{appearance:none;-webkit-appearance:none;border:1.5px solid #b9b9b4;border-radius:50%;background:var(--surface);display:inline-grid;place-items:center;transition:background var(--snap),border-color var(--snap),transform var(--snap) var(--spring)}
+.o-ck:hover{border-color:var(--ink)}
+.o-ck::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform var(--snap) var(--spring)}
+.o-ck:checked{background:var(--ink);border-color:var(--ink)}
+.o-ck:checked::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
+.o-ck:active{transform:scale(.9)}
+.o-ck:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (min-width:640px){.oc .t td:nth-child(1),.oc .t td:nth-child(2),.oc .t td:nth-child(4),.oc .t td:nth-child(5){white-space:nowrap}}
+.o-ck,.o-ck-sp{vertical-align:middle;margin-top:-4px}
