@@ -104,7 +104,7 @@ fr:{
   co_title:'Commande', co_back:'Retour au panier', co_fin:'Finaliser la commande', co_info:'Informations de livraison', co_order:'Votre commande', co_sub:'Sous-total', co_notes:'Notes (facultatif)', co_remember:'Se souvenir de mes informations pour la prochaine fois', co_captcha:'Vérifie le captcha pour continuer.', f_name:'Nom complet', f_phone:'Téléphone', f_wilaya:'Wilaya', f_com:'Commune', f_addr:'Adresse complète', f_notes_ph:'Ex : Appeler avant de livrer…', ship_method:'Type de livraison', ship_cost:'Livraison', total:'Total', confirm:'Confirmer la commande',
   err_name:'Entre ton nom complet.', err_phone:'Numéro invalide : 10 chiffres, il commence par 05, 06 ou 07.', err_wilaya:'Choisis ta wilaya.', err_com:'Indique ta commune.', err_addr:'Indique ton adresse complète.',
   ok_t:'Commande passée !', ok_d:'Merci ! Ta commande a bien été enregistrée. On t\u2019appelle très vite pour confirmer la livraison.', ok_btn:'OK', ok_home:'Retour à la boutique', choose_wilaya:'Choisis ta wilaya',
-  oos:'Épuisé', oos_msg:'Stock épuisé — commande impossible', stock_msg:'Stock disponible : {n}', stock_lbl:'Stock',
+  oos:'Épuisé', oos_msg:'Stock épuisé — commande impossible', stock_msg:'Stock disponible : {n}', stock_lbl:'Disponibilité', in_stock:'En stock ({n})',
   m_title:'Nouvelle commande', m_name:'Nom', m_phone:'Téléphone', m_wilaya:'Wilaya', m_addr:'Adresse', m_ship:'Livraison', m_prod:'Produits', m_total:'Total',
   fav_title:'Favoris', fav_sub:'Volumes enregistrés pour plus tard ({n})', fav_empty:'Aucun favori pour l\u2019instant', fav_empty_d:'Parcours le catalogue et enregistre les volumes que tu veux retrouver.', browse_manga:'Voir les mangas',
   sm_ph:'Chercher un manga, un goodie…', sm_nav:'↑ ↓ pour naviguer', sm_open:'Entrée pour ouvrir', sm_none:'Aucun résultat pour « {q} ».', sm_close:'Fermer', sm_sug:'Suggestions',
@@ -143,7 +143,7 @@ ar:{
   co_title:'إتمام الطلب', co_back:'العودة إلى السلة', co_fin:'إتمام الطلب', co_info:'معلومات التوصيل', co_order:'طلبك', co_sub:'المجموع الفرعي', co_notes:'ملاحظات (اختياري)', co_remember:'تذكّر بمعلوماتي على هذا الجهاز', co_captcha:'أكّد أنك لست روبوتاً للمتابعة.', f_name:'الاسم الكامل', f_phone:'الهاتف', f_wilaya:'الولاية', f_com:'البلدية', f_addr:'العنوان الكامل', f_notes_ph:'مثال: اتصل بي قبل التسليم…', ship_method:'طريقة التوصيل', ship_cost:'التوصيل', total:'المجموع', confirm:'تأكيد الطلب',
   err_name:'أدخل اسمك الكامل.', err_phone:'رقم غير صحيح: 10 أرقام تبدأ بـ 05 أو 06 أو 07.', err_wilaya:'اختر ولايتك.', err_com:'أدخل بلديتك.', err_addr:'أدخل عنوانك الكامل.',
   ok_t:'تم تأكيد الطلب', ok_d:'شكراً! تم تسجيل طلبك بنجاح. سنتصل بك قريباً لتأكيد التوصيل.', ok_btn:'حسناً', ok_home:'العودة إلى المتجر', choose_wilaya:'اختر ولايتك',
-  oos:'نفذ المخزون', oos_msg:'الكمية نفدت — لا يمكن الطلب', stock_msg:'المخزون المتوفر : {n}', stock_lbl:'المخزون',
+  oos:'نفذ المخزون', oos_msg:'الكمية نفدت — لا يمكن الطلب', stock_msg:'المخزون المتوفر : {n}', stock_lbl:'التوفر', in_stock:'متوفر ({n})',
   m_title:'طلب جديد', m_name:'الاسم', m_phone:'الهاتف', m_wilaya:'الولاية', m_addr:'العنوان', m_ship:'التوصيل', m_prod:'المنتجات', m_total:'المجموع',
   fav_title:'المفضلة', fav_sub:'مجلدات حفظتها لوقت لاحق ({n})', fav_empty:'لا توجد مفضلات بعد', fav_empty_d:'تصفّح الكتالوج واحفظ المجلدات التي تريد العودة إليها.', browse_manga:'تصفّح المانجا',
   sm_ph:'ابحث عن مانجا أو سلسلة…', sm_nav:'استخدم ↑ ↓ للتنقل', sm_open:'Enter للفتح', sm_none:'لا نتائج لـ «{q}».', sm_close:'إغلاق', sm_sug:'اقتراحات',
@@ -834,8 +834,8 @@ function viewProduct(id){
   const fav=favs.includes(it.id), gl=it.s.genres.map(g=>t('g_'+g)).join(', ');
   const stock=Math.max(0,+it.s.stock||0), oos=stock<=0;
   const max=oos?1:stock;
-  const stockLine=oos?esc(t('oos')):esc(t('stock_msg',{n:stock}));
-  const sheet='<dl>'+(isGood(it.s.type)?'':'<dt>'+t('p_lang')+'</dt><dd>'+t('lang_'+it.s.lang)+'</dd>')+'<dt>'+t('p_type')+'</dt><dd>'+t('ty_'+it.s.type)+'</dd>'+(isGood(it.s.type)?'':'<dt>'+t('p_genre')+'</dt><dd>'+esc(gl)+'</dd>')+(it.s.author?'<dt>'+t('p_author')+'</dt><dd>'+esc(it.s.author)+'</dd>':'')+'<dt>'+t('unit_price')+'</dt><dd>'+fmt(it.price)+'</dd><dt>'+t('stock_lbl')+'</dt><dd'+(oos?' style="color:#c0392b;font-weight:700"':'')+'>'+stockLine+'</dd></dl>';
+  const stockLine=oos?esc(t('oos')):esc(t('in_stock',{n:stock}));
+  const sheet='<dl>'+(isGood(it.s.type)?'':'<dt>'+t('p_lang')+'</dt><dd>'+t('lang_'+it.s.lang)+'</dd>')+'<dt>'+t('p_type')+'</dt><dd>'+t('ty_'+it.s.type)+'</dd>'+(isGood(it.s.type)?'':'<dt>'+t('p_genre')+'</dt><dd>'+esc(gl)+'</dd>')+(it.s.author?'<dt>'+t('p_author')+'</dt><dd>'+esc(it.s.author)+'</dd>':'')+'<dt>'+t('stock_lbl')+'</dt><dd'+(oos?' style="color:#c0392b;font-weight:700"':'')+'>'+stockLine+'</dd></dl>';
   const qtyG=oos?'':'<div class="qty" role="group" aria-label="'+t('p_qty')+'"><button type="button" data-pq="-" aria-label="'+t('qty_less')+'">\u2212</button><output id="pdQty">1</output><button type="button" data-pq="+" aria-label="'+t('qty_more')+'">+</button></div>';
   const addBtn=oos
     ?'<button class="btn atc" type="button" id="pdAdd" disabled aria-disabled="true"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('oos')+'</span></button>'
