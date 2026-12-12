@@ -1103,8 +1103,9 @@ async function syncOrders(){
     saveOrders();
   }catch(x){}
 }
-const AD={q:'',type:'all',stock:'all',ost:'all',sel:{},ptype:'all'};
+const AD={q:'',type:'all',stock:'all',ost:'all',sel:{},osel:{},ptype:'all'};
 let CARR=null, CARR_P=null, PX=null, amO='';
+const CARRN={anderson:'Anderson Delivery',yalidine:'Yalidine',zr:'ZR Express'};
 function ensureCarr(){
   if(CARR) return Promise.resolve(CARR);
   if(!CARR_P) CARR_P=apiReq('/api/orders/carriers',{auth:true,timeout:12000})
@@ -1311,20 +1312,38 @@ function admDash(){
 }
 
 /* ---- Commandes ---- */
+/* Lien WhatsApp vers le client. Nouvelle commande : message de confirmation prêt à envoyer. */
+function waLink(o){
+  const msg=o.status==='new'
+   ?'Bonjour '+o.name+', merci pour votre commande '+o.id+' sur RayStore.\n\n'+(o.lines||[]).map(l=>'- '+(+l.qty||1)+' × '+l.title).join('\n')
+    +'\n\nTotal à payer à la livraison : '+fmtA(o.total)+'\nLivraison '+(o.ship==='home'?'à domicile':'en point relais')+' : '+[o.com,o.wil].filter(Boolean).join(', ')
+    +'\n\nPouvez-vous confirmer votre commande ? Répondez OUI pour confirmer.'
+   :'Bonjour '+o.name+', concernant votre commande '+o.id;
+  return 'https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent(msg);
+}
+/* Commandes confirmées sans colis : on peut créer leurs colis par lot. */
+const canParcel=o=>o._srvId&&o.status==='confirmed'&&!o.tracking;
 function ordTable(list,full){
   return '<div class="tw mc oc"><table class="t"><thead><tr><th>Réf.</th><th>Date</th><th>Client</th><th>Wilaya</th><th>Total</th><th>Statut</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'
-   +list.map(o=>'<tr><td><b class="mono">'+esc(o.id)+'</b></td><td data-l="Date">'+esc(fdate(o.date))+'</td><td data-l="Client">'+esc(o.name)+'<br><small class="mut">'+esc(o.phone)+'</small></td><td data-l="Wilaya">'+esc(o.wil)+'</td><td class="oc-tot"><b>'+fmtA(o.total)+'</b></td>'
+   +list.map(o=>'<tr><td>'+(full&&canParcel(o)?'<input class="o-ck" type="checkbox" data-a-osel="'+esc(o.id)+'"'+(AD.osel[o.id]?' checked':'')+' aria-label="Sélectionner '+esc(o.id)+' pour créer son colis">':'')+'<b class="mono">'+esc(o.id)+'</b></td><td data-l="Date">'+esc(fdate(o.date))+'</td><td data-l="Client">'+esc(o.name)+'<br><small class="mut">'+esc(o.phone)+'</small></td><td data-l="Wilaya">'+esc(o.wil)+'</td><td class="oc-tot"><b>'+fmtA(o.total)+'</b></td>'
     +'<td data-l="Statut">'+(full?'<select class="sel sm" data-a-status="'+esc(o.id)+'" aria-label="Statut de '+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select>':'<span class="st '+esc(o.status)+'">'+esc(STAT[o.status]||o.status)+'</span>')+'</td>'
     +'<td><div class="acts"><button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>'
-    +(full?'<a class="btn soft sm" href="https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id)+'" target="_blank" rel="noopener" aria-label="WhatsApp"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/></svg></span><span class="t-lbl">WhatsApp</span></a><button class="btn danger sm ib" type="button" data-a="odel" data-id="'+esc(o.id)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button>':'')
+    +(full?'<a class="btn soft sm" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" aria-label="'+(o.status==='new'?'Confirmer sur WhatsApp':'WhatsApp')+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/></svg></span><span class="t-lbl">WhatsApp</span></a><button class="btn danger sm ib" type="button" data-a="odel" data-id="'+esc(o.id)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button>':'')
     +'</div></td></tr>').join('')+'</tbody></table></div>';
 }
 function admOrders(){
   const list=AD.ost==='all'?orders:orders.filter(o=>o.status===AD.ost);
+  if(CARR===null) ensureCarr().then(()=>{ if(route.path==='/admin/orders') render(); });
+  const elig=orders.filter(canParcel), nSel=elig.filter(o=>AD.osel[o.id]).length;
+  const cs=CARR?['anderson','yalidine','zr'].filter(c=>CARR[c]):[];
+  const bulk=elig.length&&cs.length?'<div class="o-bulk"><p><b>'+elig.length+'</b> commande'+(elig.length>1?'s confirmées':' confirmée')+' sans colis</p><div class="a-acts">'
+   +'<button class="btn soft sm" type="button" data-a="o-selall">'+(nSel===elig.length?'Tout décocher':'Tout cocher')+'</button>'
+   +(cs.length>1?'<select class="sel sm" id="o-bc" aria-label="Transporteur">'+cs.map(c=>'<option value="'+c+'">'+CARRN[c]+'</option>').join('')+'</select>':'')
+   +'<button class="btn sm" type="button" data-a="o-bulk"'+(nSel?'':' disabled')+'>Créer les colis ('+nSel+')</button></div></div>':'';
   const tabs=[['all','Toutes']].concat(Object.keys(STAT).map(k=>[k,STAT[k]]));
   return '<div class="a-top"><div><h1 class="a-h">Commandes</h1><p class="a-sub">Suis et mets à jour l\u2019état de chaque commande.</p></div></div>'
-   +'<div class="a-row"><div class="tabs" role="group" aria-label="Filtrer par statut">'+tabs.map(x=>'<button class="chip" type="button" data-a="ost" data-v="'+x[0]+'" aria-pressed="'+(AD.ost===x[0])+'">'+x[1]+' <span class="mono">'+(x[0]==='all'?orders.length:orders.filter(o=>o.status===x[0]).length)+'</span></button>').join('')+'</div><button class="btn soft sm" type="button" data-a="ocsv"'+(orders.length?'':' disabled')+'>Exporter en CSV</button></div>'
-   +(list.length?ordTable(list,true):'<div class="empty"><h2>Aucune commande</h2><p>Les commandes envoyées depuis la boutique apparaissent ici.</p></div>');
+   +'<div class="a-row"><div class="tabs" role="group" aria-label="Filtrer par statut">'+tabs.map(x=>'<button class="chip" type="button" data-a="ost" data-v="'+x[0]+'" aria-pressed="'+(AD.ost===x[0])+'">'+x[1]+' <span class="mono">'+(x[0]==='all'?orders.length:orders.filter(o=>o.status===x[0]).length)+'</span></button>').join('')+'</div><div class="a-acts"><button class="btn soft sm" type="button" data-a="o-sync">Actualiser les suivis</button><button class="btn soft sm" type="button" data-a="ocsv"'+(orders.length?'':' disabled')+'>Exporter en CSV</button></div></div>'
+   +bulk+(list.length?ordTable(list,true):'<div class="empty"><h2>Aucune commande</h2><p>Les commandes envoyées depuis la boutique apparaissent ici.</p></div>');
 }
 function admClients(){
   if(PRIV===null) ensurePriv().then(()=>{ if(route.path==='/admin/clients') render(); });
@@ -1378,9 +1397,9 @@ function ordModal(o){
   if(PRIV===null) ensurePriv().then(()=>{ if(amO===(o._srvId||o.id)&&!$('#am').hidden) ordModal(o); });
   const cu=custOf(o.phone), bl=isBl(o.phone), pl=(n,w)=>n+' '+w+(n>1?'s':'');
   const svg=p=>'<span class="ic"><svg viewBox="0 0 24 24">'+p+'</svg></span>';
-  const wa='https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id);
+  const wa=esc(waLink(o));
   const bar='<div class="om-bar">'
-   +'<a class="btn soft sm" href="'+wa+'" target="_blank" rel="noopener">'+svg('<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/>')+'WhatsApp</a>'
+   +'<a class="btn soft sm" href="'+wa+'" target="_blank" rel="noopener">'+svg('<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/>')+(o.status==='new'?'Confirmer':'WhatsApp')+'</a>'
    +'<a class="btn soft sm" href="tel:'+esc(o.phone)+'">'+svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')+'Appeler</a>'
    +(o._srvId?'<button class="btn soft sm" type="button" data-a="o-edit">'+svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>')+'Modifier</button>':'')
    +'<button class="btn soft sm" type="button" data-a="o-print">'+svg('<path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/>')+'Imprimer</button></div>';
@@ -1884,11 +1903,41 @@ document.addEventListener('click',e=>{
       .catch(e=>{ b.disabled=false; b.textContent=lbl; toast((e.body&&e.body.error)||'Création impossible ('+e.message+')'); });
     return;
   }
+  if(a==='o-selall'){ const el=orders.filter(canParcel), all=el.every(o=>AD.osel[o.id]); AD.osel={}; if(!all) el.forEach(o=>{ AD.osel[o.id]=true; }); render(); return; }
+  if(a==='o-bulk'){
+    const sel=orders.filter(o=>canParcel(o)&&AD.osel[o.id]); if(!sel.length) return;
+    const bc=$('#o-bc'), c=bc?bc.value:['anderson','yalidine','zr'].find(x=>CARR&&CARR[x]); if(!c) return;
+    amConfirm('Créer '+sel.length+' colis '+CARRN[c]+' ?','Les colis sont envoyés pour de vrai chez '+CARRN[c]+' : '+sel.map(o=>o.id).join(', ')+'.','Créer les colis',async()=>{
+      let ok=0, relay=[], bad=[];
+      for(let i=0;i<sel.length;i++){
+        const o=sel[i]; toast('Colis '+(i+1)+' / '+sel.length+'…');
+        try{
+          const d=await apiReq('/api/orders/'+encodeURIComponent(o._srvId)+'/parcel',{method:'POST',auth:true,body:{carrier:c},timeout:45000});
+          if(d&&d.needStops){ relay.push(o.id); continue; }
+          Object.assign(o,{carrier:(d&&d.carrier)||c,tracking:(d&&d.tracking)||'',tracking_status:(d&&d.status)||'',label_url:(d&&d.label)||''}); ok++;
+        }catch(e){ bad.push(o.id+' : '+((e.body&&e.body.error)||e.message)); }
+        delete AD.osel[o.id];
+      }
+      saveOrders(); render();
+      const msg=[ok+' colis créé'+(ok>1?'s':'')];
+      if(relay.length) msg.push('Point relais à choisir dans la fiche : '+relay.join(', '));
+      if(bad.length) msg.push('Échec : '+bad.join(' · '));
+      if(relay.length||bad.length) amConfirm('Colis créés',msg.join('\n'),'OK',()=>{}); else toast(msg[0]);
+    });
+    return;
+  }
+  if(a==='o-sync'){
+    b.disabled=true; b.textContent='Vérification…';
+    apiReq('/api/orders/sync-tracking',{method:'POST',auth:true,timeout:120000})
+      .then(async d=>{ await syncOrders(); render(); const n=(d&&d.changed&&d.changed.length)||0; toast((d&&d.checked||0)+' colis vérifié'+((d&&d.checked)>1?'s':'')+' · '+n+' commande'+(n>1?'s':'')+' mise'+(n>1?'s':'')+' à jour'); })
+      .catch(e=>{ b.disabled=false; b.textContent='Actualiser les suivis'; toast((e.body&&e.body.error)||'Suivi indisponible'); });
+    return;
+  }
   if(a==='px-refresh'){
     const id=b.dataset.id, o=orders.find(x=>x._srvId===id); if(!o) return;
     b.disabled=true; b.textContent='…';
     apiReq('/api/orders/'+encodeURIComponent(id)+'/tracking',{auth:true,timeout:20000})
-      .then(d=>{ if(d&&d.status){ o.tracking_status=d.status; saveOrders(); } ordModal(o); toast('Suivi : '+(o.tracking_status||'—')); })
+      .then(d=>{ if(d&&d.status){ o.tracking_status=d.status; if(d.order_status) o.status=d.order_status; saveOrders(); render(); } ordModal(o); toast('Suivi : '+(o.tracking_status||'—')); })
       .catch(e=>{ b.disabled=false; b.textContent='Actualiser le suivi'; toast((e.body&&e.body.error)||'Suivi indisponible'); });
     return;
   }
@@ -1938,6 +1987,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.a==='ptype'){ AD.ptype=el.value||'all'; render(); return; }
   if(el.dataset.aStatus){ const o=orders.find(x=>x.id===el.dataset.aStatus); if(o){ o.status=el.value; saveOrders(); render(); toast('Statut mis à jour'); if(o._srvId){ apiReq('/api/orders/'+encodeURIComponent(o._srvId)+'/status',{method:'PATCH',auth:true,body:{status:o.status,notes:o.notes||''}}).catch(()=>toast('Statut non synchronisé avec le serveur')); } } return; }
   if(el.dataset.aSel!==undefined){ AD.sel[el.dataset.aSel]=el.checked; return; }
+  if(el.dataset.aOsel!==undefined){ AD.osel[el.dataset.aOsel]=el.checked; render(); return; }
   if(el.id==='atype'){ AD.type=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.id==='astock'){ AD.stock=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.dataset.aFile){

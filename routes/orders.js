@@ -162,7 +162,10 @@ router.get('/:id/tracking', authRequired, async (req, res) => {
   try {
     const t = await carriers.getTracking(o.carrier, o.tracking);
     await query('UPDATE orders SET tracking_status=$1 WHERE id=$2', [t.status, o.id]);
-    res.json({ success: true, status: t.status, history: t.history || [] });
+    const cur = (await query('SELECT status FROM orders WHERE id=$1', [o.id])).rows[0];
+    const next = advanceTo(cur && cur.status, t.status);
+    if (next) await setStatus(o.id, next);
+    res.json({ success: true, status: t.status, history: t.history || [], order_status: next || (cur && cur.status) || '' });
   } catch (e) {
     res.status(502).json({ error: e.message });
   }
@@ -359,14 +362,26 @@ router.patch('/:id/status', authRequired, async (req, res) => {
   const { status, notes } = req.body || {};
   const allowed = ['new','confirmed','shipped','delivered','cancelled','returned'];
   if (!allowed.includes(status)) return res.status(400).json({ error: 'Statut invalide' });
+  try {
+    const r = await setStatus(id, status, notes);
+    if (!r) return res.status(404).json({ error: 'Commande introuvable' });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Erreur serveur' });
+  }
+});
+
+/* Change le statut d'une commande et remet ou reprend le stock comme à la main.
+   notes absent : la note est gardée. Renvoie null si la commande n'existe pas. */
+async function setStatus(id, status, notes) {
   const client = await pool.connect();
   let touched = [];
   try {
     await client.query('BEGIN');
-    const exists = await client.query('SELECT id, ref, status, lines, stock_done FROM orders WHERE id=$1 FOR UPDATE', [id]);
+    const exists = await client.query('SELECT id, ref, status, notes, lines, stock_done FROM orders WHERE id=$1 FOR UPDATE', [id]);
     if (exists.rows.length === 0) {
       await client.query('ROLLBACK');
-      return res.status(404).json({ error: 'Commande introuvable' });
+      return null;
     }
     const row = exists.rows[0];
     const old = String(row.status || 'new');
@@ -397,20 +412,20 @@ router.patch('/:id/status', authRequired, async (req, res) => {
         touched = [...aggLines(safeParse(row.lines, [])).keys()];
         await client.query('UPDATE orders SET stock_done=TRUE WHERE id=$1', [id]);
       }
-      await client.query('UPDATE orders SET status=$1, notes=$2 WHERE id=$3', [status, notes||'', id]);
+      await client.query('UPDATE orders SET status=$1, notes=$2 WHERE id=$3', [status, notes == null ? row.notes || '' : notes || '', id]);
     } else if (notes != null) {
       await client.query('UPDATE orders SET notes=$1 WHERE id=$2', [notes||'', id]);
     }
     await client.query('COMMIT');
     if (touched.length) await checkStockAlerts(touched);
-    res.json({ success: true });
+    return { old: String(row.status || 'new') };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
-    res.status(500).json({ error: err.message || 'Erreur serveur' });
+    throw err;
   } finally {
     client.release();
   }
-});
+}
 
 /* Modification d'une commande après l'appel de confirmation : coordonnées,
    livraison, quantités (stock ajusté) et note interne. */
@@ -493,4 +508,55 @@ router.delete('/:id', authRequired, async (req, res) => {
   }
 });
 
+/* Statut du transporteur → statut de la commande. N'avance que : jamais de retour en arrière,
+   et une commande annulée, livrée ou retournée n'est plus touchée. */
+const plain = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function trackingToStatus(label) {
+  const v = plain(label);
+  if (!v) return '';
+  if (/retour en cours|return_in_transit|returning/.test(v)) return 'shipped';
+  if (/retourn|retour recu|returned/.test(v)) return 'returned';
+  if (/en cours de livraison|tentative|failed|attempt/.test(v)) return 'shipped';
+  if (/\blivree?\b|delivered/.test(v)) return 'delivered';
+  if (/ramass|transit|expedi|relais|dispatch|picked|out_for/.test(v)) return 'shipped';
+  return '';
+}
+const STEP = { new: 0, confirmed: 1, shipped: 2, delivered: 3, returned: 3 };
+function advanceTo(cur, label) {
+  cur = String(cur || 'new');
+  const next = trackingToStatus(label);
+  return next && cur in STEP && STEP[cur] < 3 && STEP[next] > STEP[cur] ? next : '';
+}
+
+/* Vérifie le suivi de toutes les commandes en cours qui ont un colis. */
+async function syncTracking(limit) {
+  const r = await query("SELECT id, ref, status, carrier, tracking FROM orders WHERE COALESCE(tracking,'')<>'' AND COALESCE(carrier,'')<>'' AND status IN ('new','confirmed','shipped') ORDER BY created_at ASC LIMIT $1", [limit || 80]);
+  const out = { checked: 0, changed: [], errors: 0 };
+  for (let i = 0; i < r.rows.length; i += 5) {
+    await Promise.all(r.rows.slice(i, i + 5).map(async (o) => {
+      try {
+        const t = await carriers.getTracking(o.carrier, o.tracking);
+        out.checked++;
+        await query('UPDATE orders SET tracking_status=$1 WHERE id=$2', [t.status, o.id]);
+        const next = advanceTo(o.status, t.status);
+        if (next && await setStatus(o.id, next)) out.changed.push({ ref: o.ref, from: o.status, to: next });
+      } catch (e) {
+        out.errors++;
+        console.error('[suivi]', o.ref, e.message);
+      }
+    }));
+  }
+  return out;
+}
+
+router.post('/sync-tracking', authRequired, async (req, res) => {
+  try {
+    res.json(Object.assign({ success: true }, await syncTracking(80)));
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
+});
+
 module.exports = router;
+module.exports.syncTracking = syncTracking;
+module.exports.trackingToStatus = trackingToStatus;
