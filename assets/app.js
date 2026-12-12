@@ -1403,7 +1403,7 @@ function ordModal(o){
    +'<a class="btn soft sm" href="'+wa+'" target="_blank" rel="noopener">'+svg('<path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/>')+(o.status==='new'?'Confirmer':'WhatsApp')+'</a>'
    +'<a class="btn soft sm" href="tel:'+esc(o.phone)+'">'+svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')+'Appeler</a>'
    +(o._srvId?'<button class="btn soft sm" type="button" data-a="o-edit">'+svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>')+'Modifier</button>':'')
-   +'<button class="btn soft sm" type="button" data-a="o-print">'+svg('<path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/>')+'Imprimer</button></div>';
+   +'<button class="btn soft sm" type="button" data-a="o-print"'+(o.carrier&&o.tracking?' title="Ouvre le bon '+esc(CARRN[o.carrier]||'')+'"':'')+'>'+svg('<path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/>')+'Imprimer'+'</button></div>';
   const head='<div class="om-head"><div><h2 class="am-h">'+esc(o.id)+'</h2><p class="om-sub">Commande du '+esc(fdate(o.date))+'</p></div>'
    +'<button class="om-x" type="button" data-a="am-x" aria-label="Fermer">'+svg('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></div>'
    +'<div class="om-st"><label for="om-st">Statut</label><select id="om-st" class="sel sm" data-a-status="'+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select></div>';
@@ -1773,6 +1773,19 @@ function saveHeroCat(fm){
   persist(); amClose(); render(); toast('Catégorie enregistrée');
   pushHeroCats().catch(syncFail);
 }
+/* Bon du transporteur (PDF). La fenêtre s'ouvre dès le clic, sinon le navigateur la bloque. */
+function openLabel(o,b){
+  const w=window.open('','_blank'), lbl=b.innerHTML, done=()=>{ b.disabled=false; b.innerHTML=lbl; };
+  const show=url=>{
+    if(/^data:/i.test(url)){ const bin=atob(url.split(',')[1]||''), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); url=URL.createObjectURL(new Blob([u],{type:'application/pdf'})); setTimeout(()=>URL.revokeObjectURL(url),60000); }
+    if(w) w.location.href=url; else window.open(url,'_blank');
+  };
+  if(o.label_url){ show(o.label_url); return; }
+  b.disabled=true; b.textContent='…';
+  apiReq('/api/orders/'+encodeURIComponent(o._srvId)+'/label',{method:'POST',auth:true,timeout:30000})
+    .then(d=>{ done(); if(d&&d.url){ o.label_url=d.url; saveOrders(); show(d.url); } else { if(w) w.close(); toast('Bon indisponible'); } })
+    .catch(e=>{ done(); if(w) w.close(); toast((e.body&&e.body.error)||'Bon indisponible'); });
+}
 function savePass(fm){
   const g=n=>String(fm.elements.namedItem(n).value), e=$('#pwf-e');
   let m='';
@@ -1854,7 +1867,7 @@ document.addEventListener('click',e=>{
   if(a==='cp-del'){ const i=+b.dataset.i, c=PRIV.coupons[i]; if(!c) return; amConfirm('Supprimer ce code ?','Le code « '+c.code+' » ne fonctionnera plus.','Supprimer',()=>privSet('coupons',PRIV.coupons.filter((x,j)=>j!==i),'Code supprimé')); return; }
   if(a==='o-edit'){ const o=curOrd(); if(o) ordEdit(o); return; }
   if(a==='o-back'){ const o=curOrd(); if(o) ordModal(o); else amClose(); return; }
-  if(a==='o-print'){ const o=curOrd(); if(o) printSlip(o); return; }
+  if(a==='o-print'){ const o=curOrd(); if(!o) return; if(o.carrier&&o.tracking&&o._srvId) openLabel(o,b); else printSlip(o); return; }
   if(a==='o-note'){
     const o=curOrd(); if(!o||!o._srvId) return;
     b.disabled=true;
@@ -1942,14 +1955,7 @@ document.addEventListener('click',e=>{
       .catch(e=>{ b.disabled=false; b.textContent='Actualiser le suivi'; toast((e.body&&e.body.error)||'Suivi indisponible'); });
     return;
   }
-  if(a==='px-label'){
-    const id=b.dataset.id, o=orders.find(x=>x._srvId===id); if(!o) return;
-    b.disabled=true; b.textContent='…';
-    apiReq('/api/orders/'+encodeURIComponent(id)+'/label',{method:'POST',auth:true,timeout:30000})
-      .then(d=>{ if(d&&d.url){ o.label_url=d.url; saveOrders(); } ordModal(o); if(o.label_url){ if(/^data:/i.test(o.label_url)){ try{ const bin=atob(o.label_url.split(',')[1]||''); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); const bu=URL.createObjectURL(new Blob([u],{type:'application/pdf'})); window.open(bu,'_blank','noopener'); setTimeout(()=>URL.revokeObjectURL(bu),60000); }catch(x){ toast('Étiquette téléchargée'); } } else window.open(o.label_url,'_blank','noopener'); } toast('Étiquette prête'); })
-      .catch(e=>{ b.disabled=false; b.textContent='Étiquette'; toast((e.body&&e.body.error)||'Étiquette impossible'); });
-    return;
-  }
+  if(a==='px-label'){ const o=orders.find(x=>x._srvId===b.dataset.id); if(o) openLabel(o,b); return; }
   if(a==='px-cancel'){
     const id=b.dataset.id, o=orders.find(x=>x._srvId===id); if(!o||!o.tracking) return;
     const cn=o.carrier==='anderson'?'Anderson Delivery':(o.carrier==='yalidine'?'Yalidine':'ZR Express');

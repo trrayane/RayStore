@@ -1971,3 +1971,13 @@ html[dir="rtl"] .pd-back svg{transform:none}
 .t td > .st{min-width:96px;text-align:center}
 .t .acts [data-a=bl-add],.t .acts [data-a=bl-del]{min-width:120px}
 .car-st{display:inline-block;min-width:118px;align-self:center}
+@media (min-width:640px) and (max-width:1499px){
+  .t td > .sel,.t td > .cs.sel{width:132px}
+  .oc .acts .t-lbl{display:none}
+  .oc .acts a.btn{width:40px;padding:0;flex:none}
+}
+@media (min-width:640px) and (max-width:1499px){
+  .oc .t th,.oc .t td{padding-left:12px;padding-right:12px}
+  .oc .t td:nth-child(2){white-space:normal;width:90px}
+}
+@media (min-width:640px) and (max-width:1179px){.oc .t th:nth-child(4),.oc .t td:nth-child(4){display:none}}
