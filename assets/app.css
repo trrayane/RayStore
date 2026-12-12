@@ -1952,20 +1952,13 @@ html[dir="rtl"] .pd-back svg{transform:none}
 }
 
 /* commandes : colis par lot */
-.o-ck,.o-ck-sp{display:inline-block;width:18px;height:18px;margin:0 12px 0 0;vertical-align:-3px}
-.o-ck{accent-color:var(--ink);cursor:pointer}
 .o-bulk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px;min-height:40px}
 .o-bulk p{margin:0;color:var(--muted);font-size:14px}
 .o-bulk p b{color:var(--ink)}
-@media (max-width:639px){.o-ck-sp{display:none}}
-/* case de sélection ronde, dans le style du site */
-.o-ck,.o-ck-sp{width:22px;height:22px;vertical-align:-6px}
-.o-ck{appearance:none;-webkit-appearance:none;border:1.5px solid #b9b9b4;border-radius:50%;background:var(--surface);display:inline-grid;place-items:center;transition:background var(--snap),border-color var(--snap),transform var(--snap) var(--spring)}
-.o-ck:hover{border-color:var(--ink)}
-.o-ck::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg) scale(0);transition:transform var(--snap) var(--spring)}
-.o-ck:checked{background:var(--ink);border-color:var(--ink)}
-.o-ck:checked::after{transform:translateY(-1px) rotate(-45deg) scale(1)}
-.o-ck:active{transform:scale(.9)}
-.o-ck:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (min-width:640px){.oc .t td:nth-child(1),.oc .t td:nth-child(2),.oc .t td:nth-child(4),.oc .t td:nth-child(5){white-space:nowrap}}
-.o-ck,.o-ck-sp{vertical-align:middle;margin-top:-4px}
+/* bouton ✓ pour sélectionner une commande (colis par lot) */
+.o-pick{position:relative;cursor:pointer;color:var(--muted)}
+.o-pick input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.o-pick:has(input:checked){background:var(--ink);color:#fff}
+.o-pick:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.t .acts .ic{flex:none}

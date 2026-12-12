@@ -1324,11 +1324,10 @@ function waLink(o){
 /* Commandes confirmées sans colis : on peut créer leurs colis par lot. */
 const canParcel=o=>o._srvId&&o.status==='confirmed'&&!o.tracking;
 function ordTable(list,full){
-  const ck=full&&list.some(canParcel);
-  return '<div class="tw mc oc"><table class="t"><thead><tr><th>'+(ck?'<span class="o-ck-sp"></span>':'')+'Réf.</th><th>Date</th><th>Client</th><th>Wilaya</th><th>Total</th><th>Statut</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'
-   +list.map(o=>'<tr><td>'+(ck?(canParcel(o)?'<input class="o-ck" type="checkbox" data-a-osel="'+esc(o.id)+'"'+(AD.osel[o.id]?' checked':'')+' aria-label="Sélectionner '+esc(o.id)+' pour créer son colis">':'<span class="o-ck-sp"></span>'):'')+'<b class="mono">'+esc(o.id)+'</b></td><td data-l="Date">'+esc(fdate(o.date))+'</td><td data-l="Client">'+esc(o.name)+'<br><small class="mut">'+esc(o.phone)+'</small></td><td data-l="Wilaya">'+esc(o.wil)+'</td><td class="oc-tot"><b>'+fmtA(o.total)+'</b></td>'
+  return '<div class="tw mc oc"><table class="t"><thead><tr><th>Réf.</th><th>Date</th><th>Client</th><th>Wilaya</th><th>Total</th><th>Statut</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'
+   +list.map(o=>'<tr><td>'+'<b class="mono">'+esc(o.id)+'</b></td><td data-l="Date">'+esc(fdate(o.date))+'</td><td data-l="Client">'+esc(o.name)+'<br><small class="mut">'+esc(o.phone)+'</small></td><td data-l="Wilaya">'+esc(o.wil)+'</td><td class="oc-tot"><b>'+fmtA(o.total)+'</b></td>'
     +'<td data-l="Statut">'+(full?'<select class="sel sm" data-a-status="'+esc(o.id)+'" aria-label="Statut de '+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select>':'<span class="st '+esc(o.status)+'">'+esc(STAT[o.status]||o.status)+'</span>')+'</td>'
-    +'<td><div class="acts"><button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>'
+    +'<td><div class="acts">'+(full&&canParcel(o)?'<label class="btn soft sm ib o-pick" title="Sélectionner pour créer le colis"><input type="checkbox" data-a-osel="'+esc(o.id)+'"'+(AD.osel[o.id]?' checked':'')+' aria-label="Sélectionner '+esc(o.id)+' pour créer son colis"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>':'')+'<button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>'
     +(full?'<a class="btn soft sm" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" aria-label="'+(o.status==='new'?'Confirmer sur WhatsApp':'WhatsApp')+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/></svg></span><span class="t-lbl">WhatsApp</span></a><button class="btn danger sm ib" type="button" data-a="odel" data-id="'+esc(o.id)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button>':'')
     +'</div></td></tr>').join('')+'</tbody></table></div>';
 }
@@ -1337,7 +1336,7 @@ function admOrders(){
   if(CARR===null) ensureCarr().then(()=>{ if(route.path==='/admin/orders') render(); });
   const elig=orders.filter(canParcel), nSel=elig.filter(o=>AD.osel[o.id]).length;
   const cs=CARR?['anderson','yalidine','zr'].filter(c=>CARR[c]):[];
-  const bulk=elig.length&&cs.length?'<div class="o-bulk"><p>'+(nSel?'<b>'+nSel+'</b> sélectionnée'+(nSel>1?'s':''):'<b>'+elig.length+'</b> commande'+(elig.length>1?'s confirmées':' confirmée')+' sans colis \u2014 coche'+(elig.length>1?'-les':'-la')+' pour créer '+(elig.length>1?'leurs colis':'son colis'))+'</p><div class="a-acts">'
+  const bulk=elig.length&&cs.length?'<div class="o-bulk"><p>'+(nSel?'<b>'+nSel+'</b> sélectionnée'+(nSel>1?'s':''):'<b>'+elig.length+'</b> commande'+(elig.length>1?'s confirmées':' confirmée')+' sans colis \u2014 sélectionne'+(elig.length>1?'-les':'-la')+' avec \u2713 pour créer '+(elig.length>1?'leurs colis':'son colis'))+'</p><div class="a-acts">'
    +'<button class="btn soft sm" type="button" data-a="o-selall">'+(nSel===elig.length?'Tout décocher':'Tout cocher')+'</button>'
    +(cs.length>1?'<select class="sel sm" id="o-bc" aria-label="Transporteur">'+cs.map(c=>'<option value="'+c+'">'+CARRN[c]+'</option>').join('')+'</select>':'')
    +(nSel?'<button class="btn sm" type="button" data-a="o-bulk">'+(nSel>1?'Créer les '+nSel+' colis':'Créer le colis')+'</button>':'')+'</div></div>':'';
