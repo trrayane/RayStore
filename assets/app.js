@@ -1705,9 +1705,9 @@ function admSettings(){
    +'<div class="set-duo">'
    +'<form class="ap" id="pwf" novalidate><h2>Mot de passe admin</h2>'
    +fld('pw-c','Mot de passe actuel','<input id="pw-c" name="cp" type="password" autocomplete="current-password">')
-   +fld('pw-n','Nouveau mot de passe','<input id="pw-n" name="np" type="password" autocomplete="new-password">','4 caractères minimum.')
+   +fld('pw-n','Nouveau mot de passe','<input id="pw-n" name="np" type="password" autocomplete="new-password">','8 caractères minimum.')
    +fld('pw-n2','Confirmer','<input id="pw-n2" name="np2" type="password" autocomplete="new-password">')
-   +'<p class="err" id="pwf-e" role="alert" hidden></p><button class="btn" type="submit">Changer le mot de passe</button><p class="hint" style="margin-top:12px">Ce mot de passe protège seulement l\u2019accès depuis ce navigateur : ce n\u2019est pas une sécurité serveur.</p></form>'
+   +'<p class="err" id="pwf-e" role="alert" hidden></p><button class="btn" type="submit">Changer le mot de passe</button><p class="hint" style="margin-top:12px">Le mot de passe est vérifié par le serveur : le nouveau sert tout de suite sur tous tes appareils.</p></form>'
    +'<div class="ap"><h2>Sauvegarde</h2><p class="a-sub" style="margin:0 0 16px">Télécharge une copie du catalogue pour la garder, ou remets une copie enregistrée.</p><div class="a-acts"><button class="btn soft" type="button" data-a="export">Exporter (JSON)</button><label class="btn soft" for="imp">Importer</label><input class="sr" id="imp" type="file" accept="application/json,.json" data-a-import></div></div>'
    +'</div></div>';
 }
@@ -1776,7 +1776,7 @@ function saveHeroCat(fm){
 function savePass(fm){
   const g=n=>String(fm.elements.namedItem(n).value), e=$('#pwf-e');
   let m='';
-  if(g('np').length<4) m='Le nouveau mot de passe doit avoir 4 caractères minimum.';
+  if(g('np').length<8) m='Le nouveau mot de passe doit avoir 8 caractères minimum.';
   else if(g('np')!==g('np2')) m='La confirmation ne correspond pas.';
   if(m){ e.textContent=m; e.hidden=false; return; }
   const cp=g('cp'), np=g('np');
