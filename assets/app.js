@@ -1223,7 +1223,7 @@ function volsTxt(v){
   while(i<a.length){ let j=i; while(j+1<a.length&&a[j+1]===a[j]+1) j++; out.push(j>i?a[i]+'-'+a[j]:String(a[i])); i=j+1; }
   return out.join(', ');
 }
-const serThumb=s=>'<span class="th">'+cover({title:s.short||s.name||'?',explicit:!!s.short,vol:s.vols[0],style:s.style,a:s.a,b:s.b,img:s.img,w:120})+'</span>';
+const serThumb=s=>'<span class="th">'+cover({title:s.short||s.name||'?',explicit:!!s.short,vol:s.vols[0],style:s.style,a:s.a,b:s.b,img:s.img,w:120,pri:true})+'</span>';
 const fld=(id,label,inner,hint)=>'<div class="fld"><label for="'+id+'">'+label+'</label>'+inner+(hint?'<p class="hint">'+hint+'</p>':'')+'</div>';
 
 /* ---- Fenêtres modales ---- */
@@ -1316,7 +1316,7 @@ function ordTable(list,full){
    +list.map(o=>'<tr><td><b class="mono">'+esc(o.id)+'</b></td><td data-l="Date">'+esc(fdate(o.date))+'</td><td data-l="Client">'+esc(o.name)+'<br><small class="mut">'+esc(o.phone)+'</small></td><td data-l="Wilaya">'+esc(o.wil)+'</td><td class="oc-tot"><b>'+fmtA(o.total)+'</b></td>'
     +'<td data-l="Statut">'+(full?'<select class="sel sm" data-a-status="'+esc(o.id)+'" aria-label="Statut de '+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select>':'<span class="st '+esc(o.status)+'">'+esc(STAT[o.status]||o.status)+'</span>')+'</td>'
     +'<td><div class="acts"><button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>'
-    +(full?'<a class="btn soft sm" href="https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id)+'" target="_blank" rel="noopener">WhatsApp</a><button class="btn danger sm ib" type="button" data-a="odel" data-id="'+esc(o.id)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button>':'')
+    +(full?'<a class="btn soft sm" href="https://wa.me/'+intl(o.phone)+'?text='+encodeURIComponent('Bonjour '+o.name+', concernant votre commande '+o.id)+'" target="_blank" rel="noopener" aria-label="WhatsApp"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/></svg></span><span class="t-lbl">WhatsApp</span></a><button class="btn danger sm ib" type="button" data-a="odel" data-id="'+esc(o.id)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button>':'')
     +'</div></td></tr>').join('')+'</tbody></table></div>';
 }
 function admOrders(){
@@ -1384,18 +1384,18 @@ function ordModal(o){
    +'<a class="btn soft sm" href="tel:'+esc(o.phone)+'">'+svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>')+'Appeler</a>'
    +(o._srvId?'<button class="btn soft sm" type="button" data-a="o-edit">'+svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>')+'Modifier</button>':'')
    +'<button class="btn soft sm" type="button" data-a="o-print">'+svg('<path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/>')+'Imprimer</button></div>';
-  const head='<div class="om-head"><div><h2 class="am-h">Commande '+esc(o.id)+'</h2><p class="om-sub">'+esc(fdate(o.date))+'</p></div>'
+  const head='<div class="om-head"><div><h2 class="am-h">'+esc(o.id)+'</h2><p class="om-sub">Commande du '+esc(fdate(o.date))+'</p></div>'
    +'<button class="om-x" type="button" data-a="am-x" aria-label="Fermer">'+svg('<path d="M6 6l12 12M18 6L6 18"/>')+'</button></div>'
    +'<div class="om-st"><label for="om-st">Statut</label><select id="om-st" class="sel sm" data-a-status="'+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select></div>';
-  const client='<section class="om-sec"><h3>Client</h3><dl class="om-kv">'
-   +'<dt>Nom</dt><dd><b>'+esc(o.name)+'</b></dd>'
-   +'<dt>Téléphone</dt><dd><a class="lnk" href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></dd>'
-   +'<dt>Adresse</dt><dd>'+esc([o.addr,o.com].filter(Boolean).filter((v,k,a)=>a.indexOf(v)===k).join(', ')||'—')+'<br><span class="mut">'+esc(o.wil)+'</span></dd>'
-   +'<dt>Livraison</dt><dd>'+esc(o.ship==='home'?'À domicile':'Point relais')+'</dd>'
-   +(o.notes?'<dt>Message</dt><dd>'+esc(o.notes)+'</dd>':'')+'</dl>'
-   +'<div class="om-hist'+(bl||risky(cu)?' warn':'')+'"><span>'+(bl?'<b>Numéro bloqué</b> · ':(risky(cu)?'<b>Client à risque</b> · ':''))+pl(cu.n,'commande')+' · '+pl(cu.ok,'livrée')+' · '+cu.bad+' annulée'+(cu.bad>1?'s':'')+'/retour</span>'
-   +(PRIV&&!PRIV.err?'<button class="om-link'+(bl?'':' danger')+'" type="button" data-a="'+(bl?'bl-del':'bl-add')+'" data-p="'+esc(o.phone)+'">'+(bl?'Débloquer':'Bloquer ce numéro')+'</button>':'')+'</div></section>';
-  const thumb=l=>{ const it=byId(l.id); return it?itemCover(it):(l.img||l.style?cover({title:l.short||l.title,vol:l.img?null:l.vol,style:l.style,a:l.a,b:l.b,author:l.author,img:l.img}):''); };
+  const where=[o.addr,o.com].filter(Boolean).filter((v,k,a)=>a.indexOf(v)===k).join(', ');
+  const client='<section class="om-sec"><h3>Client</h3>'
+   +'<p class="om-name">'+esc(o.name)+' <a class="om-tel" href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a></p>'
+   +'<p class="om-line">'+esc(where?where+' \u00b7 ':'')+esc(o.wil)+'</p>'
+   +'<p class="om-line">'+esc(o.ship==='home'?'Livraison à domicile':'Retrait en point relais')+'</p>'
+   +(o.notes?'<p class="om-msg">\u201c'+esc(o.notes)+'\u201d</p>':'')
+   +'<div class="om-hist'+(bl||risky(cu)?' warn':'')+'"><span>'+(bl?'<b>Bloqué</b> \u00b7 ':(risky(cu)?'<b>À risque</b> \u00b7 ':''))+pl(cu.n,'commande')+' \u00b7 '+pl(cu.ok,'livrée')+' \u00b7 '+cu.bad+' retour'+(cu.bad>1?'s':'')+'</span>'
+   +(PRIV&&!PRIV.err?'<button class="om-link'+(bl?'':' danger')+'" type="button" data-a="'+(bl?'bl-del':'bl-add')+'" data-p="'+esc(o.phone)+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div></section>';
+  const thumb=l=>{ const it=byId(l.id); return it?itemCover(it,true,300):(l.img||l.style?cover({title:l.short||l.title,vol:l.img?null:l.vol,style:l.style,a:l.a,b:l.b,author:l.author,img:l.img}):''); };
   const items='<section class="om-sec"><h3>Articles</h3><div class="om-lines">'
    +o.lines.map(l=>'<div class="om-ln"><span class="om-th">'+thumb(l)+'</span><span class="om-t">'+esc(l.title)+'<small>'+l.qty+' × '+fmtA(l.price)+'</small></span><b>'+fmtA(l.price*l.qty)+'</b></div>').join('')
    +(o.disc?'<div class="om-sum"><span>Code '+esc(o.promo||'promo')+'</span><b>-'+fmtA(o.disc)+'</b></div>':'')

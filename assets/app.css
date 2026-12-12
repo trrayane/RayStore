@@ -1793,7 +1793,7 @@ html[dir="rtl"] .pd-back svg{transform:none}
 
   /* commandes : réf + total / client / date + wilaya / statut / actions */
   .oc .t tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ref tot" "cli cli" "dat wil" "st st" "act act"}
-  .oc .t td:nth-child(1){grid-area:ref}
+  .oc .t td:nth-child(1){grid-area:ref;white-space:nowrap;font-size:13px}
   .oc .t td:nth-child(2){grid-area:dat}
   .oc .t td:nth-child(3){grid-area:cli}
   .oc .t td:nth-child(4){grid-area:wil}
@@ -1888,3 +1888,63 @@ html[dir="rtl"] .pd-back svg{transform:none}
 @media (max-width:639px){.low-g{grid-template-columns:minmax(0,1fr)}}
 .om-th img{object-fit:contain;background:#fff}
 @media (max-width:639px){.om-th{width:80px;height:112px}}
+@media (max-width:639px){
+  .om-head .am-h{font-size:19px}
+  .om-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .om-st .sel{flex:1 1 auto}
+}
+
+/* Fiche commande : bloc client compact */
+.om-name{margin:0;font-weight:700;font-size:15px}
+.om-tel{margin-left:6px;font-weight:600;color:var(--ink);white-space:nowrap}
+.om-line{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.om-msg{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--hi);font-size:13.5px}
+.t .acts .ic svg{width:16px;height:16px}
+
+/* ===== Mobile : cartes compactes (commandes, produits, fiche commande) ===== */
+@media (max-width:639px){
+  .am-box{padding:16px}
+  .om-st{margin:10px 0 8px}
+  .om-bar{gap:6px}
+  .om-bar .btn{min-height:40px}
+  .om-sec{margin-top:8px;padding:12px}
+  .om-sec h3{margin-bottom:6px}
+  .om-hist{margin-top:8px;padding-top:8px}
+  .om-ln{gap:12px;padding:8px 0}
+  .om-th{width:64px;height:90px}
+  .om-sum{padding-top:6px}
+
+  /* commandes : réf + total / client / lieu + date / statut + boutons */
+  .oc .t tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ref tot" "cli cli" "wil dat" "st act";gap:4px 10px;padding:12px 14px;margin-bottom:10px}
+  .oc .t td[data-l]::before{display:none}
+  .oc .t td:nth-child(1) b{font-size:13px}
+  .oc .t td:nth-child(3){font-weight:700;margin-top:2px}
+  .oc .t td:nth-child(3) br{display:none}
+  .oc .t td:nth-child(3) small{margin-left:6px;font-weight:500}
+  .oc .t td:nth-child(2),.oc .t td:nth-child(4){font-size:12.5px;color:var(--muted)}
+  .oc .t td:nth-child(2){text-align:right}
+  .oc .t td:nth-child(5){font-size:15px}
+  .oc .t td:nth-child(6){margin-top:6px}
+  .oc .t td:nth-child(6) .sel{width:100%;min-height:40px}
+  .oc .t td:nth-child(7){margin-top:6px}
+  .oc .acts{gap:6px}
+  .oc .acts .btn{min-height:40px;flex:none}
+  .oc .acts .t-lbl{display:none}
+  .oc .acts a.btn{width:40px;padding:0}
+  .oc .acts .btn.ib{width:40px}
+
+  /* produits : photo / nom + étoile / type · prix · stock / boutons */
+  .cards .t tr{grid-template-columns:52px minmax(0,1fr) auto auto 40px;grid-template-areas:"th name name name star" "th type price stock stock" "act act act act act";gap:4px 10px;padding:12px;margin-bottom:10px}
+  .cards .t td[data-l]::before{display:none}
+  .cards .t td:nth-child(4),.cards .t td:nth-child(6){display:none}
+  .cards .t td.pn{font-size:14px;line-height:1.3}
+  .cards .t td.pn b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cards .t td:nth-child(3){grid-area:type;font-size:12.5px;color:var(--muted);align-self:end}
+  .cards .t td:nth-child(5){grid-area:price;align-self:end;font-size:13.5px}
+  .cards .t td:nth-child(7){grid-area:stock;align-self:end;font-size:12.5px;text-align:right}
+  .cards .t td:nth-child(7)::before{display:inline!important;content:"Stock ";margin:0;font-family:inherit;font-size:inherit;color:var(--muted)}
+  .cards .t td.pa{margin-top:6px}
+  .cards .pa .btn{min-height:40px}
+  .cards .pa .btn.sm.ib{width:40px}
+  .cards .rb.s{width:40px;height:40px}
+}
