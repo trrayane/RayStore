@@ -582,7 +582,8 @@ html[dir="rtl"] #smlist li[data-i][aria-selected="true"]{box-shadow:inset -3px 0
 .btn.sm{min-height:40px;padding:0 16px;font-size:14px;gap:8px;box-shadow:var(--e1)}
 .btn.sm svg{width:16px;height:16px}
 .btn.danger{background:transparent;color:var(--err);border-color:var(--err);box-shadow:none}
-.btn.danger:hover{filter:none;background:var(--err);color:var(--bg);box-shadow:var(--e2)}
+@media (hover:hover){.btn.danger:hover{filter:none;background:var(--err);color:var(--bg);box-shadow:var(--e2)}}
+.btn.danger:active{background:var(--err);color:var(--bg)}
 .sel.sm{height:40px;padding:0 10px;font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:26px}
 .kpi{background:var(--hi);border:1px solid var(--line);border-radius:var(--r24);padding:20px;box-shadow:var(--e2)}
@@ -1928,7 +1929,8 @@ html[dir="rtl"] .pd-back svg{transform:none}
   .oc .t td:nth-child(6) .sel{width:100%;min-height:40px}
   .oc .t td:nth-child(7){margin-top:6px}
   .oc .acts{gap:6px}
-  .oc .acts .btn{min-height:40px;flex:none}
+  .oc .acts .btn{min-height:40px;height:40px;flex:none;box-sizing:border-box}
+  .oc .acts a.btn,.oc .acts .btn.ib{flex:0 0 40px;min-width:40px}
   .oc .acts .t-lbl{display:none}
   .oc .acts a.btn{width:40px;padding:0}
   .oc .acts .btn.ib{width:40px}
