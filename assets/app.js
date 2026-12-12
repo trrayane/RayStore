@@ -1324,10 +1324,11 @@ function waLink(o){
 /* Commandes confirmées sans colis : on peut créer leurs colis par lot. */
 const canParcel=o=>o._srvId&&o.status==='confirmed'&&!o.tracking;
 function ordTable(list,full){
+  const pk=full&&list.some(canParcel); // place réservée au ✓ pour que les boutons restent alignés
   return '<div class="tw mc oc"><table class="t"><thead><tr><th>Réf.</th><th>Date</th><th>Client</th><th>Wilaya</th><th>Total</th><th>Statut</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'
    +list.map(o=>'<tr><td>'+'<b class="mono">'+esc(o.id)+'</b></td><td data-l="Date">'+esc(fdate(o.date))+'</td><td data-l="Client">'+esc(o.name)+'<br><small class="mut">'+esc(o.phone)+'</small></td><td data-l="Wilaya">'+esc(o.wil)+'</td><td class="oc-tot"><b>'+fmtA(o.total)+'</b></td>'
     +'<td data-l="Statut">'+(full?'<select class="sel sm" data-a-status="'+esc(o.id)+'" aria-label="Statut de '+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select>':'<span class="st '+esc(o.status)+'">'+esc(STAT[o.status]||o.status)+'</span>')+'</td>'
-    +'<td><div class="acts">'+(full&&canParcel(o)?'<label class="btn soft sm ib o-pick" title="Sélectionner pour créer le colis"><input type="checkbox" data-a-osel="'+esc(o.id)+'"'+(AD.osel[o.id]?' checked':'')+' aria-label="Sélectionner '+esc(o.id)+' pour créer son colis"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>':'')+'<button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>'
+    +'<td><div class="acts">'+(full&&canParcel(o)?'<label class="btn soft sm ib o-pick" title="Sélectionner pour créer le colis"><input type="checkbox" data-a-osel="'+esc(o.id)+'"'+(AD.osel[o.id]?' checked':'')+' aria-label="Sélectionner '+esc(o.id)+' pour créer son colis"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>':(pk?'<span class="o-pick-sp" aria-hidden="true"></span>':''))+'<button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>'
     +(full?'<a class="btn soft sm" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" aria-label="'+(o.status==='new'?'Confirmer sur WhatsApp':'WhatsApp')+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/></svg></span><span class="t-lbl">WhatsApp</span></a><button class="btn danger sm ib" type="button" data-a="odel" data-id="'+esc(o.id)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button>':'')
     +'</div></td></tr>').join('')+'</tbody></table></div>';
 }
@@ -1713,7 +1714,7 @@ function admSettings(){
 function carrRows(){
   if(CARR===null){ ensureCarr().then(()=>{ if(route.path==='/admin/settings') render(); }); return '<p class="a-empty">Chargement…</p>'; }
   const row=(key,name,hint)=>'<div class="carr-row"><div><b>'+name+'</b><p class="hint" style="margin:3px 0 0">'+hint+'</p></div>'
-    +'<div class="a-acts"><b class="'+(CARR[key]?'mv-up':'mut')+'">'+(CARR[key]?'Configuré':'Non configuré')+'</b>'
+    +'<div class="a-acts"><b class="car-st '+(CARR[key]?'mv-up':'mut')+'">'+(CARR[key]?'Configuré':'Non configuré')+'</b>'
     +'<button class="btn soft sm" type="button" data-a="carr-test" data-c="'+key+'"'+(CARR[key]?'':' disabled')+'>Tester la connexion</button></div></div>';
   return row('yalidine','Yalidine','Clés YALIDINE_API_ID et YALIDINE_API_TOKEN dans .env du serveur.')
     +row('zr','ZR Express','Clés ZREXPRESS_API_KEY et ZREXPRESS_TENANT_ID dans .env du serveur.')

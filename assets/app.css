@@ -1962,3 +1962,12 @@ html[dir="rtl"] .pd-back svg{transform:none}
 .o-pick:has(input:checked){background:var(--ink);color:#fff}
 .o-pick:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
 .t .acts .ic{flex:none}
+/* tableaux : chaque colonne garde la même largeur d'une ligne à l'autre */
+.o-pick-sp{width:40px;height:40px;flex:none}
+@media (min-width:640px){
+  .t td > .sel,.t td > .cs.sel{width:150px;justify-content:space-between}
+}
+@media (max-width:639px){.o-pick-sp{display:none}}
+.t td > .st{min-width:96px;text-align:center}
+.t .acts [data-a=bl-add],.t .acts [data-a=bl-del]{min-width:120px}
+.car-st{display:inline-block;min-width:118px;align-self:center}
