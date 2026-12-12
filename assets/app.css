@@ -1845,3 +1845,44 @@ html[dir="rtl"] .pd-back svg{transform:none}
   .sidebar .item .lbl-s{font-size:10.5px;letter-spacing:0}
   .adm-main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 }
+
+/* Admin : fiche commande */
+.om-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.om-head .am-h{margin:0}
+.om-sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+.om-x{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:12px;background:var(--hi);color:var(--ink);cursor:pointer}
+.om-x:hover{background:var(--hst)}
+.om-st{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+.om-st label{font-size:13px;font-weight:700;color:var(--muted)}
+.om-st .sel{flex:0 1 220px}
+.om-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.om-bar .btn{width:100%;min-width:0;padding-inline:10px}
+.om-bar .ic svg{width:16px;height:16px}
+.om-sec{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.om-sec h3{margin:0 0 10px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.om-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:0;font-size:14px}
+.om-kv dt{color:var(--muted)}
+.om-kv dd{margin:0;overflow-wrap:anywhere}
+.om-hist{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.om-hist.warn{color:var(--err)}
+.om-link{min-height:32px;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.om-link.danger{color:var(--err)}
+.om-ln{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.om-th{flex:none;width:40px;height:56px;border-radius:8px;overflow:hidden;background:var(--hi)}
+.om-th .cv{width:100%;height:100%;aspect-ratio:auto}
+.om-th img{width:100%;height:100%;object-fit:cover;display:block}
+.om-t{flex:1 1 auto;min-width:0}
+.om-t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.om-sum{display:flex;justify-content:space-between;gap:12px;padding:8px 0 0;font-size:14px}
+.om-tot{margin-top:4px;padding-top:10px;border-top:1px solid var(--ink);font-size:16px}
+.om-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.om-create{display:flex;flex-direction:column;gap:8px}
+.om-create .btn{width:100%}
+.om-sec textarea{width:100%;box-sizing:border-box}
+.om-note-act{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px}
+.om-kv .lnk{min-height:0;padding:0;display:inline}
+/* Tableau de bord : 9 produits à réapprovisionner, en grille 3 x 3 */
+.low-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.low-g .hc-tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1100px){.low-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:639px){.low-g{grid-template-columns:minmax(0,1fr)}}

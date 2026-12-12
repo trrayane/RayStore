@@ -56,6 +56,11 @@ function errMsg(r) {
     if (d.title) return String(d.title) + (d.status ? ' (' + d.status + ')' : '');
     if (d.error && d.error.description) return String(d.error.description);
     if (d.error) return String(d.error);
+    // Validation Laravel (Ecotrack) : le détail par champ est dans errors, pas dans message
+    if (d.errors && typeof d.errors === 'object' && !Array.isArray(d.errors)) {
+      const det = Object.keys(d.errors).map((k) => k + ' : ' + [].concat(d.errors[k]).join(', ')).join(' ; ');
+      if (det) return det;
+    }
     if (d.message) return String(d.message);
     if (Array.isArray(d.errors) && d.errors.length) return d.errors.map((e) => e.description || e.code || JSON.stringify(e)).join(' ; ');
     try { return JSON.stringify(d).slice(0, 300); } catch (e) { /* non JSON */ }
@@ -418,12 +423,35 @@ async function andCommunes(wilCode) {
   return arr;
 }
 
+/* « Benaknoun », « ben-aknoun », « Ben Aknoun » : mêmes lettres, sans espaces, tirets ni accents. */
+const comKey = (s) => strip(s).replace(/[^a-z0-9]/g, '');
+
+function andMatchCommune(arr, com) {
+  const want = comKey(com);
+  if (!want) return null;
+  return arr.find((x) => comKey(x.nom) === want)
+    || arr.find((x) => { const k = comKey(x.nom); return k && (k.includes(want) || want.includes(k)); })
+    || null;
+}
+
 async function andResolveCommune(o) {
   const arr = await andCommunes(shipWilayaCode(o));
-  const want = strip(o.com);
-  let hit = arr.find((x) => strip(x.nom) === want);
-  if (!hit && want) hit = arr.find((x) => strip(x.nom).includes(want) || want.includes(strip(x.nom)));
-  return hit ? String(hit.nom) : String(o.com || o.wilName || '');
+  if (!arr.length) return String(o.com || o.wilName || '');
+  const hit = andMatchCommune(arr, o.com);
+  if (hit) return String(hit.nom);
+  // Anderson refuse une commune hors de sa liste : on le dit clairement plutôt qu'une erreur obscure
+  const first = comKey(o.com).charAt(0);
+  const near = arr.map((x) => String(x.nom || '')).filter((n) => first && comKey(n).charAt(0) === first).slice(0, 8);
+  throw new Error('Anderson : commune « ' + (o.com || '?') + ' » inconnue pour la wilaya ' + shipWilayaCode(o)
+    + '. Corrige la commune de la commande (bouton Modifier)' + (near.length ? ', par ex. : ' + near.join(', ') : '') + '.');
+}
+
+/* Communes livrées par Anderson pour une wilaya (liste du formulaire de commande). */
+async function communeNames(wilCode) {
+  if (!available().anderson) return [];
+  const arr = await andCommunes(WILAYA_PARENT_CODE[wilCode] || wilCode);
+  const names = arr.filter((x) => Number(x.is_active) !== 0).map((x) => String(x.nom || '').trim()).filter(Boolean);
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'fr'));
 }
 
 async function andStops(o) {
@@ -613,4 +641,4 @@ async function cancelParcel(c, tracking) {
   throw new Error('Annulation non disponible pour ce transporteur');
 }
 
-module.exports = { andFees, available, testCarrier, createParcel, getTracking, listStops, getLabel, cancelParcel, normPhoneLocal, normPhoneZr };
+module.exports = { communeNames, andFees, available, testCarrier, createParcel, getTracking, listStops, getLabel, cancelParcel, normPhoneLocal, normPhoneZr };
