@@ -320,7 +320,8 @@ function normSeries(s){
   const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#5b3b7a';
   s.k=String(s.k); s.name=String(s.name||''); s.type=TYPES.includes(s.type)?s.type:'manga'; s.lang=isGood(s.type)?'':(['en','fr','ar'].includes(s.lang)?s.lang:'fr');
   s.genres=isGood(s.type)?[]:(Array.isArray(s.genres)?s.genres:[]).filter(g=>DEMOS.includes(g)||GENRES.includes(g)); if(!s.genres.length&&!isGood(s.type)) s.genres=['action'];
-  s.vols=(Array.isArray(s.vols)?s.vols:[]).map(Number).filter(n=>n>0);
+  /* Un goodie n'a pas de tomes : une seule fiche, toujours affichée. */
+  s.vols=isGood(s.type)?[1]:(Array.isArray(s.vols)?s.vols:[]).map(Number).filter(n=>n>0);
   s.price=Math.max(0,+s.price||0); s.old=+s.old>s.price?+s.old:0;
   s.style=TYPES.includes(s.style)?s.style:s.type; s.a=hex(s.a); s.b=hex(s.b); s.label=s.label==='book'?'book':'';
   s.feat=!!s.feat; s.img=s.img||''; s.art=s.art||''; s.author=s.author||''; s.short=s.short||'';
@@ -488,7 +489,7 @@ function cover(o){
   const st=BOOKS.includes(o.style)?o.style:'manga';
   return '<div class="cv cv-'+st+'" style="--a:'+o.a+';--b:'+o.b+';--fs:'+fs+'cqw" aria-hidden="true"><span class="cv-t">'+esc(coverTitle(o))+'</span>'+(o.vol!=null?'<span class="cv-v">'+o.vol+'</span>':'')+(o.author?'<span class="cv-x">'+esc(o.author)+'</span>':'')+'</div>';
 }
-const itemCover=(it,pri,w)=>cover({title:it.s.short||it.s.name,explicit:!!it.s.short,vol:it.vol,style:it.s.style,a:it.s.a,b:it.s.b,author:it.s.author,img:it.s.img,pri:pri,w:w});
+const itemCover=(it,pri,w)=>cover({title:it.s.short||it.s.name,explicit:!!it.s.short,vol:isGood(it.s.type)?null:it.vol,style:it.s.style,a:it.s.a,b:it.s.b,author:it.s.author,img:it.s.img,pri:pri,w:w});
 const serCover=(k,v)=>itemCover(byId(k+'-'+v));
 
 /* ================= Cartes ================= */
@@ -1224,7 +1225,7 @@ function volsTxt(v){
   while(i<a.length){ let j=i; while(j+1<a.length&&a[j+1]===a[j]+1) j++; out.push(j>i?a[i]+'-'+a[j]:String(a[i])); i=j+1; }
   return out.join(', ');
 }
-const serThumb=s=>'<span class="th">'+cover({title:s.short||s.name||'?',explicit:!!s.short,vol:s.vols[0],style:s.style,a:s.a,b:s.b,img:s.img,w:120,pri:true})+'</span>';
+const serThumb=s=>'<span class="th">'+cover({title:s.short||s.name||'?',explicit:!!s.short,vol:isGood(s.type)?null:s.vols[0],style:s.style,a:s.a,b:s.b,img:s.img,w:120,pri:true})+'</span>';
 const fld=(id,label,inner,hint)=>'<div class="fld"><label for="'+id+'">'+label+'</label>'+inner+(hint?'<p class="hint">'+hint+'</p>':'')+'</div>';
 
 /* ---- Fenêtres modales ---- */
@@ -1479,7 +1480,7 @@ function prodRows(){
     &&(!q||qHit(serHay(s),q)));
    if(!l.length) return '<tr><td colspan="9"><p class="a-empty">Aucune série trouvée.</p></td></tr>';
    return l.map(s=>'<tr><td>'+serThumb(s)+'</td><td class="pn"><b>'+esc(s.name)+'</b><br><small class="mut">'+esc(s.author||'—')+'</small></td><td data-l="Type">'+esc(I18N.fr['ty_'+s.type])+'</td><td data-l="Langue">'+esc(I18N.fr['lang_'+s.lang]||'—')+'</td>'
-    +'<td data-l="Prix">'+(s.old?'<s>'+fmtA(s.old)+'</s><br>':'')+'<b>'+fmtA(s.price)+'</b></td><td data-l="Volumes">'+s.vols.length+' <small class="mut">('+esc(volsTxt(s.vols))+')</small></td>'
+    +'<td data-l="Prix">'+(s.old?'<s>'+fmtA(s.old)+'</s><br>':'')+'<b>'+fmtA(s.price)+'</b></td><td data-l="Volumes">'+(isGood(s.type)?'—':s.vols.length+' <small class="mut">('+esc(volsTxt(s.vols))+')</small>')+'</td>'
     +'<td data-l="Stock">'+(s.stock>0?'<b>'+s.stock+'</b>':'<span class="st" style="color:#c0392b">Épuisé</span>')+'</td>'
     +'<td class="pf"><button class="rb s fv" type="button" data-a="feat" data-k="'+esc(s.k)+'" aria-pressed="'+(!!s.feat)+'" aria-label="Mettre en avant : '+esc(s.name)+'">'+ICA.star+'</button></td>'
     +'<td class="pa"><div class="acts"><a class="btn soft sm" href="#/admin/edit/'+esc(s.k)+'">Modifier</a><button class="btn soft sm ib" type="button" data-a="dup" data-k="'+esc(s.k)+'" aria-label="Dupliquer" title="Dupliquer"><span class="ic">'+ICA.copy+'</span></button><button class="btn danger sm ib" type="button" data-a="del" data-k="'+esc(s.k)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button></div></td></tr>').join('');

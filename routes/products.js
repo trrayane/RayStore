@@ -20,7 +20,7 @@ function normSeries(s = {}) {
   const genresArr = Array.isArray(s.genres) ? s.genres : [];
   const genres = isGood ? [] : genresArr.filter((g) => DEMOS.includes(g) || GENRES.includes(g));
   const volsArr = Array.isArray(s.vols) ? s.vols : [];
-  const vols = volsArr.map((n) => Number(n)).filter((n) => n > 0);
+  const vols = isGood ? [1] : volsArr.map((n) => Number(n)).filter((n) => n > 0);
   const price = Math.max(0, Number(s.price) || 0);
   const oldv = Number(s.old) > price ? Number(s.old) : 0;
   const style = TYPES.includes(s.style) ? s.style : type;
