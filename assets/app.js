@@ -32,6 +32,8 @@ const BOOKS  = ['manga','manhwa','novel'];
 // Goodies : chaque catégorie = un type. Pour en ajouter une, ajoute-la ici + ses libellés (ty_xxx) + son icône dans GI.
 const GOODS  = ['figurine','poster','apparel','accessory','cards','deco','plush','mug','sticker','jewelry','stationery','bag','phonecase'];
 const TYPES  = BOOKS.concat(GOODS);
+/* Rang de catégorie : livres d'abord, puis chaque type de goodies regroupé. */
+const grp=it=>TYPES.indexOf(it.s.type);
 const isGood = ty=>GOODS.includes(ty);
 const GI = {
   figurine:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.8"/><path d="M8 21l1.5-9h5L16 21M9.5 12L6 9.5M14.5 12L18 9.5"/></svg>',
@@ -685,10 +687,10 @@ function syncHome(){
   const g=$('#hgrid'); if(!g) return;
   const q=HF.q.trim(), mn=HF.min===''?0:+HF.min, mx=HF.max===''?Infinity:+HF.max, st=it=>+it.s.stock>0?1:0;
   const l=ITEMS.filter(it=>(HF.type==='all'||it.s.type===HF.type)&&it.price>=mn&&it.price<=mx&&(!q||qHit(itemHay(it),q)));
-  if(HF.sort==='lo') l.sort((a,b)=>st(b)-st(a)||a.price-b.price);
-  else if(HF.sort==='hi') l.sort((a,b)=>st(b)-st(a)||b.price-a.price);
-  else if(HF.sort==='az') l.sort((a,b)=>st(b)-st(a)||itemTitle(a).localeCompare(itemTitle(b)));
-  else l.sort((a,b)=>st(b)-st(a)||b.order-a.order);
+  if(HF.sort==='lo') l.sort((a,b)=>grp(a)-grp(b)||st(b)-st(a)||a.price-b.price);
+  else if(HF.sort==='hi') l.sort((a,b)=>grp(a)-grp(b)||st(b)-st(a)||b.price-a.price);
+  else if(HF.sort==='az') l.sort((a,b)=>grp(a)-grp(b)||st(b)-st(a)||itemTitle(a).localeCompare(itemTitle(b)));
+  else l.sort((a,b)=>grp(a)-grp(b)||st(b)-st(a)||b.order-a.order);
   const shown=l.slice(0,HF.page*PAGE);
   g.innerHTML=shown.length?shown.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><h2>'+t('no_res')+'</h2></div>';
   $('#hcount').textContent=t('n_prod',{n:l.length});
@@ -750,10 +752,10 @@ function filtered(){
     &&(!F.genre.length||F.genre.some(g=>it.s.genres.includes(g)))&&it.price<=F.max&&it.price>=F.min&&(!F.promo||(it.old&&+it.s.stock>0))
     &&(!q||qHit(itemHay(it),q)));
   const inStock=it=>+it.s.stock>0?1:0;
-  if(F.sort==='new') l.sort((a,b)=>inStock(b)-inStock(a)||b.order-a.order);
-  else if(F.sort==='lo') l.sort((a,b)=>inStock(b)-inStock(a)||a.price-b.price||b.order-a.order);
-  else if(F.sort==='hi') l.sort((a,b)=>inStock(b)-inStock(a)||b.price-a.price||b.order-a.order);
-  else l.sort((a,b)=>inStock(b)-inStock(a)||itemTitle(a).localeCompare(itemTitle(b)));
+  if(F.sort==='new') l.sort((a,b)=>grp(a)-grp(b)||inStock(b)-inStock(a)||b.order-a.order);
+  else if(F.sort==='lo') l.sort((a,b)=>grp(a)-grp(b)||inStock(b)-inStock(a)||a.price-b.price||b.order-a.order);
+  else if(F.sort==='hi') l.sort((a,b)=>grp(a)-grp(b)||inStock(b)-inStock(a)||b.price-a.price||b.order-a.order);
+  else l.sort((a,b)=>grp(a)-grp(b)||inStock(b)-inStock(a)||itemTitle(a).localeCompare(itemTitle(b)));
   return l;
 }
 const chip=(k,v,label)=>'<button type="button" class="chip" data-f="'+k+'" data-v="'+v+'" aria-pressed="false">'+esc(label)+'</button>';
