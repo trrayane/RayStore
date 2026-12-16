@@ -183,7 +183,7 @@ RS_KEYS.forEach(([nk, ok, scope]) => { try { const st = scope==='session' ? sess
 
 let lang='fr', cart={}, favs=[], wilaya='16', shipM='home', route={path:'/',q:{},raw:'/'}, curRaw=null, forcedRaw=null, F=null, lastFocus=null, flipT=null;
 let TS_SITE='';
-const form={name:'',phone:'',addr:'',com:''};
+const form={name:'',phone:'',addr:'',com:'',notes:''};
 try{ const sv=JSON.parse(localStorage.getItem('rs_checkout_form')||'null'); if(sv&&typeof sv==='object'){ form.name=sv.name||''; form.phone=sv.phone||''; form.addr=sv.addr||''; form.com=sv.com||''; if(sv.wil) wilaya=String(sv.wil); } }catch(x){}
 const hasSavedForm=()=>{ try{ return !!localStorage.getItem('rs_checkout_form'); }catch(x){ return false; } };
 try{
@@ -247,7 +247,7 @@ let bootDone=false;
 /* Tant que le serveur n'a pas répondu, on n'affiche pas le catalogue de
    démonstration : soit le cache local existe (visiteur déjà venu), soit on
    montre un squelette de chargement. */
-let BOOTED=false, BOOT_FAILED=false;
+let BOOTED=false, BOOT_FAILED=false, _lastPr='';
 async function bootSync(){
   let changed=false;
   try{
@@ -269,9 +269,10 @@ async function bootSync(){
       if(st.catimg&&typeof st.catimg==='object') CATIMG=st.catimg;
     }
     if(Array.isArray(pr)){
+      /* Comparer la réponse brute à la précédente (SERIES est normalisé, il différait toujours). */
       const next=JSON.stringify(pr);
-      const cur=SERIES.length?JSON.stringify(SERIES):'';
-      if(next!==cur){
+      if(next!==_lastPr){
+        _lastPr=next;
         SERIES=pr.map(s=>{ const c=JSON.parse(JSON.stringify(s)); if(c.desc==null) c.desc=''; return c; });
         SERIES.forEach(normSeries); changed=true;
       }
@@ -911,7 +912,7 @@ function viewCheckout(ok){
         +'</div>'
       +'</fieldset>'
      +'<div class="fld"><label for="f-addr">'+t('f_addr')+' <span class="req">*</span></label><input id="f-addr" autocomplete="street-address" placeholder="Ex : Rue 12, bâtiment 4, 3e étage…" value="'+esc(form.addr)+'" aria-describedby="e-addr"><p class="err" id="e-addr" hidden></p></div>'
-     +'<div class="fld" style="margin-bottom:0"><label for="f-notes">'+t('co_notes')+'</label><textarea id="f-notes" placeholder="'+t('f_notes_ph')+'"></textarea></div>'
+     +'<div class="fld" style="margin-bottom:0"><label for="f-notes">'+t('co_notes')+'</label><textarea id="f-notes" placeholder="'+t('f_notes_ph')+'">'+esc(form.notes)+'</textarea></div>'
    +'</form>'
    +'<aside class="panel sumb">'
      +'<h2>'+t('co_order')+'</h2>'
@@ -1009,7 +1010,7 @@ async function submitOrder(){
     if(srv.wa_url) order.wa_url=srv.wa_url;
   } else order._pending=true;
   orders.unshift(order); saveOrders();
-  cart={}; coupon=null; save(); updateHdr(); ordBusy=false;
+  cart={}; coupon=null; form.notes=''; save(); updateHdr(); ordBusy=false;
   refreshStock(false);
   $('#app').innerHTML=viewCheckout(true); window.scrollTo(0,0);
   if(!srv) toast('Commande enregistrée — serveur injoignable, envoi en attente');
@@ -2284,6 +2285,8 @@ app.addEventListener('click',e=>{
 });
 let _catT=null;
 app.addEventListener('input',e=>{
+  /* Checkout : chaque frappe est gardée, un rendu de la page (retour sur l'onglet, mise à jour du stock) ne vide plus le formulaire. */
+  const fk={'f-name':'name','f-phone':'phone','f-com':'com','f-addr':'addr','f-notes':'notes'}[e.target.id]; if(fk) form[fk]=e.target.value;
   if(e.target.id==='cq'){ F.q=e.target.value; F.page=1; clearTimeout(_catT); _catT=setTimeout(syncCat,120); }
   if(e.target.id==='hq'||e.target.id==='hmin'||e.target.id==='hmax'){ HF[e.target.id.slice(1)]=e.target.value; HF.page=1; clearTimeout(_catT); _catT=setTimeout(syncHome,150); }
 });
