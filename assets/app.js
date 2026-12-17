@@ -1261,7 +1261,89 @@ function admShell(key,inner){
      +'<a class="action" href="#/" aria-label="Voir la boutique" title="Voir la boutique"><span class="ic">'+IC.shop+'</span></a>'
      +'<button class="action" type="button" data-a="logout" aria-label="Déconnexion" title="Déconnexion"><span class="ic">'+ICA.out+'</span></button>'
    +'</div></aside>'
-   +'<section class="adm-main">'+inner+'</section></div>';
+   +'<section class="adm-main">'+notifBar()+inner+'</section></div>';
+}
+/* ---- Notifications colis (cloche de l'admin) : un événement par changement de statut chez le transporteur ---- */
+const NOTIF={unread:0,items:[],open:false,loading:false,syncing:false,lastSync:0,timer:0};
+const NI={
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>',
+  sync:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  truck:'<svg viewBox="0 0 24 24"><path d="M1 4h13v12H1zM14 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-6h6v6"/></svg>',
+  ok:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
+  warn:'<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>'
+};
+function notifMeta(n){
+  const tk=n.tracking||n.ref||'', cl=n.client?' ('+n.client+')':'', st=n.status||'';
+  switch(n.kind){
+    case 'ready': return {ic:NI.box,t:st,m:'Le colis '+tk+cl+' est enregistré chez le transporteur.'};
+    case 'transit': return {ic:NI.truck,t:'Colis en route',m:'Le colis '+tk+cl+' : '+st+'.'};
+    case 'office': return {ic:NI.home,t:'Colis arrivé au bureau',m:'Le colis '+tk+cl+' : '+st+'.'};
+    case 'out': return {ic:NI.truck,t:'Colis en cours de livraison',m:'Le colis '+tk+' est sorti en livraison chez '+(n.client||'ton client')+'.'};
+    case 'delivered': return {ic:NI.ok,t:'Colis livré',m:'Le colis '+tk+' a été livré à '+(n.client||'ton client')+'.'};
+    case 'failed': return {ic:NI.warn,t:'Tentative de livraison échouée',m:'Le colis '+tk+cl+' : '+st+'.'};
+    case 'returning': return {ic:NI.back,t:'Retour en cours',m:'Le colis '+tk+cl+' revient vers toi.'};
+    case 'returned': return {ic:NI.back,t:'Colis retourné',m:'Le colis '+tk+cl+' t\u2019a été retourné.'};
+    case 'problem': return {ic:NI.warn,t:st,m:'Problème sur le colis '+tk+cl+'.'};
+    default: return {ic:NI.box,t:st,m:'Le colis '+tk+cl+' : '+st+'.'};
+  }
+}
+function notifAgo(d){
+  const s=(Date.now()-new Date(d).getTime())/1000;
+  if(!(s>=0)||s<60) return 'à l\u2019instant';
+  if(s<3600) return Math.floor(s/60)+' min';
+  if(s<86400) return Math.floor(s/3600)+' h';
+  if(s<7*86400) return Math.floor(s/86400)+' j';
+  return new Date(d).toLocaleDateString('fr-FR');
+}
+function notifList(){
+  if(NOTIF.loading&&!NOTIF.items.length) return '<p class="np-empty">Chargement\u2026</p>';
+  if(!NOTIF.items.length) return '<p class="np-empty">Aucune notification pour l\u2019instant.<br><small>Chaque changement de statut d\u2019un colis s\u2019affichera ici.</small></p>';
+  return NOTIF.items.map(n=>{ const m=notifMeta(n);
+    return '<button type="button" class="np-it'+(n.read?'':' un')+' k-'+esc(n.kind||'info')+'" data-a="notif-go" data-id="'+esc(String(n.id))+'" data-o="'+esc(n.order_id)+'">'
+      +'<span class="np-ic">'+m.ic+'</span><span class="np-tx"><span class="np-h"><b>'+esc(m.t)+'</b><time>'+notifAgo(n.created_at)+'</time></span><span class="np-m">'+esc(m.m)+'</span></span></button>'; }).join('');
+}
+function notifPanel(){
+  return '<div class="npanel" id="npanel" role="dialog" aria-label="Notifications des colis"'+(NOTIF.open?'':' hidden')+'>'
+    +'<div class="np-top"><b>Notifications</b>'+(NOTIF.unread?'<span class="np-n">'+NOTIF.unread+'</span>':'')
+    +'<span class="np-acts"><button type="button" class="np-b'+(NOTIF.syncing?' spin':'')+'" data-a="notif-sync" title="Vérifier les colis maintenant" aria-label="Vérifier les colis maintenant">'+NI.sync+'</button>'
+    +'<button type="button" class="np-b" data-a="notif-all" title="Tout marquer comme lu" aria-label="Tout marquer comme lu"'+(NOTIF.unread?'':' disabled')+'>'+NI.check+'</button></span></div>'
+    +'<div class="np-list">'+notifList()+'</div></div>';
+}
+function notifBar(){
+  return '<div class="nbar"><div class="nwrap"><button type="button" class="nbell" data-a="notif" aria-label="Notifications des colis'+(NOTIF.unread?' ('+NOTIF.unread+' non lues)':'')+'" aria-expanded="'+NOTIF.open+'" aria-controls="npanel">'+NI.bell
+    +'<span class="nbadge"'+(NOTIF.unread?'':' hidden')+'>'+(NOTIF.unread>99?'99+':NOTIF.unread)+'</span></button>'+notifPanel()+'</div></div>';
+}
+function notifPaint(){
+  const w=$('.nbar'); if(!w) return;
+  const sc=$('.np-list'), top=sc?sc.scrollTop:0;
+  w.outerHTML=notifBar();
+  const ns=$('.np-list'); if(ns) ns.scrollTop=top;
+}
+async function notifLoad(){
+  if(!admOK) return;
+  NOTIF.loading=true;
+  try{ const d=await apiReq('/api/orders/notifications?limit=60',{auth:true}); if(d&&Array.isArray(d.items)){ NOTIF.items=d.items; NOTIF.unread=+d.unread||0; } }catch(x){}
+  NOTIF.loading=false; notifPaint();
+}
+async function notifSync(force){
+  if(NOTIF.syncing||(!force&&Date.now()-NOTIF.lastSync<3*60*1000)) return;
+  NOTIF.syncing=true; NOTIF.lastSync=Date.now(); notifPaint();
+  try{ await apiReq('/api/orders/sync-tracking',{method:'POST',auth:true,timeout:60000}); }catch(x){ if(force) toast('Vérification des colis impossible pour le moment'); }
+  NOTIF.syncing=false; await notifLoad();
+}
+function notifStart(){
+  if(NOTIF.timer||!admOK) return;
+  notifLoad();
+  NOTIF.timer=setInterval(()=>{ if(admOK&&document.visibilityState==='visible'&&/^\/admin(\/|$)/.test(route.path||'')) notifLoad(); },60000);
+  document.addEventListener('visibilitychange',()=>{ if(admOK&&document.visibilityState==='visible'&&/^\/admin(\/|$)/.test(route.path||'')) notifLoad(); });
+}
+function notifToggle(open){
+  NOTIF.open=open; notifPaint();
+  if(open){ notifLoad(); notifSync(false); }
 }
 function admView(p){
   if(!admOK) return admLogin();
@@ -1823,11 +1905,24 @@ function importFile(f){
 }
 
 /* ---- Événements admin ---- */
+document.addEventListener('click',e=>{ if(NOTIF.open&&!(e.target.closest&&e.target.closest('.nwrap'))){ NOTIF.open=false; notifPaint(); } },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&NOTIF.open){ NOTIF.open=false; notifPaint(); const b=$('.nbell'); if(b) b.focus(); } });
 document.addEventListener('click',e=>{
   if(e.target.id==='am'){ amClose(); return; }
   const b=e.target.closest('[data-a]'); if(!b) return;
   const a=b.dataset.a, k=b.dataset.k;
   if(a==='logout'){ admOK=false; ordSynced=false; try{ sessionStorage.removeItem('rs_admin'); sessionStorage.removeItem('rs_session'); }catch(x){} go('/'); return; }
+  if(a==='notif'){ notifToggle(!NOTIF.open); return; }
+  if(a==='notif-sync'){ notifSync(true); return; }
+  if(a==='notif-all'){ NOTIF.items.forEach(n=>n.read=true); NOTIF.unread=0; notifPaint(); apiReq('/api/orders/notifications/read',{method:'POST',auth:true,body:{}}).catch(()=>{}); return; }
+  if(a==='notif-go'){
+    const n=NOTIF.items.find(x=>String(x.id)===b.dataset.id);
+    if(n&&!n.read){ n.read=true; NOTIF.unread=Math.max(0,NOTIF.unread-1); apiReq('/api/orders/notifications/read',{method:'POST',auth:true,body:{id:n.id}}).catch(()=>{}); }
+    NOTIF.open=false; notifPaint();
+    const o=orders.find(x=>x._srvId===b.dataset.o);
+    if(o) ordModal(o); else toast('Commande introuvable dans la liste');
+    return;
+  }
   if(a==='am-x'){ amClose(); return; }
   if(a==='am-ok'){ const f=amCb; amClose(); if(f) f(); return; }
   if(a==='homesec'){ if(k in HOMESEC){ HOMESEC[k]=!HOMESEC[k]; if(persist()){ render(); toast(HOMESEC[k]?'Section affichée':'Section masquée'); pushSettings({homesec:{[k]:HOMESEC[k]}}).catch(syncFail); } } return; }
@@ -2146,6 +2241,7 @@ function render(){
   if(isAd){
     if(!isKnownRoute(p)){ html=viewNotFound(); }
     else{
+      notifStart();
       if(!ordSynced){ ordSynced=true; syncOrders().then(()=>{ const q=route.path; if(q==='/admin'||q.indexOf('/admin/')===0) render(); }); }
       html=admView(p);
     }

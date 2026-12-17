@@ -166,6 +166,22 @@ async function initDb() {
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking TEXT`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_status TEXT`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS label_url TEXT`);
+  /* Notifications admin : un événement par changement de statut chez le transporteur. */
+  await query(`
+    CREATE TABLE IF NOT EXISTS parcel_events (
+      id BIGSERIAL PRIMARY KEY,
+      order_id TEXT NOT NULL,
+      ref TEXT DEFAULT '',
+      client TEXT DEFAULT '',
+      carrier TEXT DEFAULT '',
+      tracking TEXT DEFAULT '',
+      status TEXT NOT NULL,
+      kind TEXT DEFAULT 'info',
+      read BOOLEAN DEFAULT FALSE,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_parcel_events_created ON parcel_events(created_at DESC);
+  `);
 }
 
 function safeParse(v, fallback) {

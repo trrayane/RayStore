@@ -161,6 +161,7 @@ router.get('/:id/tracking', authRequired, async (req, res) => {
   if (!o.carrier || !o.tracking) return res.status(404).json({ error: 'Aucun colis créé pour cette commande' });
   try {
     const t = await carriers.getTracking(o.carrier, o.tracking);
+    await noteTracking(o, t.status);
     await query('UPDATE orders SET tracking_status=$1 WHERE id=$2', [t.status, o.id]);
     const cur = (await query('SELECT status FROM orders WHERE id=$1', [o.id])).rows[0];
     const next = advanceTo(cur && cur.status, t.status);
@@ -227,6 +228,7 @@ async function createAndSave(res, carrier, op, opts, orderId) {
     const p = await carriers.createParcel(carrier, op, opts);
     await query('UPDATE orders SET carrier=$1, tracking=$2, tracking_status=$3, label_url=$4 WHERE id=$5',
       [carrier, p.tracking, p.status || '', p.label || '', orderId]);
+    await noteTracking({ id: orderId, ref: op.ref, name: op.name, carrier, tracking: p.tracking, tracking_status: '' }, p.status || 'Colis créé');
     res.json({ success: true, carrier, tracking: p.tracking, status: p.status || '', label: p.label || '' });
   } catch (e) {
     res.status(502).json({ error: e.message });
@@ -528,15 +530,64 @@ function advanceTo(cur, label) {
   return next && cur in STEP && STEP[cur] < 3 && STEP[next] > STEP[cur] ? next : '';
 }
 
+/* Notifications : chaque changement de statut chez le transporteur devient un événement
+   (cloche de l'admin). kind sert à l'icône et au titre côté interface. */
+function eventKind(label) {
+  const v = plain(label).replace(/[_\s-]+/g, ' ');
+  if (/retour en cours|return in transit|returning/.test(v)) return 'returning';
+  if (/retourn|retour recu|returned/.test(v)) return 'returned';
+  if (/tentative|echou|failed|attempt|reporte|injoignable/.test(v)) return 'failed';
+  if (/en cours de livraison|sorti en livraison|out for delivery|livreur|en livraison/.test(v)) return 'out';
+  if (/\blivree?\b|delivered/.test(v)) return 'delivered';
+  if (/annul|cancel|perdu|lost|incident|exception/.test(v)) return 'problem';
+  if (/relais|stop ?desk|bureau|hub|centre|agence|arrive/.test(v)) return 'office';
+  if (/pret|ready|en attente|pending|cree|created/.test(v)) return 'ready';
+  if (/ramass|transit|expedi|dispatch|picked|collect|vers/.test(v)) return 'transit';
+  return 'info';
+}
+async function noteTracking(o, status) {
+  status = String(status || '').trim();
+  if (!status || plain(status) === plain(o.tracking_status)) return;
+  try {
+    await query('INSERT INTO parcel_events (order_id, ref, client, carrier, tracking, status, kind) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+      [String(o.id), o.ref || '', o.name || '', o.carrier || '', o.tracking || '', status.slice(0, 200), eventKind(status)]);
+  } catch (e) {
+    console.error('[notif colis]', e.message);
+  }
+}
+
+router.get('/notifications', authRequired, async (req, res) => {
+  try {
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const items = await query('SELECT id, order_id, ref, client, carrier, tracking, status, kind, read, created_at FROM parcel_events ORDER BY created_at DESC, id DESC LIMIT $1', [limit]);
+    const unread = await query('SELECT COUNT(*)::int AS n FROM parcel_events WHERE read=FALSE');
+    res.json({ unread: unread.rows[0].n, items: items.rows });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
+});
+
+router.post('/notifications/read', authRequired, async (req, res) => {
+  try {
+    const id = req.body && req.body.id;
+    if (id != null) await query('UPDATE parcel_events SET read=TRUE WHERE id=$1', [String(id)]);
+    else await query('UPDATE parcel_events SET read=TRUE WHERE read=FALSE');
+    res.json({ success: true });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
+});
+
 /* Vérifie le suivi de toutes les commandes en cours qui ont un colis. */
 async function syncTracking(limit) {
-  const r = await query("SELECT id, ref, status, carrier, tracking FROM orders WHERE COALESCE(tracking,'')<>'' AND COALESCE(carrier,'')<>'' AND status IN ('new','confirmed','shipped') ORDER BY created_at ASC LIMIT $1", [limit || 80]);
+  const r = await query("SELECT id, ref, name, status, carrier, tracking, tracking_status FROM orders WHERE COALESCE(tracking,'')<>'' AND COALESCE(carrier,'')<>'' AND status IN ('new','confirmed','shipped') ORDER BY created_at ASC LIMIT $1", [limit || 80]);
   const out = { checked: 0, changed: [], errors: 0 };
   for (let i = 0; i < r.rows.length; i += 5) {
     await Promise.all(r.rows.slice(i, i + 5).map(async (o) => {
       try {
         const t = await carriers.getTracking(o.carrier, o.tracking);
         out.checked++;
+        await noteTracking(o, t.status);
         await query('UPDATE orders SET tracking_status=$1 WHERE id=$2', [t.status, o.id]);
         const next = advanceTo(o.status, t.status);
         if (next && await setStatus(o.id, next)) out.changed.push({ ref: o.ref, from: o.status, to: next });
@@ -560,3 +611,4 @@ router.post('/sync-tracking', authRequired, async (req, res) => {
 module.exports = router;
 module.exports.syncTracking = syncTracking;
 module.exports.trackingToStatus = trackingToStatus;
+module.exports.eventKind = eventKind;
