@@ -633,7 +633,6 @@ table.t{width:100%;border-collapse:collapse;min-width:860px}
 .t tr:last-child td{border-bottom:0}
 .t tbody tr:hover td{background:color-mix(in srgb,var(--hi) 60%,transparent)}
 .t .th{width:44px}
-.promo-t .th{width:58px;border-radius:10px}
 .hbar.th-ln{grid-template-columns:40px minmax(0,1fr) auto;gap:5px 12px;align-items:center}
 .hbar.th-ln .th{width:40px;grid-row:1/3;align-self:center}
 .hbar.th-ln .hb-t{grid-column:2}
@@ -673,9 +672,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .imgbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .imgbtns:has(input:focus-visible) label{outline:3px solid var(--focus);outline-offset:3px}
 .imgbtns label{cursor:pointer}
-.promo-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
-.promo-bar .fld{margin:0}
-.promo-bar .fld input{width:130px}
 .soon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
 .soon-c{margin:0}
 .soon-cv{border-radius:var(--r16);overflow:hidden;margin-bottom:14px}
@@ -898,7 +894,6 @@ img,video,svg{max-width:100%}
   .ap{padding:16px;border-radius:24px}
   .bars{gap:6px}
   .tool .sbar{min-width:0;flex:1 1 100%}
-  .promo-bar .fld,.promo-bar .fld input{width:100%}
   .soon-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .lg .panel{padding:24px 20px}
 }
@@ -1825,7 +1820,6 @@ html[dir="rtl"] .pd-back svg{transform:none}
   .pc .t td:nth-child(7){grid-area:act;justify-self:end}
   .pc .t td:nth-child(7):empty{display:none}
   .pc .th{width:52px}
-  .promo-bar .btn{width:100%}
   .adm-main .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
   .adm-main .tabs::-webkit-scrollbar{display:none}
   .adm-main .tabs .chip{flex:none}

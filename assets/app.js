@@ -736,9 +736,8 @@ function startFlip(){
 
 /* ---- Catalogue ---- */
 function newF(q){
-  const f={genre:[],lang:'all',type:'all',series:'all',min:PMIN,max:PMAX,promo:false,sort:'new',q:'',page:1,turl:''};
+  const f={genre:[],lang:'all',type:'all',series:'all',min:PMIN,max:PMAX,sort:'new',q:'',page:1,turl:''};
   if(q.type&&(TYPES.includes(q.type)||q.type==='goods')){ f.type=q.type; f.turl=q.type; }
-  if(q.promo==='1') f.promo=true;
   if(q.genre) f.genre=q.genre.split(',').filter(g=>DEMOS.includes(g)||GENRES.includes(g));
   return f;
 }
@@ -750,7 +749,7 @@ function filtered(){
   const q=F.q.trim();
   let l=ITEMS.filter(it=>
     (F.type==='all'||it.s.type===F.type||(F.type==='goods'&&isGood(it.s.type)))&&(F.lang==='all'||it.s.lang===F.lang)&&(F.series==='all'||it.s.k===F.series)
-    &&(!F.genre.length||F.genre.some(g=>it.s.genres.includes(g)))&&it.price<=F.max&&it.price>=F.min&&(!F.promo||(it.old&&+it.s.stock>0))
+    &&(!F.genre.length||F.genre.some(g=>it.s.genres.includes(g)))&&it.price<=F.max&&it.price>=F.min
     &&(!q||qHit(itemHay(it),q)));
   const inStock=it=>+it.s.stock>0?1:0;
   if(F.sort==='new') l.sort((a,b)=>inStock(b)-inStock(a)||grp(a)-grp(b)||b.order-a.order);
@@ -798,7 +797,6 @@ function activeChips(){
   if(F.lang!=='all') a.push({k:'lang',v:F.lang,l:t('lang_'+F.lang)});
   if(F.type!=='all'&&F.type!==F.turl) a.push({k:'type',v:F.type,l:t('ty_'+F.type)});
   if(F.series!=='all'){ const s=SERIES.find(x=>x.k===F.series); a.push({k:'series',v:F.series,l:s?s.name:F.series}); }
-  if(F.promo) a.push({k:'promo',v:'1',l:t('promo_only')});
   if(F.min>PMIN) a.push({k:'min',v:String(F.min),l:t('price')+' min : '+fmt(F.min)});
   if(F.max<PMAX) a.push({k:'max',v:String(F.max),l:t('up_to')+' '+fmt(F.max)});
   return a;
@@ -811,8 +809,8 @@ function syncCat(){
   $$('[data-f]').forEach(b=>{
     const k=b.dataset.f,v=b.dataset.v; let on;
     if(k==='genre') on=v==='all'?F.genre.length===0:F.genre.includes(v);
-    else if(k==='promo') on=F.promo; else on=F[k]===v;
-    b.setAttribute(k==='promo'?'aria-checked':'aria-pressed',String(on));
+    else on=F[k]===v;
+    b.setAttribute('aria-pressed',String(on));
   });
   $('#cgrid').innerHTML=shown.length?shown.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><h2>'+t('no_res')+'</h2><button class="btn ghost" type="button" id="creset2">'+t('reset')+'</button></div>';
   $('#cmoreW').hidden=shown.length>=list.length;
@@ -1107,7 +1105,7 @@ async function syncOrders(){
     saveOrders();
   }catch(x){}
 }
-const AD={q:'',type:'all',stock:'all',ost:'all',sel:{},osel:{},ptype:'all'};
+const AD={q:'',type:'all',stock:'all',ost:'all',osel:{}};
 let CARR=null, CARR_P=null, PX=null, amO='';
 const CARRN={anderson:'Anderson Delivery',yalidine:'Yalidine',zr:'ZR Express'};
 function ensureCarr(){
@@ -1251,7 +1249,7 @@ function admLogin(){
 }
 function admShell(key,inner){
   const nn=orders.filter(o=>o.status==='new').length;
-  const N=[['dash','Tableau de bord','/admin',ICA.dash,'Accueil'],['orders','Commandes','/admin/orders',ICA.bag,'Commandes'],['products','Produits','/admin/products',ICA.box,'Produits'],['promos','Promotions','/admin/promos',ICA.tag,'Promos'],['coupons','Codes promo','/admin/coupons',ICA.ticket,'Codes'],['clients','Clients','/admin/clients',ICA.user,'Clients'],['settings','Paramètres','/admin/settings',ICA.cog,'Réglages']];
+  const N=[['dash','Tableau de bord','/admin',ICA.dash,'Accueil'],['orders','Commandes','/admin/orders',ICA.bag,'Commandes'],['products','Produits','/admin/products',ICA.box,'Produits'],['coupons','Codes promo','/admin/coupons',ICA.ticket,'Codes'],['clients','Clients','/admin/clients',ICA.user,'Clients'],['settings','Paramètres','/admin/settings',ICA.cog,'Réglages']];
   return '<div class="adm-shell" dir="ltr" lang="fr"><aside class="sidebar">'
    +'<a class="profile" href="#/admin" aria-label="Administration"><span class="avatar">'+LOGO+'</span><span class="details"><p class="name">'+esc(STORE.name)+'</p><p class="role">Admin</p></span></a>'
    +'<div class="scry" data-state="closed"><div class="scry-field"><div class="scry-pane"><input type="text" id="admQ" placeholder="Rechercher" aria-label="Rechercher dans le menu" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="false"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
@@ -1358,7 +1356,6 @@ function admView(p){
     const s=SERIES.find(x=>x.k===p.slice(12));
     return admShell('products',s?admSeriesForm(s):'<div class="empty"><h2>Série introuvable</h2><a class="btn" href="#/admin/products">Retour aux produits</a></div>');
   }
-  if(p==='/admin/promos') return admShell('promos',admPromos());
   if(p==='/admin/coupons') return admShell('coupons','<div class="a-top"><div><h1 class="a-h">Codes promo</h1><p class="a-sub">Crée des codes que tes clients saisissent au moment de commander.</p></div><div class="a-acts"><button class="btn sm" type="button" data-a="cp-new">'+ICA.plus+'Créer un code</button></div></div>'+couponsBlock());
   if(p==='/admin/soon') return admShell('settings',admSettings());
   if(p==='/admin/orders') return admShell('orders',admOrders());
@@ -1375,7 +1372,7 @@ function lowStock(){
     :'<p class="a-empty">Tout est bien en stock.</p>')+'</div>';
 }
 function admDash(){
-  const act=orders.filter(o=>!['cancelled','returned'].includes(o.status)), rev=act.reduce((a,o)=>a+o.total,0), nn=orders.filter(o=>o.status==='new').length, pr=SERIES.filter(s=>s.old).length;
+  const act=orders.filter(o=>!['cancelled','returned'].includes(o.status)), rev=act.reduce((a,o)=>a+o.total,0), nn=orders.filter(o=>o.status==='new').length;
   const d14=[]; for(let i=13;i>=0;i--){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i); d14.push(d); }
   const revDay=d14.map(d=>act.reduce((a,o)=>{ const x=new Date(o.date); x.setHours(0,0,0,0); return x.getTime()===d.getTime()?a+(+o.total||0):a; },0));
   const mxR=Math.max(1,...revDay);
@@ -1393,7 +1390,7 @@ function admDash(){
   const mxS=Math.max(1,...Object.keys(STAT).map(k=>cntS[k]));
   const statHtml=Object.keys(STAT).map(k=>'<div class="hbar"><span class="hb-t">'+STAT[k]+'</span><span class="hb-v mono">'+cntS[k]+'</span><div class="hb-r"><i style="width:'+(cntS[k]?Math.max(2,Math.round(cntS[k]/mxS*100)):0)+'%"></i></div></div>').join('');
   return '<div class="a-top"><div><h1 class="a-h">Tableau de bord</h1><p class="a-sub">Vue d\u2019ensemble de ta boutique.</p></div><div class="a-acts"><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a><a class="btn ghost sm" href="#/admin/coupons">Code promo</a></div></div>'
-   +'<div class="kpis"><div class="kpi hot"><span>Nouvelles commandes</span><b>'+nn+'</b></div><div class="kpi"><span>Commandes</span><b>'+orders.length+'</b></div><div class="kpi"><span>Chiffre d\u2019affaires</span><b>'+fmtA(rev)+'</b></div><div class="kpi"><span>Séries · volumes</span><b>'+SERIES.length+' · '+SUM_ORD+'</b></div><div class="kpi"><span>Promos actives</span><b>'+pr+'</b></div></div>'
+   +'<div class="kpis"><div class="kpi hot"><span>Nouvelles commandes</span><b>'+nn+'</b></div><div class="kpi"><span>Commandes</span><b>'+orders.length+'</b></div><div class="kpi"><span>Chiffre d\u2019affaires</span><b>'+fmtA(rev)+'</b></div><div class="kpi"><span>Séries · volumes</span><b>'+SERIES.length+' · '+SUM_ORD+'</b></div></div>'
    +'<div class="ap"><h2>Chiffre d\u2019affaires \u00b7 14 jours</h2><div class="bars rev" id="revBars" role="img" aria-label="Chiffre d\u2019affaires par jour sur 14 jours : '+revDay.join(', ')+'">'+revBars+'</div></div>'
    +'<div class="cols2"><div class="ap"><h2>Top ventes</h2><div id="topProd">'+topHtml+'</div></div><div class="ap"><h2>Statuts des commandes</h2><div id="statDist">'+statHtml+'</div></div></div>'
    +lowStock()
@@ -1689,18 +1686,6 @@ function saveSeries(fm){
   if(target) (key?pushSeries(target):pushNewSeries(target)).catch(syncFail);
 }
 
-/* ---- Promotions ---- */
-function admPromos(){
-  const list=SERIES.filter(s=>AD.ptype==='all'||s.type===AD.ptype);
-  const rows=list.map(s=>{
-    const pct=s.old?Math.round((1-s.price/s.old)*100):0;
-    return '<tr><td><input type="checkbox" class="cb" data-a-sel="'+esc(s.k)+'"'+(AD.sel[s.k]?' checked':'')+' aria-label="Sélectionner '+esc(s.name)+'"></td><td>'+serThumb(s)+'</td><td><b>'+esc(s.name)+'</b></td><td data-l="Prix normal">'+fmtA(s.old||s.price)+'</td><td data-l="Prix actuel"><b>'+fmtA(s.price)+'</b></td><td data-l="Réduction">'+(s.old?'<span class="st confirmed">-'+pct+'%</span>':'<span class="mut">—</span>')+'</td><td>'+(s.old?'<button class="btn soft sm" type="button" data-a="promo-row" data-k="'+esc(s.k)+'">Retirer</button>':'')+'</td></tr>';
-  }).join('');
-  return '<div class="a-top"><div><h1 class="a-h">Promotions</h1><p class="a-sub">Applique une réduction à plusieurs séries en une fois.</p></div><div class="a-acts"><select class="sel" data-a="ptype" aria-label="Filtrer par type"><option value="all">Tous les types</option>'+TYPES.map(k=>'<option value="'+k+'"'+(AD.ptype===k?' selected':'')+'>'+esc(I18N.fr['ty_'+k])+'</option>').join('')+'</select></div></div>'
-   +'<div class="ap promo-bar"><div class="fld"><label for="ppct">Réduction (%)</label><input id="ppct" type="number" min="1" max="90" value="20" inputmode="numeric"></div>'
-   +'<button class="btn" type="button" data-a="promo-apply">Appliquer aux séries cochées</button><button class="btn ghost" type="button" data-a="promo-clear">Retirer la promo des séries cochées</button><button class="btn soft" type="button" data-a="promo-all">Tout cocher / décocher</button></div>'
-   +(list.length?'<div class="tw promo-t mc pc"><table class="t"><thead><tr><th><span class="sr">Choisir</span></th><th><span class="sr">Couverture</span></th><th>Série</th><th>Prix normal</th><th>Prix actuel</th><th>Réduction</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty"><h2>Aucune série de ce type</h2><p>Choisis un autre type ou ajoute des produits.</p></div>');
-}
 function couponsBlock(){
   if(PRIV===null) ensurePriv().then(()=>{ if(route.path==='/admin/coupons') render(); });
   const l=PRIV&&!PRIV.err?PRIV.coupons:[];
@@ -1729,11 +1714,10 @@ function saveCoupon(fm){
   const l=PRIV.coupons.slice(); if(i>=0) l[i]=o; else l.push(o);
   amClose(); privSet('coupons',l,'Code promo enregistré');
 }
-function promoKeys(){ return SERIES.filter(s=>AD.sel[s.k]).map(s=>s.k); }
 
 /* ---- Sections d'accueil ---- */
 function homeSecRows(){
-  const R=[['promo','Promotions'],['manga','Nouveaux mangas'],['manhwa','Nouveaux manhwas'],['novel','Nouveaux novels'],['goods','Nouveaux goodies']];
+  const R=[['manga','Nouveaux mangas'],['manhwa','Nouveaux manhwas'],['novel','Nouveaux novels'],['goods','Nouveaux goodies']];
   return R.map(r=>'<div class="sw-row" style="padding:14px 0;border-bottom:1px solid var(--line)"><div><h3>'+r[1]+'</h3><p>'+(HOMESEC[r[0]]?'Affichée sur l\u2019accueil':'Masquée')+'</p></div><button class="sw" type="button" role="switch" data-a="homesec" data-k="'+r[0]+'" aria-checked="'+(!!HOMESEC[r[0]])+'" aria-label="'+r[1]+'"></button></div>').join('');
 }
 /* ---- Prochaines sorties (ancienne section, plus affichée) ---- */
@@ -1938,28 +1922,10 @@ document.addEventListener('click',e=>{
   }
   if(a==='del'){
     const s=SERIES.find(x=>x.k===k); if(!s) return;
-    amConfirm('Supprimer cette série ?','\u00ab '+s.name+' \u00bb et ses '+s.vols.length+' volume(s) seront retirés de la boutique.','Supprimer',()=>{ SERIES=SERIES.filter(x=>x.k!==k); delete AD.sel[k]; persist(); rebuild(); render(); toast('Série supprimée'); pushDelSeries(k).catch(syncFail); });
+    amConfirm('Supprimer cette série ?','\u00ab '+s.name+' \u00bb et ses '+s.vols.length+' volume(s) seront retirés de la boutique.','Supprimer',()=>{ SERIES=SERIES.filter(x=>x.k!==k); persist(); rebuild(); render(); toast('Série supprimée'); pushDelSeries(k).catch(syncFail); });
     return;
   }
   if(a==='clear-img'){ setImg(b.dataset.fld,''); return; }
-  if(a==='promo-all'){ const all=SERIES.every(s=>AD.sel[s.k]); SERIES.forEach(s=>{ AD.sel[s.k]=!all; }); render(); return; }
-  if(a==='promo-apply'){
-    const p=parseInt($('#ppct').value,10), ks=promoKeys();
-    if(!(p>=1&&p<=90)){ toast('Entre une réduction entre 1 et 90 %'); return; }
-    if(!ks.length){ toast('Coche au moins une série'); return; }
-    const changed=SERIES.filter(s=>AD.sel[s.k]);
-    changed.forEach(s=>{ const base=s.old||s.price; let np=Math.max(10,Math.round(base*(100-p)/100/10)*10); if(np>=base) np=Math.max(10,base-10); s.old=base; s.price=np; });
-    persist(); rebuild(); render(); toast('Promotion appliquée à '+ks.length+' série(s)');
-    Promise.all(changed.map(pushSeries)).catch(syncFail); return;
-  }
-  if(a==='promo-clear'){
-    const ks=promoKeys(); if(!ks.length){ toast('Coche au moins une série'); return; }
-    const changed=SERIES.filter(s=>AD.sel[s.k]&&s.old);
-    changed.forEach(s=>{ s.price=s.old; s.old=0; });
-    persist(); rebuild(); render(); toast('Promotion retirée');
-    Promise.all(changed.map(pushSeries)).catch(syncFail); return;
-  }
-  if(a==='promo-row'){ const s=SERIES.find(x=>x.k===k); if(s&&s.old){ s.price=s.old; s.old=0; persist(); rebuild(); render(); toast('Promotion retirée'); pushSeries(s).catch(syncFail); } return; }
   if(a==='cf'){ AD.cf=b.dataset.v; render(); return; }
   if(a==='bl-add'){ const p=b.dataset.p; amConfirm('Bloquer ce numéro ?','Les prochaines commandes passées avec le '+p+' seront refusées sur le site.','Bloquer',()=>privSet('blacklist',PRIV.blacklist.concat([{phone:p,reason:'Bloqué depuis l\u2019admin',at:new Date().toISOString()}]),'Numéro bloqué')); return; }
   if(a==='bl-del'){ const k2=pkey(b.dataset.p); privSet('blacklist',PRIV.blacklist.filter(x=>pkey(x.phone)!==k2),'Numéro débloqué'); return; }
@@ -2093,9 +2059,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id&&(el.id.indexOf('hero-')===0||el.id.indexOf('col-')===0)){ const it=el.value?byId(el.value):null; const row=el.closest('.imgrow'); const box=row&&row.querySelector('.imgprev'); if(box) box.innerHTML=it?itemCover(it):'<span>Aucune</span>'; return; }
-  if(el.dataset.a==='ptype'){ AD.ptype=el.value||'all'; render(); return; }
   if(el.dataset.aStatus){ const o=orders.find(x=>x.id===el.dataset.aStatus); if(o){ o.status=el.value; saveOrders(); render(); toast('Statut mis à jour'); if(o._srvId){ apiReq('/api/orders/'+encodeURIComponent(o._srvId)+'/status',{method:'PATCH',auth:true,body:{status:o.status,notes:o.notes||''}}).catch(()=>toast('Statut non synchronisé avec le serveur')); } } return; }
-  if(el.dataset.aSel!==undefined){ AD.sel[el.dataset.aSel]=el.checked; return; }
   if(el.dataset.aOsel!==undefined){ AD.osel[el.dataset.aOsel]=el.checked; render(); return; }
   if(el.id==='atype'){ AD.type=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.id==='astock'){ AD.stock=el.value; $('#atb').innerHTML=prodRows(); return; }
@@ -2191,7 +2155,7 @@ function go(raw){ forcedRaw=raw; try{ location.hash='#'+raw; }catch(e){} sync();
 window.addEventListener('hashchange',()=>{ forcedRaw=null; sync(); });
 window.addEventListener('popstate',()=>{ forcedRaw=null; sync(); });
 const SPA_ROUTES=['/','/catalogue','/cart','/checkout','/favorites','/shipping'];
-const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/promos','/admin/coupons','/admin/soon','/admin/orders','/admin/settings','/admin/clients'];
+const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/coupons','/admin/soon','/admin/orders','/admin/settings','/admin/clients'];
 function isKnownRoute(p){
   if(SPA_ROUTES.indexOf(p)>=0||ADMIN_ROUTES.indexOf(p)>=0) return true;
   if(p.indexOf('/admin/edit/')===0&&p.length>12) return true;
@@ -2268,7 +2232,7 @@ function render(){
 }
 function updateHdr(){
   const n=cartCount(), b=$('#cartN'); b.hidden=n===0; b.textContent=n;
-  let key=route.path==='/catalogue'?(route.q.type||(route.q.promo?'promo':'catalogue')):''; if(isGood(key)) key='goods';
+  let key=route.path==='/catalogue'?(route.q.type||'catalogue'):''; if(isGood(key)) key='goods';
   $$('#nav a').forEach(a=>{ if(a.dataset.nav===key) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
 }
 function applyLang(){
@@ -2368,7 +2332,7 @@ app.addEventListener('click',e=>{
   if((b=e.target.closest('[data-f]'))){
     const k=b.dataset.f,v=b.dataset.v;
     if(k==='genre'){ if(v==='all') F.genre=[]; else{ const i=F.genre.indexOf(v); if(i<0) F.genre.push(v); else F.genre.splice(i,1); } }
-    else if(k==='promo') F.promo=!F.promo; else { F[k]=v; if(k==='type') F.turl=''; }
+    else { F[k]=v; if(k==='type') F.turl=''; }
     F.page=1; return syncCat();
   }
   if(e.target.closest('#freset')||e.target.closest('#creset2')){ F=newF({}); render(); return; }
@@ -2434,7 +2398,7 @@ function smRender(){
     body=smList.length?smList.map((it,i)=>'<li role="option" id="smo'+i+'" data-i="'+i+'" aria-selected="'+(i===smSel)+'"><span class="th">'+itemCover(it)+'</span><span class="m"><b>'+esc(itemTitle(it))+'</b><small>'+esc(it.s.name)+' \u00b7 '+esc(it.s.genres&&it.s.genres[0]?t('g_'+it.s.genres[0]):t('ty_'+it.s.type))+'</small></span><span class="p">'+fmt(it.price)+'</span></li>').join(''):'<li class="sm-none" role="presentation">'+esc(t('sm_none',{q:q}))+'</li>';
   }
   else{
-    const sugs=[['#/catalogue',t('all_popular')],['#/catalogue?promo=1',t('nav_promo')],['#/catalogue?type=manga',t('nav_manga')],['#/catalogue?type=manhwa',t('nav_manhwa')],['#/catalogue?type=novel',t('nav_novel')],['#/catalogue?type=goods',t('nav_goods')]];
+    const sugs=[['#/catalogue',t('all_popular')],['#/catalogue?type=manga',t('nav_manga')],['#/catalogue?type=manhwa',t('nav_manhwa')],['#/catalogue?type=novel',t('nav_novel')],['#/catalogue?type=goods',t('nav_goods')]];
     body='<li class="sgrp" role="presentation">'+esc(t('sm_sug'))+'</li>'
       +sugs.map(s=>'<li role="presentation"><a class="sug" href="'+s[0]+'">'+esc(s[1])+'</a></li>').join('');
   }
