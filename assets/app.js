@@ -1255,13 +1255,13 @@ function admShell(key,inner){
   return '<div class="adm-shell" dir="ltr" lang="fr"><aside class="sidebar">'
    +'<a class="profile" href="#/admin" aria-label="Administration"><span class="avatar">'+LOGO+'</span><span class="details"><p class="name">'+esc(STORE.name)+'</p><p class="role">Admin</p></span></a>'
    +'<div class="scry" data-state="closed"><div class="scry-field"><div class="scry-pane"><input type="text" id="admQ" placeholder="Rechercher" aria-label="Rechercher dans le menu" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="false"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
-   +'<nav aria-label="Administration">'+N.map(n=>'<a class="item" data-k="'+n[0]+'" data-lbl="'+esc(n[1].toLowerCase())+'" href="#'+n[2]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span><span class="lbl">'+n[1]+'</span><span class="lbl-s" aria-hidden="true">'+n[4]+'</span>'+(n[0]==='orders'&&nn?'<span class="badge">'+nn+'</span>':'')+'</a>').join('')+'</nav>'
-   +'<div class="mtop">'+N.filter(n=>n[0]==='clients'||n[0]==='settings').map(n=>'<a class="action" href="#'+n[2]+'" aria-label="'+n[1]+'" title="'+n[1]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span></a>').join('')+'</div>'
+   +'<nav aria-label="Administration">'+N.map(n=>'<a class="item" data-k="'+n[0]+'" data-lbl="'+esc(n[1].toLowerCase())+'" href="#'+n[2]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span><span class="lbl">'+n[1]+'</span><span class="lbl-s" aria-hidden="true">'+n[4]+'</span>'+(n[0]==='orders'&&nn?'<span class="badge">'+nn+'</span>':'')+'</a>').join('')+notifItem()+'</nav>'
+   +'<div class="mtop">'+notifBtn()+N.filter(n=>n[0]==='settings').map(n=>'<a class="action" href="#'+n[2]+'" aria-label="'+n[1]+'" title="'+n[1]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span></a>').join('')+'</div>'
    +'<div class="actions">'
      +'<a class="action" href="#/" aria-label="Voir la boutique" title="Voir la boutique"><span class="ic">'+IC.shop+'</span></a>'
      +'<button class="action" type="button" data-a="logout" aria-label="Déconnexion" title="Déconnexion"><span class="ic">'+ICA.out+'</span></button>'
    +'</div></aside>'
-   +'<section class="adm-main">'+notifBar()+inner+'</section></div>';
+   +'<section class="adm-main">'+inner+'</section>'+notifPanel()+'</div>';
 }
 /* ---- Notifications colis (cloche de l'admin) : un événement par changement de statut chez le transporteur ---- */
 const NOTIF={unread:0,items:[],open:false,loading:false,syncing:false,lastSync:0,timer:0};
@@ -1313,14 +1313,17 @@ function notifPanel(){
     +'<button type="button" class="np-b" data-a="notif-all" title="Tout marquer comme lu" aria-label="Tout marquer comme lu"'+(NOTIF.unread?'':' disabled')+'>'+NI.check+'</button></span></div>'
     +'<div class="np-list">'+notifList()+'</div></div>';
 }
-function notifBar(){
-  return '<div class="nbar"><div class="nwrap"><button type="button" class="nbell" data-a="notif" aria-label="Notifications des colis'+(NOTIF.unread?' ('+NOTIF.unread+' non lues)':'')+'" aria-expanded="'+NOTIF.open+'" aria-controls="npanel">'+NI.bell
-    +'<span class="nbadge"'+(NOTIF.unread?'':' hidden')+'>'+(NOTIF.unread>99?'99+':NOTIF.unread)+'</span></button>'+notifPanel()+'</div></div>';
-}
+function notifBadge(cls){ return '<span class="'+cls+'"'+(NOTIF.unread?'':' hidden')+'>'+(NOTIF.unread>99?'99+':NOTIF.unread)+'</span>'; }
+function notifAttrs(){ return ' data-a="notif" aria-label="Notifications des colis'+(NOTIF.unread?' ('+NOTIF.unread+' non lues)':'')+'" aria-expanded="'+NOTIF.open+'" aria-controls="npanel"'; }
+/* bouton de la barre du haut (mobile) */
+function notifBtn(){ return '<button type="button" class="action nbell" data-v="top"'+notifAttrs()+' title="Notifications"><span class="ic">'+NI.bell+'</span>'+notifBadge('nbadge')+'</button>'; }
+/* entrée du menu latéral (ordinateur) */
+function notifItem(){ return '<button type="button" class="item nbell" data-v="item" data-k="notif" data-lbl="notifications"'+notifAttrs()+'><span class="ic">'+NI.bell+'</span><span class="lbl">Notifications</span><span class="lbl-s" aria-hidden="true">Notifs</span>'+(NOTIF.unread?'<span class="badge">'+(NOTIF.unread>99?'99+':NOTIF.unread)+'</span>':'')+'</button>'; }
 function notifPaint(){
-  const w=$('.nbar'); if(!w) return;
+  document.querySelectorAll('.nbell').forEach(el=>{ el.outerHTML=el.dataset.v==='item'?notifItem():notifBtn(); });
+  const w=$('#npanel'); if(!w) return;
   const sc=$('.np-list'), top=sc?sc.scrollTop:0;
-  w.outerHTML=notifBar();
+  w.outerHTML=notifPanel();
   const ns=$('.np-list'); if(ns) ns.scrollTop=top;
 }
 async function notifLoad(){
@@ -1905,7 +1908,7 @@ function importFile(f){
 }
 
 /* ---- Événements admin ---- */
-document.addEventListener('click',e=>{ if(NOTIF.open&&!(e.target.closest&&e.target.closest('.nwrap'))){ NOTIF.open=false; notifPaint(); } },true);
+document.addEventListener('click',e=>{ if(NOTIF.open&&!(e.target.closest&&e.target.closest('.nbell,#npanel'))){ NOTIF.open=false; notifPaint(); } },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&NOTIF.open){ NOTIF.open=false; notifPaint(); const b=$('.nbell'); if(b) b.focus(); } });
 document.addEventListener('click',e=>{
   if(e.target.id==='am'){ amClose(); return; }

@@ -1841,7 +1841,7 @@ html[dir="rtl"] .pd-back svg{transform:none}
   .sidebar .mtop .action{position:static}
   .sidebar .mtop .action[aria-current="page"]{color:var(--mag);background:color-mix(in srgb,var(--mag) 14%,transparent)}
   .sidebar .actions{margin-left:0}
-  .sidebar nav .item[data-k="clients"],.sidebar nav .item[data-k="settings"]{display:none}
+  .sidebar nav .item[data-k="settings"]{display:none}
   .sidebar nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:6px;border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
   .sidebar .item .lbl-s{font-size:10.5px;letter-spacing:0}
   .adm-main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
@@ -1983,13 +1983,13 @@ html[dir="rtl"] .pd-back svg{transform:none}
 @media (min-width:640px) and (max-width:1179px){.oc .t th:nth-child(4),.oc .t td:nth-child(4){display:none}}
 
 /* ===== Admin : cloche des notifications colis ===== */
-.nbar{display:flex;justify-content:flex-end;margin:-8px 0 10px}
-.nwrap{position:relative}
-.nbell{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--mag);transition:background .2s}
-.nbell:hover,.nbell[aria-expanded="true"]{background:var(--hi)}
-.nbell svg,.np-b svg,.np-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nbadge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px #F4F1EC}
-.npanel{position:absolute;right:0;top:calc(100% + 10px);z-index:60;width:min(400px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(13,13,13,.16);overflow:hidden}
+.nbell{position:relative}
+.sidebar .item.nbell{width:100%;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
+.sidebar .mtop .action.nbell{position:relative}
+.sidebar .action.nbell[aria-expanded="true"]{color:var(--ink);background:var(--hst)}
+.np-b svg,.np-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nbadge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 0 2px #F4F1EC}
+.npanel{position:fixed;right:24px;top:24px;z-index:80;width:min(400px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(13,13,13,.16);overflow:hidden}
 .npanel[hidden]{display:none}
 .np-top{display:flex;align-items:center;gap:8px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--line)}
 .np-top>b{font-size:16px}
@@ -2014,7 +2014,7 @@ html[dir="rtl"] .pd-back svg{transform:none}
 .np-h time{flex:none;font-size:12px;color:#78716c}
 .np-m{font-size:13px;color:#44403c;line-height:1.4;overflow-wrap:anywhere}
 .np-empty{text-align:center;padding:28px 12px;color:#78716c;font-size:14px;margin:0}
-@media (max-width:760px){
-  .nbar{margin:0 0 8px}
-  .npanel{position:fixed;left:14px;right:14px;top:72px;width:auto}
+@media (max-width:639px){
+  .npanel{left:10px;right:10px;top:74px;width:auto}
+  .sidebar nav .item.nbell{display:none}
 }
