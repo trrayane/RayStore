@@ -520,7 +520,7 @@ function trackingToStatus(label) {
   if (/retourn|retour recu|returned/.test(v)) return 'returned';
   if (/en cours de livraison|tentative|failed|attempt/.test(v)) return 'shipped';
   if (/\blivree?\b|delivered/.test(v)) return 'delivered';
-  if (/ramass|transit|expedi|relais|dispatch|picked|out_for/.test(v)) return 'shipped';
+  if (/ramass|transit|expedie\b|relais|dispatch|picked|out_for|pris en charge|accepted|en route|vers la|station|centre de tri|sorti en livraison/.test(v)) return 'shipped';
   return '';
 }
 const STEP = { new: 0, confirmed: 1, shipped: 2, delivered: 3, returned: 3 };
@@ -541,8 +541,8 @@ function eventKind(label) {
   if (/\blivree?\b|delivered/.test(v)) return 'delivered';
   if (/annul|cancel|perdu|lost|incident|exception/.test(v)) return 'problem';
   if (/relais|stop ?desk|bureau|hub|centre|agence|arrive/.test(v)) return 'office';
-  if (/pret|ready|en attente|pending|cree|created/.test(v)) return 'ready';
-  if (/ramass|transit|expedi|dispatch|picked|collect|vers/.test(v)) return 'transit';
+  if (/pret|ready|en attente|pending|cree|created|enregistre|preparation|received/.test(v)) return 'ready';
+  if (/ramass|transit|expedi|dispatch|picked|collect|vers|pris en charge|accepted|en route/.test(v)) return 'transit';
   return 'info';
 }
 async function noteTracking(o, status) {

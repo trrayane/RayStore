@@ -369,12 +369,28 @@ const AND_STATUS = {
   returned: 'Retourné', retour_recu: 'Retourné', retourne: 'Retourné',
   cancelled: 'Annulé', annule: 'Annulé',
   ready_for_pickup: 'Au point relais', stop_desk: 'Au point relais',
-  exception: 'Incident', lost: 'Perdu'
+  exception: 'Incident', lost: 'Perdu',
+  // Codes réels d'Ecotrack (Anderson) : historique (activity) et statut courant (/get/orders)
+  order_information_received_by_carrier: 'Colis enregistré chez le transporteur',
+  accepted_by_carrier: 'Pris en charge par le transporteur', picked: 'Ramassé',
+  dispatched_to_driver: 'Sorti en livraison', attempt_delivery: 'Tentative échouée',
+  return_asked: 'Retour demandé', return_in_transit: 'Retour en cours', return_received: 'Retourné',
+  nouveau: 'Créée', prete_a_expedier: 'Prêt à expédier', en_ramassage: 'En attente de ramassage',
+  en_preparation: 'En préparation', en_preparation_stock: 'En préparation',
+  vers_station: 'En route vers la station', en_station: 'Arrivé à la station',
+  vers_wilaya: 'En route vers la wilaya de livraison', en_hub: 'Arrivé au centre de tri',
+  en_livraison: 'Sorti en livraison', suspendu: 'Livraison suspendue',
+  livre_non_encaisse: 'Livré', encaisse_non_paye: 'Livré', paiements_prets: 'Livré', paye_et_archive: 'Livré',
+  retour_chez_livreur: 'Retour en cours', retour_transit_entrepot: 'Retour en cours', retour_en_traitement: 'Retour en cours',
+  retour_archive: 'Retourné', annule_non_paye: 'Annulé'
 };
 
 function andStatusLabel(raw) {
   const k = strip(raw).replace(/[\s-]+/g, '_');
-  return AND_STATUS[k] || String(raw || '').trim();
+  if (AND_STATUS[k]) return AND_STATUS[k];
+  // code inconnu (ex. « vers_xxx ») : lisible plutôt que brut
+  const t = String(raw || '').trim().replace(/_/g, ' ');
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
 }
 
 function andHeaders() {
@@ -543,6 +559,16 @@ async function andTracking(tracking) {
   const last = usable.length ? usable[usable.length - 1] : null;
   let status = last ? andStatusLabel(last.status || last.statut || last.state || '') : '';
   if (!status && history.length) status = history[0].status;
+  // Le statut courant d'Ecotrack (/get/orders) est plus précis que l'historique (ex. « vers_wilaya »).
+  try {
+    const o = await andGet('/get/orders?tracking=' + encodeURIComponent(tracking));
+    const row = o && Array.isArray(o.data) ? o.data.find((x) => x && x.tracking === tracking) : null;
+    const cur = row && row.status ? andStatusLabel(row.status) : '';
+    if (cur) {
+      status = cur;
+      if (!history.length || history[0].status !== cur) history.unshift({ date: row.last_updated_at || '', status: cur });
+    }
+  } catch (e) { /* l'historique suffit si cette route échoue */ }
   if (!status) status = 'En attente';
   return { status: status, history: history };
 }
