@@ -2019,3 +2019,44 @@ html[dir="rtl"] .pd-back svg{transform:none}
   .npanel{left:10px;right:10px;top:74px;width:auto}
   .sidebar nav .item.nbell{display:none}
 }
+
+/* ===== Admin : bénéfices et carte des wilayas ===== */
+.kpi small{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.kpi.hot small,.kpi.hot .mut{color:rgba(255,255,255,.8)}
+.rep-warn{margin:0 0 16px;padding:12px 16px;border-radius:14px;background:#fef9c3;border:1px solid #fde68a;font-size:14px;line-height:1.45}
+.rt-w{max-height:460px;overflow:auto}
+.rt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.rt th{position:sticky;top:0;background:var(--surface);font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);text-align:right;padding:0 0 10px 8px;white-space:nowrap}
+.rt td{padding:10px 0 10px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rt th:first-child,.rt td:first-child{width:auto;padding-left:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.rt th:nth-child(2),.rt th:nth-child(3){width:62px}
+.rt th:nth-child(4){width:98px}
+.rt .neg{color:var(--err)}
+.wil-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.wil-t .sel{width:100%;max-width:none;justify-content:space-between}
+.wmap{--wm0:#b6d5f8;--wm1:#0e3d7e;display:block;width:100%;height:auto;max-height:460px;border-radius:14px}
+.wmap.ret{--wm0:#fbcdb0;--wm1:#8a2f0a}
+.wmap path{stroke:#a9a49b;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}
+.wmap path:hover,.wmap path.on{stroke:var(--ink);stroke-width:2}
+.cols2 .ap>.wil-i{flex:0;margin:14px 0 8px;font-weight:700;font-size:14px;min-height:20px}
+.cols2 .ap>.wil-l{flex:0;display:flex;align-items:center;gap:7px;margin:0;font-size:12.5px;color:var(--muted)}
+.wil-l i{height:12px;border-radius:4px;border:1px solid var(--line)}
+.wil-l .z{width:14px;background:var(--hi)}
+.wil-l .g{width:64px;margin-left:10px;background:linear-gradient(90deg,#b6d5f8,#0e3d7e)}
+.wil-l.ret .g{background:linear-gradient(90deg,#fbcdb0,#8a2f0a)}
+.wil-l small{margin-left:auto}
+.cost-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:14px}
+.cost-r{display:grid;grid-template-columns:40px minmax(0,1fr) 124px;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
+.cost-r.fee{grid-template-columns:minmax(0,1fr) 124px;background:var(--hi);margin-bottom:16px}
+.cost-r .th{width:40px}
+.cost-r .hc-tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cost-i{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.cost-i input{width:100%;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;text-align:right;-moz-appearance:textfield}
+.cost-i input::-webkit-inner-spin-button{display:none}
+@media (max-width:639px){.sidebar .item .lbl-s{font-size:min(10.5px,2.5vw);letter-spacing:-.03em}}
+/* Tableau des wilayas : un nom = une ligne, même « 69 - El Abiodh Sidi Cheikh » */
+.wil .rt td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wil .rt th:nth-child(2),.wil .rt th:nth-child(3){width:58px}
+.wil .rt th:nth-child(4){width:50px}
+@media (max-width:639px){.wil .rt td:first-child{font-size:min(14px,3.5vw);letter-spacing:-.01em}}
+@media (max-width:379px){.wil .rt th:nth-child(4),.wil .rt td:nth-child(4){display:none}}

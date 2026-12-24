@@ -4,6 +4,7 @@ const { authRequired } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/ratelimit');
 const { getFees } = require('../shipping');
 const rules = require('../shop_rules');
+const { cleanCosts, getCosts, mergeCosts, num } = require('../report');
 
 const router = express.Router();
 
@@ -103,7 +104,8 @@ router.post('/coupon', rateLimit({ windowMs: 10 * 60 * 1000, max: 20, scale: 'co
 /* Réglages réservés à l'admin : liste noire et codes promo. */
 router.get('/private', authRequired, async (req, res) => {
   const f = await getFees().catch(() => null);
-  res.json({ blacklist: await rules.getBlacklist(), coupons: await rules.getCoupons(), fees_at: f ? f.at : 0, fees_src: f ? f.src : '' });
+  const fee = (await getSettings(['return_fee'])).return_fee;
+  res.json({ costs: await getCosts(), return_fee: num(fee), blacklist: await rules.getBlacklist(), coupons: await rules.getCoupons(), fees_at: f ? f.at : 0, fees_src: f ? f.src : '' });
 });
 router.put('/private', authRequired, async (req, res) => {
   const b = req.body || {};
@@ -117,6 +119,12 @@ router.put('/private', authRequired, async (req, res) => {
     if (!l) return res.status(400).json({ error: 'coupons doit être une liste' });
     await rules.saveCoupons(l);
   }
+  if (b.costs !== undefined) {
+    const c = cleanCosts(b.costs);
+    if (!c) return res.status(400).json({ error: 'costs doit être un objet' });
+    await mergeCosts(c);
+  }
+  if (b.return_fee !== undefined) await setSetting('return_fee', num(b.return_fee));
   res.json({ success: true });
 });
 router.post('/ship-refresh', authRequired, async (req, res) => {

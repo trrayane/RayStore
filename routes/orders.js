@@ -9,6 +9,7 @@ const carriers = require('../carriers');
 const { rateLimit } = require('../middleware/ratelimit');
 const { computeShipCost } = require('../shipping');
 const rules = require('../shop_rules');
+const { getCosts, report } = require('../report');
 const { waitUntil } = require('@vercel/functions');
 
 const router = express.Router();
@@ -107,6 +108,16 @@ router.get('/stats', authRequired, async (req, res) => {
     const revRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE status IN ('confirmed','shipped','delivered')")).rows[0];
     const todayRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE (created_at AT TIME ZONE 'Africa/Algiers')::date = (NOW() AT TIME ZONE 'Africa/Algiers')::date AND status NOT IN ('cancelled','returned')")).rows[0];
     res.json({ total, new: newc, confirmed: conf, shipped: ship, delivered: deliv, cancelled: canc, returned: ret, revenue: Number(revRow.s)||0, today: Number(todayRow.s)||0 });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Erreur serveur' });
+  }
+});
+
+/* Bénéfice et wilayas : ?m=AAAA-MM pour un seul mois. */
+router.get('/report', authRequired, async (req, res) => {
+  try {
+    const m = String(req.query.m || '');
+    res.json(await report(/^\d{4}-\d{2}$/.test(m) ? m : ''));
   } catch (e) {
     res.status(500).json({ error: e.message || 'Erreur serveur' });
   }
@@ -332,7 +343,9 @@ router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), 
         await client.query('ROLLBACK');
         return res.status(409).json({ error: 'Stock insuffisant ou produit indisponible', items: bad });
       }
-      finalLines = cleanLines.map((l) => Object.assign({}, l, { title: lineTitle(byKey.get(l.k), l.vol), price: Math.max(0, Number(byKey.get(l.k).price) || 0) }));
+      /* Prix d'achat figé à la vente : le changer plus tard ne modifie pas les anciens bénéfices. */
+      const costs = await getCosts(client);
+      finalLines = cleanLines.map((l) => Object.assign({}, l, { title: lineTitle(byKey.get(l.k), l.vol), price: Math.max(0, Number(byKey.get(l.k).price) || 0) }, costs[l.k] != null ? { cost: costs[l.k] } : {}));
       st = finalLines.reduce((a, l) => a + l.price * l.qty, 0);
       if (body.coupon) {
         const cp = await rules.findCoupon(body.coupon);

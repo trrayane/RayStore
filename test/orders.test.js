@@ -203,3 +203,31 @@ test('changer le mot de passe déconnecte les autres sessions', async () => {
   auth = 'Bearer ' + r.body.token;
   assert.equal((await api('GET', '/api/orders')).status, 200);
 });
+
+test('bénéfice : remise, retour, prix d’achat figé à la vente et jamais public', async () => {
+  await query("INSERT INTO series (k,name,type,price,stock) VALUES ($1,'Mug','mug',1000,10)", ['mug']);
+  const done = async (lines, status, extra) => { const o = await order(lines, extra); assert.equal(o.status, 201); await api('PATCH', '/api/orders/' + o.body.id + '/status', { status }); };
+  await api('PUT', '/api/settings/private', { costs: { naruto: 900 }, return_fee: 200, coupons: [{ code: 'RAY10', type: 'pct', value: 10, on: true }] });
+  const mug = { id: 'mug-1', k: 'mug', qty: 1 };
+  await done([line, mug], 'delivered', { coupon: 'RAY10' });        // 4000 − 400 ; naruto 2700 − 1800 = 900 ; mug sans prix
+  await done([line], 'returned', { wilaya: '31 - Oran' });           // − 200
+  await done([line], 'shipped');
+  await done([line], 'cancelled');
+  await api('PUT', '/api/settings/private', { costs: { naruto: 1400 } });
+  let r = (await api('GET', '/api/orders/report')).body;
+  assert.deepEqual(r.total, { delivered: 1, returned: 1, sales: 3600, cost: 1800, fees: 200, profit: 700, unknown: 1, pending: 1 });
+  assert.deepEqual(r.wilayas.map((w) => [w.w, w.delivered, w.returned]), [[16, 1, 0], [31, 0, 1]]);
+  assert.deepEqual(r.products.map((p) => [p.k, p.delivered, p.returned, p.profit, p.unknown]), [['naruto', 2, 2, 700, 0], ['mug', 1, 0, 0, 1]]);
+  await api('PUT', '/api/settings/private', { costs: { mug: 400 } }); // saisi après la vente : complète l'ancien bénéfice
+  r = (await api('GET', '/api/orders/report?m=' + r.months[0].m)).body;
+  assert.deepEqual([r.total.profit, r.total.unknown, r.months[0].profit], [1200, 0, 1200]);
+  assert.equal((await api('GET', '/api/orders/report?m=2020-01')).body.total.delivered, 0);
+  await api('PUT', '/api/settings/private', { costs: { mug: null } });
+  assert.deepEqual((await api('GET', '/api/settings/private')).body.costs, { naruto: 1400 });
+  assert.equal((await api('GET', '/api/export/json')).body.settings.costs.naruto, 1400);
+  const saved = auth; auth = '';
+  assert.equal((await api('GET', '/api/orders/report')).status, 401);
+  assert.equal((await api('GET', '/api/settings/private')).status, 401);
+  for (const p of ['/api/products', '/api/settings']) assert.doesNotMatch(JSON.stringify((await api('GET', p)).body), /cost|1400|return_fee/);
+  auth = saved;
+});

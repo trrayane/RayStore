@@ -10,7 +10,7 @@ router.get('/json', authRequired, async (req, res) => {
   const hero = await query('SELECT item_id FROM hero ORDER BY sort_order ASC,id ASC');
   const orders = await query(`SELECT ref,name,phone,wilaya,com,addr,ship_method,ship_cost,sub_total,discount,promo_code,total,status,notes,admin_note,carrier,tracking,tracking_status,lines,created_at,updated_at FROM orders ORDER BY created_at DESC`);
   const s = await getSettings(['store_name', 'store_whatsapp', 'store_instagram', 'ship_home', 'ship_stopdesk', 'homesec_manga',
-    'homesec_manhwa', 'homesec_novel', 'homesec_goods', 'herocats', 'catimg', 'blacklist', 'coupons']);
+    'homesec_manhwa', 'homesec_novel', 'homesec_goods', 'herocats', 'catimg', 'blacklist', 'coupons', 'costs', 'return_fee']);
   const data = {
     version: '1.0',
     exportedAt: new Date().toISOString(),
@@ -25,7 +25,9 @@ router.get('/json', authRequired, async (req, res) => {
       herocats: safeParse(s.herocats, []),
       catimg: safeParse(s.catimg, {}),
       blacklist: safeParse(s.blacklist, []),
-      coupons: safeParse(s.coupons, [])
+      coupons: safeParse(s.coupons, []),
+      costs: safeParse(s.costs, {}),
+      return_fee: s.return_fee
     }
   };
   res.setHeader('Content-Disposition', `attachment; filename="raystore-backup-${new Date().toISOString().slice(0,10)}.json"`);

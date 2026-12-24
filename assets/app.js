@@ -1134,8 +1134,8 @@ let PRIV=null, PRIV_P=null;
 function ensurePriv(){
   if(PRIV) return Promise.resolve(PRIV);
   if(!PRIV_P) PRIV_P=apiReq('/api/settings/private',{auth:true,timeout:12000})
-    .then(d=>{ PRIV={blacklist:Array.isArray(d&&d.blacklist)?d.blacklist:[],coupons:Array.isArray(d&&d.coupons)?d.coupons:[],fees_at:+(d&&d.fees_at)||0}; return PRIV; })
-    .catch(()=>{ PRIV_P=null; PRIV={blacklist:[],coupons:[],fees_at:0,err:true}; return PRIV; });
+    .then(d=>{ PRIV={blacklist:Array.isArray(d&&d.blacklist)?d.blacklist:[],coupons:Array.isArray(d&&d.coupons)?d.coupons:[],fees_at:+(d&&d.fees_at)||0,costs:(d&&d.costs)||{},return_fee:d&&d.return_fee}; return PRIV; })
+    .catch(()=>{ PRIV_P=null; PRIV={blacklist:[],coupons:[],fees_at:0,costs:{},err:true}; return PRIV; });
   return PRIV_P;
 }
 function privSet(key,list,msg){
@@ -1164,6 +1164,7 @@ const ICA={
   cog:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
   trash:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>',
+  coins:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
   dash:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
   box:'<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>',
   tag:'<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>',
@@ -1263,7 +1264,7 @@ function admLogin(){
 }
 function admShell(key,inner){
   const nn=orders.filter(o=>o.status==='new').length;
-  const N=[['dash','Tableau de bord','/admin',ICA.dash,'Accueil'],['orders','Commandes','/admin/orders',ICA.bag,'Commandes'],['products','Produits','/admin/products',ICA.box,'Produits'],['coupons','Codes promo','/admin/coupons',ICA.ticket,'Codes'],['clients','Clients','/admin/clients',ICA.user,'Clients'],['settings','Paramètres','/admin/settings',ICA.cog,'Réglages']];
+  const N=[['dash','Tableau de bord','/admin',ICA.dash,'Accueil'],['orders','Commandes','/admin/orders',ICA.bag,'Commandes'],['products','Produits','/admin/products',ICA.box,'Produits'],['coupons','Codes promo','/admin/coupons',ICA.ticket,'Codes'],['clients','Clients','/admin/clients',ICA.user,'Clients'],['stats','Bénéfices et wilayas','/admin/stats',ICA.coins,'Bénéfice'],['settings','Paramètres','/admin/settings',ICA.cog,'Réglages']];
   return '<div class="adm-shell" dir="ltr" lang="fr"><aside class="sidebar">'
    +'<a class="profile" href="#/admin" aria-label="Administration"><span class="avatar">'+LOGO+'</span><span class="details"><p class="name">'+esc(STORE.name)+'</p><p class="role">Admin</p></span></a>'
    +'<div class="scry" data-state="closed"><div class="scry-field"><div class="scry-pane"><input type="text" id="admQ" placeholder="Rechercher" aria-label="Rechercher dans le menu" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="false"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
@@ -1375,6 +1376,7 @@ function admView(p){
   if(p==='/admin/orders') return admShell('orders',admOrders());
   if(p==='/admin/settings') return admShell('settings',admSettings());
   if(p==='/admin/clients') return admShell('clients',admClients());
+  if(p==='/admin/stats') return admShell('stats',admStats());
   return admShell('dash',admDash());
 }
 
@@ -1466,6 +1468,74 @@ function admClients(){
    +(rows.length?'<div class="tw mc cc"><table class="t"><thead><tr><th>Client</th><th>Commandes</th><th>Livrées</th><th>Annulées / retournées</th><th>Dépensé</th><th>Statut</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'+tr+'</tbody></table></div>':'<div class="empty"><h2>Aucun client ici</h2><p>Les clients apparaissent dès leur première commande.</p></div>')
    +'<div class="ap" style="margin-top:22px"><h2>Liste noire</h2><p class="a-sub" style="margin:0 0 14px">Les commandes passées avec ces numéros sont refusées sur le site.</p>'+blList
    +(can?'<form id="blf" class="bl-add" novalidate><input name="phone" inputmode="tel" placeholder="Numéro (ex : 0550123456)" aria-label="Numéro à bloquer" maxlength="20"><input name="reason" placeholder="Motif (facultatif)" aria-label="Motif" maxlength="200"><button class="btn sm" type="submit">Bloquer</button></form><p class="err" id="blf-e" role="alert" hidden></p>':'')+'</div>';
+}
+/* ---- Bénéfices et carte des wilayas ---- */
+let REP=null, WMAP=null;
+const costOf=k=>PRIV&&PRIV.costs&&PRIV.costs[k]!=null?PRIV.costs[k]:null;
+function costSave(k,v){
+  const c=v===''?null:Math.max(0,Math.round(+v||0));
+  return apiReq('/api/settings/private',{method:'PUT',auth:true,body:{costs:{[k]:c}}}).then(()=>{ if(PRIV&&PRIV.costs) PRIV.costs[k]=c; });
+}
+const marginTxt=s=>{ const c=costOf(s.k); return 'Vendu '+fmtA(s.price)+(c==null?'':' \u00b7 '+(s.price<c?'perte ':'marge ')+fmtA(Math.abs(s.price-c))); };
+const mName=m=>{ const x=new Date(m+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}); return x[0].toUpperCase()+x.slice(1); };
+const signA=n=>(n<0?'\u2212':'')+fmtA(Math.abs(n));
+const plur=(n,w)=>n+' '+w+(n>1?'s':'');
+function repLoad(){
+  const m=AD.rm||'';
+  return apiReq('/api/orders/report?m='+m,{auth:true,timeout:20000}).then(d=>{ if(m!==(AD.rm||'')) return; REP=d; repPaint(); })
+    .catch(()=>{ const el=$('#rep'); if(el) el.innerHTML='<div class="empty"><h2>Chiffres indisponibles</h2><p>Le serveur ne répond pas. Recharge la page.</p></div>'; });
+}
+function repPaint(){ const el=$('#rep'); if(el) el.innerHTML=repHtml(); }
+function admStats(){
+  if(PRIV===null) ensurePriv().then(()=>{ if(route.path==='/admin/stats') render(); });
+  if(!WMAP) fetch('/assets/wilayas.json').then(r=>r.json()).then(d=>{ WMAP=d; repPaint(); }).catch(()=>{});
+  repLoad();
+  return '<div class="a-top"><div><h1 class="a-h">Bénéfices et wilayas</h1><p class="a-sub">Seules les commandes livrées et retournées comptent.</p></div></div>'
+   +'<div id="rep">'+repHtml()+'</div>'+costBlock();
+}
+function repHtml(){
+  if(!REP) return '<p class="a-empty">Chargement…</p>';
+  const T=REP.total, kpi=(l,v,s,hot)=>'<div class="kpi'+(hot?' hot':'')+'"><span>'+l+'</span><b>'+v+'</b><small>'+s+'</small></div>';
+  const ms=REP.months.map(x=>x.m); if(AD.rm&&!ms.includes(AD.rm)) ms.push(AD.rm);
+  const rt=(heads,rows)=>'<div class="rt-w"><table class="rt"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+  const ben=x=>x.unknown&&!x.cost&&!x.fees?'<span class="mut" title="Prix d\u2019achat manquant">?</span>':'<b'+(x.profit<0?' class="neg"':'')+'>'+signA(x.profit)+'</b>';
+  const none='<p class="a-empty">Aucune commande livrée ou retournée sur cette période.</p>';
+  return '<div class="a-row"><select class="sel sm" id="rm" aria-label="Période"><option value="">Toute la période</option>'+ms.map(m=>'<option value="'+m+'"'+(AD.rm===m?' selected':'')+'>'+mName(m)+'</option>').join('')+'</select></div>'
+   +'<div class="kpis">'+kpi('Bénéfice',T.unknown&&!T.cost&&!T.fees?'?':signA(T.profit),T.pending?plur(T.pending,'commande')+' en cours, pas encore comptée'+(T.pending>1?'s':''):'Ventes \u2212 achats \u2212 retours',true)
+    +kpi('Ventes livrées',fmtA(T.sales),plur(T.delivered,'commande')+', hors livraison')
+    +kpi('Prix d\u2019achat',fmtA(T.cost),'Des articles livrés')
+    +kpi('Retours',fmtA(T.fees),T.returned+' colis retourné'+(T.returned>1?'s':''))+'</div>'
+   +(T.returned&&!REP.fee?'<p class="rep-warn">Les retours comptent pour 0\u00a0DA : indique les frais d\u2019un colis retourné en bas de la page.</p>':'')
+   +wilBlock(rt)
+   +'<div class="cols2"><div class="ap"><h2>Par mois</h2>'+(REP.months.length?rt(['Mois','Livrées','Retours','Bénéfice'],REP.months.map(x=>'<tr><td>'+mName(x.m)+'</td><td>'+x.delivered+'</td><td>'+x.returned+'</td><td>'+ben(x)+'</td></tr>'))+'<p class="hint">Selon la date de la commande.</p>':none)+'</div>'
+   +'<div class="ap"><h2>Par produit</h2>'+(REP.products.length?rt(['Produit','Vendus','Retours','Bénéfice'],REP.products.map(x=>{ const s=SERIES.find(y=>y.k===x.k); return '<tr><td>'+esc(s?s.name:x.title||x.k)+'</td><td>'+x.delivered+'</td><td>'+x.returned+'</td><td>'+ben(x)+'</td></tr>'; })):none)+'</div></div>';
+}
+function wilBlock(rt){
+  const ret=AD.wm==='ret', key=ret?'returned':'delivered', by={}; REP.wilayas.forEach(x=>{ by[x.w]=x; });
+  const mx=Math.max(0,...REP.wilayas.filter(x=>x.w).map(x=>x[key]));
+  const nm=w=>WILAYAS[w-1]?w+' - '+WILAYAS[w-1]:'Wilaya inconnue';
+  const rate=x=>Math.round(x.returned/(x.delivered+x.returned)*100)+'\u00a0%';
+  const say=w=>{ const x=by[w]; return nm(w)+' : '+(x?plur(x.delivered,'livrée')+', '+plur(x.returned,'retour')+' ('+rate(x)+')':'aucune commande'); };
+  const fill=w=>{ const n=by[w]?by[w][key]:0; return n?'color-mix(in oklab,var(--wm1) '+(mx>1?Math.round((n-1)/(mx-1)*100):60)+'%,var(--wm0))':'var(--hi)'; };
+  const pick=(id,cur,lab,l)=>'<select class="sel sm" id="'+id+'" aria-label="'+lab+'">'+l.map(x=>'<option value="'+x[0]+'"'+(cur===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select>';
+  const zone=AD.wz||'north', sel=AD.wsel;
+  const rows=REP.wilayas.slice().sort((a,b)=>b[key]-a[key]||b.delivered-a.delivered);
+  return '<div class="cols2 wil"><div class="ap"><h2>Carte des wilayas</h2><div class="wil-t">'+pick('wm',ret?'ret':'del','Chiffre affiché',[['del','Ventes'],['ret','Retours']])+pick('wz',zone,'Zone de la carte',[['north','Nord'],['all','Toute l\u2019Algérie']])+'</div>'
+   +(WMAP?'<svg class="wmap'+(ret?' ret':'')+'" viewBox="'+WMAP[zone]+'" role="img" aria-label="Carte des '+(ret?'retours':'ventes')+' par wilaya, détail dans le tableau">'
+      +Object.keys(WMAP.p).sort((a,b)=>(+a===sel)-(+b===sel)).map(w=>'<path data-a="wsel" data-w="'+w+'"'+(+w===sel?' class="on"':'')+' style="fill:'+fill(w)+'" d="'+WMAP.p[w]+'"><title>'+esc(say(w))+'</title></path>').join('')+'</svg>':'<p class="a-empty">Chargement de la carte…</p>')
+   +'<p class="wil-i" aria-live="polite">'+(sel?esc(say(sel)):'Touche une wilaya pour voir ses chiffres.')+'</p>'
+   +'<p class="wil-l'+(ret?' ret':'')+'"><i class="z"></i>0'+(mx?'<i class="g"></i>'+(mx>1?'1 à '+mx:'1')+' '+(ret?'retour':'livrée')+(mx>1?'s':''):'')+'<small>\u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small></p></div>'
+   +'<div class="ap"><h2>'+(ret?'Où tu as le plus de retours':'Où tu vends le plus')+'</h2>'+(rows.length?rt(['Wilaya','Livrées','Retours','Taux'],rows.map(x=>'<tr><td title="'+esc(nm(x.w))+'">'+esc(nm(x.w))+'</td><td>'+x.delivered+'</td><td>'+x.returned+'</td><td>'+rate(x)+'</td></tr>')):'<p class="a-empty">Aucune commande livrée ou retournée sur cette période.</p>')+'</div></div>';
+}
+function costBlock(){
+  if(PRIV===null) return '<div class="ap"><h2>Prix d\u2019achat</h2><p class="a-empty">Chargement…</p></div>';
+  if(PRIV.err) return '<div class="ap"><h2>Prix d\u2019achat</h2><p class="a-empty">Indisponible (serveur injoignable). Recharge la page.</p></div>';
+  const miss=SERIES.filter(s=>costOf(s.k)==null), f=AD.costf||(miss.length?'miss':'all');
+  const l=(f==='miss'?miss:SERIES).slice().sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
+  return '<div class="ap"><h2>Prix d\u2019achat</h2><p class="a-sub" style="margin:0 0 14px">Visibles par toi seul, enregistrés dès que tu quittes la case. Pour un livre, c\u2019est le prix d\u2019un volume.</p>'
+   +'<div class="cost-r fee"><div class="hc-tx"><b>Frais d\u2019un colis retourné</b><small>Ce que le transporteur te facture</small></div><label class="cost-i"><input id="rfee" type="number" min="0" step="50" inputmode="numeric" value="'+(PRIV.return_fee==null?'':PRIV.return_fee)+'" placeholder="0" aria-label="Frais d\u2019un colis retourné en DA"><span>DA</span></label></div>'
+   +'<div class="tabs" role="group" aria-label="Filtrer les prix d\u2019achat">'+[['miss','À remplir',miss.length],['all','Tous',SERIES.length]].map(x=>'<button class="chip" type="button" data-a="cost-f" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+' <span class="mono">'+x[2]+'</span></button>').join('')+'</div>'
+   +(l.length?'<div class="cost-g">'+l.map(s=>'<div class="cost-r">'+serThumb(s)+'<div class="hc-tx"><b>'+esc(s.name)+'</b><small id="cm-'+esc(s.k)+'">'+marginTxt(s)+'</small></div><label class="cost-i"><input data-a-cost="'+esc(s.k)+'" type="number" min="0" step="50" inputmode="numeric" value="'+(costOf(s.k)==null?'':costOf(s.k))+'" placeholder="\u2014" aria-label="Prix d\u2019achat de '+esc(s.name)+' en DA"><span>DA</span></label></div>').join('')+'</div>':'<p class="a-empty">Tous les prix d\u2019achat sont remplis.</p>')+'</div>';
 }
 function parcelBlock(o){
   if(!o._srvId) return '';
@@ -1608,6 +1678,7 @@ function admNewChoose(){
 }
 /* ---- Formulaire (variante Livre ou Goodie) ---- */
 function admSeriesForm(s,kind){
+  if(PRIV===null) ensurePriv().then(()=>{ const el=$('#sf-cost'), c=el&&costOf($('#sf').dataset.k); if(c!=null) el.defaultValue=c; });
   const isNew=!s;
   if(s) kind=isGood(s.type)?'goods':'book';
   const gd=kind==='goods';
@@ -1630,6 +1701,7 @@ function admSeriesForm(s,kind){
     '<div class="fgrid">'
     +fld('sf-price','Prix (DA) <span class="req">*</span>','<input id="sf-price" name="price" type="number" min="1" step="50" inputmode="numeric" value="'+s.price+'">')
     +fld('sf-old','Ancien prix barré (DA)','<input id="sf-old" name="old" type="number" min="0" step="50" inputmode="numeric" value="'+(s.old||'')+'">','Laisse vide s\u2019il n\u2019y a pas de promotion.')
+    +fld('sf-cost','Prix d\u2019achat (DA)','<input id="sf-cost" name="cost" type="number" min="0" step="50" inputmode="numeric" value="'+(costOf(s.k)==null?'':costOf(s.k))+'">','Facultatif, visible par toi seul. Sert à calculer ton bénéfice'+(gd?'.':', par volume.'))
     +fld('sf-stock','Quantité en stock <span class="req">*</span>','<input id="sf-stock" name="stock" type="number" min="0" step="1" inputmode="numeric" value="'+(s.stock!=null?s.stock:10)+'">','0 = produit épuisé (bouton d\u2019ajout au panier grisé).')
     +fld('sf-used','État','<select id="sf-used" name="used"><option value="">Neuf</option><option value="1"'+(s.used?' selected':'')+'>Occasion</option></select>','« Occasion » s\u2019affiche sur la photo et dans la commande.')
     +(gd?'<input type="hidden" name="vols" value="1">'
@@ -1698,8 +1770,9 @@ function saveSeries(fm){
   }
   SERIES.forEach(normSeries);
   const target=key?SERIES.find(x=>x.k===key):SERIES[0];
+  const cIn=fm.elements.namedItem('cost'), costNew=cIn.value!==cIn.defaultValue?cIn.value:null;
   if(persist()){ rebuild(); toast(key?'Produit modifié':'Produit ajouté'); go('/admin/products'); }
-  if(target) (key?pushSeries(target,stockEdited):pushNewSeries(target)).catch(syncFail);
+  if(target) (key?pushSeries(target,stockEdited):pushNewSeries(target)).then(()=>costNew===null?0:costSave(target.k,costNew)).catch(syncFail);
 }
 
 function couponsBlock(){
@@ -1902,6 +1975,8 @@ function importFile(f){
       if(Array.isArray(d.herocats)) HEROCATS=d.herocats;
       if(d.catimg&&typeof d.catimg==='object') CATIMG=d.catimg;
       const pv={}; ['blacklist','coupons'].forEach(x=>{ if(Array.isArray(d[x])) pv[x]=d[x]; });
+      if(d.costs&&typeof d.costs==='object') pv.costs=d.costs;
+      if(d.return_fee!=null) pv.return_fee=d.return_fee;
       if(Object.keys(pv).length) apiReq('/api/settings/private',{method:'PUT',auth:true,body:pv}).then(()=>{ PRIV=null; PRIV_P=null; render(); }).catch(syncFail);
       if(Array.isArray(d.orders)){ orders=d.orders; saveOrders(); }
       persist(); rebuild(); applyLang(); renderFoot(); render(); toast('Sauvegarde importée');
@@ -1946,6 +2021,8 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='clear-img'){ setImg(b.dataset.fld,''); return; }
+  if(a==='wsel'){ AD.wsel=+b.dataset.w; repPaint(); return; }
+  if(a==='cost-f'){ AD.costf=b.dataset.v; render(); return; }
   if(a==='cf'){ AD.cf=b.dataset.v; render(); return; }
   if(a==='bl-add'){ const p=b.dataset.p; amConfirm('Bloquer ce numéro ?','Les prochaines commandes passées avec le '+p+' seront refusées sur le site.','Bloquer',()=>privSet('blacklist',PRIV.blacklist.concat([{phone:p,reason:'Bloqué depuis l\u2019admin',at:new Date().toISOString()}]),'Numéro bloqué')); return; }
   if(a==='bl-del'){ const k2=pkey(b.dataset.p); privSet('blacklist',PRIV.blacklist.filter(x=>pkey(x.phone)!==k2),'Numéro débloqué'); return; }
@@ -2075,7 +2152,7 @@ document.addEventListener('click',e=>{
     if(PRIV&&PRIV.err) PRIV=null;
     ensurePriv().then(()=>{
       if(PRIV.err){ toast('Serveur injoignable, sauvegarde incomplète annulée'); return; }
-      download('ray-store-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,herocats:HEROCATS,catimg:CATIMG,blacklist:PRIV.blacklist,coupons:PRIV.coupons,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk},orders},null,2),'application/json');
+      download('ray-store-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,herocats:HEROCATS,catimg:CATIMG,blacklist:PRIV.blacklist,coupons:PRIV.coupons,costs:PRIV.costs,return_fee:PRIV.return_fee,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk},orders},null,2),'application/json');
       toast('Sauvegarde téléchargée');
     });
     return;
@@ -2086,6 +2163,10 @@ document.addEventListener('change',e=>{
   if(el.id&&(el.id.indexOf('hero-')===0||el.id.indexOf('col-')===0)){ const it=el.value?byId(el.value):null; const row=el.closest('.imgrow'); const box=row&&row.querySelector('.imgprev'); if(box) box.innerHTML=it?itemCover(it):'<span>Aucune</span>'; return; }
   if(el.dataset.aStatus){ const o=orders.find(x=>x.id===el.dataset.aStatus); if(o){ o.status=el.value; saveOrders(); render(); toast('Statut mis à jour'); if(o._srvId){ apiReq('/api/orders/'+encodeURIComponent(o._srvId)+'/status',{method:'PATCH',auth:true,body:{status:o.status,notes:o.notes||''}}).catch(()=>toast('Statut non synchronisé avec le serveur')); } } return; }
   if(el.dataset.aOsel!==undefined){ AD.osel[el.dataset.aOsel]=el.checked; render(); return; }
+  if(el.id==='wm'||el.id==='wz'){ AD[el.id]=el.value; repPaint(); return; }
+  if(el.id==='rm'){ AD.rm=el.value; repLoad(); return; }
+  if(el.id==='rfee'){ const v=el.value; apiReq('/api/settings/private',{method:'PUT',auth:true,body:{return_fee:v}}).then(()=>{ PRIV.return_fee=v===''?null:+v; toast('Frais de retour enregistrés'); repLoad(); }).catch(syncFail); return; }
+  if(el.dataset.aCost){ costSave(el.dataset.aCost,el.value).then(()=>{ const m=$('#cm-'+CSS.escape(el.dataset.aCost)), s=SERIES.find(x=>x.k===el.dataset.aCost); if(m&&s) m.textContent=marginTxt(s); toast('Prix d\u2019achat enregistré'); repLoad(); }).catch(syncFail); return; }
   if(el.id==='atype'){ AD.type=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.id==='astock'){ AD.stock=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.dataset.aFile){
@@ -2180,7 +2261,7 @@ function go(raw){ forcedRaw=raw; try{ location.hash='#'+raw; }catch(e){} sync();
 window.addEventListener('hashchange',()=>{ forcedRaw=null; sync(); });
 window.addEventListener('popstate',()=>{ forcedRaw=null; sync(); });
 const SPA_ROUTES=['/','/catalogue','/cart','/checkout','/favorites','/shipping'];
-const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/coupons','/admin/soon','/admin/orders','/admin/settings','/admin/clients'];
+const ADMIN_ROUTES=['/admin','/admin/products','/admin/new','/admin/new/book','/admin/new/goods','/admin/coupons','/admin/soon','/admin/orders','/admin/settings','/admin/clients','/admin/stats'];
 function isKnownRoute(p){
   if(SPA_ROUTES.indexOf(p)>=0||ADMIN_ROUTES.indexOf(p)>=0) return true;
   if(p.indexOf('/admin/edit/')===0&&p.length>12) return true;

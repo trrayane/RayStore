@@ -319,7 +319,7 @@ app.get('/sitemap.xml', async (req, res, next) => {
 const SPA_PATHS = new Set(['/', '/catalogue', '/cart', '/checkout', '/favorites', '/shipping']);
 const ADMIN_PATHS = new Set([
   '/admin', '/admin/products', '/admin/new', '/admin/new/book', '/admin/new/goods',
-  '/admin/coupons', '/admin/soon', '/admin/orders', '/admin/clients', '/admin/settings'
+  '/admin/coupons', '/admin/soon', '/admin/orders', '/admin/clients', '/admin/stats', '/admin/settings'
 ]);
 
 function isKnownSpaPath(p) {
