@@ -830,16 +830,21 @@ function syncCat(){
 
 
 /* ---- Produit ---- */
+/* Univers d'un produit d'après son nom : « Naruto — Tome 7 » → naruto ; « Peluche Gojo — Jujutsu Kaisen » → jujutsu kaisen. */
+const univ=s=>nrm(isGood(s.type)?s.name.replace(/^.*\s[—-]\s/,''):s.name.replace(/\s*[—-]?\s*\btomes?\b.*$/i,'')).trim();
+const tomeN=it=>+(/\btomes?\s*(\d+)/i.exec(it.s.name)||[0,it.vol])[1];
+/* Suggestions : en stock d'abord, puis même univers (tome suivant en premier), même catégorie, même famille. */
+function related(it){
+  const u=univ(it.s), n=tomeN(it), same=x=>{ const v=univ(x.s); return !!u&&!!v&&(v===u||v.startsWith(u+' ')||u.startsWith(v+' ')); };
+  const rank=x=>same(x)?(x.s.type===it.s.type?0:1):x.s.type===it.s.type?2:isGood(x.s.type)===isGood(it.s.type)?3:4;
+  const near=x=>{ const d=tomeN(x)-n; return d>0?d:1000-d; };
+  const l=ITEMS.filter(x=>x!==it).map(x=>{ const k=rank(x); return {x,o:+x.s.stock>0?0:1,k,d:k===0&&!isGood(it.s.type)?near(x):Math.random()}; })
+    .sort((a,b)=>a.o-b.o||a.k-b.k||a.d-b.d).slice(0,4);
+  return {l:l.map(y=>y.x),same:l.length>0&&l.every(y=>y.k<2)};
+}
 function viewProduct(id){
   const it=byId(id); if(!it) return viewHome();
-  const shuf=a=>a.slice().sort(()=>Math.random()-0.5), ok=x=>+x.s.stock>0;
-  let more=MORE_CACHE[it.id];
-  if(!more){
-    more=shuf(ITEMS.filter(x=>x.s===it.s&&x!==it&&ok(x))).slice(0,4);
-    if(more.length<4) more=more.concat(shuf(ITEMS.filter(x=>x!==it&&x.s!==it.s&&ok(x)))).slice(0,4);
-    if(more.length<4) more=more.concat(shuf(ITEMS.filter(x=>x!==it&&!ok(x)))).slice(0,4);
-    MORE_CACHE[it.id]=more;
-  }
+  const more=MORE_CACHE[it.id]||(MORE_CACHE[it.id]=related(it));
   const fav=favs.includes(it.id), gl=it.s.genres.map(g=>t('g_'+g)).join(', ');
   const stock=Math.max(0,+it.s.stock||0), oos=stock<=0;
   const max=oos?1:stock;
@@ -859,7 +864,7 @@ function viewProduct(id){
    +'<button class="btn fvb" type="button" data-fav="'+it.id+'" aria-pressed="'+fav+'">'+IC.heart+'<span>'+t('p_fav_add')+'</span></button></div>'
    +'<div class="pd-det"><h3>'+t('p_det')+'</h3><p class="pd-desc">'+(it.s.desc?esc(it.s.desc).replace(/\n/g,'<br>'):t('p_nod'))+'</p>'+sheet+'</div>'
    +'</div></div>'
-   +(more.length?'<div class="sh-c more-h"><h2 class="sec-h">'+t(more.every(x=>x.s===it.s)?'p_more':'p_also')+SPARK+'</h2></div><div class="grid">'+more.map(card).join('')+'</div>':'')+'</section>';
+   +(more.l.length?'<div class="sh-c more-h"><h2 class="sec-h">'+t(more.same?'p_more':'p_also')+SPARK+'</h2></div><div class="grid">'+more.l.map(card).join('')+'</div>':'')+'</section>';
 }
 
 /* ---- Panier ---- */
