@@ -231,3 +231,16 @@ test('bénéfice : remise, retour, prix d’achat figé à la vente et jamais pu
   for (const p of ['/api/products', '/api/settings']) assert.doesNotMatch(JSON.stringify((await api('GET', p)).body), /cost|1400|return_fee/);
   auth = saved;
 });
+
+test('Google : chaque page a son titre et sa propre adresse, liens suivables', async () => {
+  const get = async (p) => (await fetch(base + p)).text();
+  const canon = (h) => /rel="canonical" href="([^"]*)"/.exec(h)[1];
+  const home = await get('/'), cat = await get('/catalogue'), ship = await get('/shipping');
+  assert.deepEqual([home, cat, ship].map(canon), ['https://raystore.space/', 'https://raystore.space/catalogue', 'https://raystore.space/shipping']);
+  assert.equal(new Set([home, cat, ship].map((h) => /<title>([^<]*)/.exec(h)[1])).size, 3);
+  assert.match(home, /"alternateName":\["RayStore","Ray Store"\]/);
+  const file = require('fs').readFileSync(require('path').join(__dirname, '../index.html'), 'utf8');
+  for (const m of file.matchAll(/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
+  assert.doesNotMatch(file, /href="#\//);
+  assert.doesNotMatch(require('fs').readFileSync(require('path').join(__dirname, '../assets/app.js'), 'utf8'), /["']#\/(?!admin|")/);
+});

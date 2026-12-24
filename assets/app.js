@@ -78,13 +78,13 @@ let ITEMS = [], PMIN = 0, PMAX = 1000, SUM_ORD = 0, MORE_CACHE = {};
 /* ================= Traductions ================= */
 const I18N = {
 fr:{
-  cur:'DA', title:'raystore — Ta prochaine obsession est ici',
+  cur:'DA', title:'raystore — Manga, figurines et goodies en Algérie',
   loading:'Chargement du catalogue…', cat_off:'Catalogue momentanément indisponible', cat_off_p:'Vérifie ta connexion internet puis réessaie.', retry:'Réessayer',
   nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', a_menu:'Navigation',
   a_search:'Rechercher', a_fav:'Favoris', a_cart:'Panier', a_lang:'العربية', lang_btn:'AR', a_wa:'Nous écrire sur WhatsApp', a_theme:'Changer de thème', f_admin:'Administration', m_ref:'Réf.',
   b_new:'Nouveau', cond:'État', cond_new:'Neuf', cond_used:'Occasion', b_left:'Plus que {n}', cat_h:'Acheter par catégorie', cat_sub2:'Mangas, figurines et goodies officiels, rangés pour toi', best_h:'Meilleures ventes', see_all:'Voir tout', all_h:'Tous les produits', all_sub:'Chaque article est officiel, en quantité limitée', h_q:'Rechercher un manga, une figurine…', h_min:'Prix min', h_max:'Prix max', n_prod:'{n} produits', n_prod1:'{n} produit', hero_cta3:'Découvrir nos produits', tr1t:'Emballage soigné', tr1d:'On protège chaque commande', tr2t:'Produits officiels', tr2d:'Volumes et goodies authentiques', tr3t:'69 wilayas', tr3d:'À domicile ou en point relais', tr4t:'Support sympa', tr4d:'On te répond sur WhatsApp', foot_cod:'Paiement à la livraison • Livraison dans les 69 wilayas', f_follow:'Suis-nous', back_shop:'Retour à la boutique', ship_fast:'livraison rapide dans les 69 wilayas', save:'Économise', p_cod:'Paiement à la livraison', p_add_later:'Ajouter au panier', p_fav_add:'Ajouter aux favoris', p_det:'Détails du produit', scroll_d:'Défiler',
   hero_sub:'Mangas, manhwas, novels et goodies officiels. Paiement à la livraison et envoi dans les 69 wilayas.', st_pill:'raystore en chiffres', st_h:'Des chiffres qui parlent', st_items:'Volumes et goodies', st_series:'Séries disponibles', st_wil:'Wilayas livrées', mos_h:'Explore par catégorie', mos_sub:'Choisis ton rayon, on s\u2019occupe du reste.', buy_now:'Commander', f_contact_h:'Contact', f_wa_d:'Réponse rapide', f_ig_d:'Suis nos arrivages',
-  h1_a:'Ta prochaine', h1_hl:'obsession', h1_b:'est ici.', h1_sr:'Ta prochaine obsession est ici', hero_kick:'Mangas · Figurines · Goodies', feat_h:'À la une', tape:'For the otaku|New drop|Anime goods|Livraison 69 wilayas', hero_cta:'Explorer la collection',
+  h1_a:'Ta prochaine', h1_hl:'obsession', h1_b:'est ici.', h1_sr:'raystore : mangas, figurines et goodies en Algérie', hero_kick:'Mangas · Figurines · Goodies', feat_h:'À la une', tape:'For the otaku|New drop|Anime goods|Livraison 69 wilayas', hero_cta:'Explorer la collection',
   mq:'Volumes officiels|Livraison dans les 69 wilayas|Paiement à la livraison|Confirmation sur WhatsApp',
   sec_popular:'Séries populaires', sec_soon:'Prochaines sorties', sec_manga:'Nouveaux mangas', sec_manhwa:'Nouveaux manhwas', sec_novel:'Nouveaux novels', sec_goods:'Nouveaux goodies',
   all_popular:'Voir toutes les séries', all_manga:'Voir tous les mangas', all_manhwa:'Voir tous les manhwas', all_novel:'Voir tous les novels', all_goods:'Voir tous les goodies',
@@ -515,8 +515,8 @@ function badges(it){
   return (top?'<span class="bdgs">'+top+'</span>':'')+low;
 }
 function card(it){
-  return '<article class="card"><a class="c-img" href="#/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it,0,400)+badges(it)+'</a>'
-   +'<div class="c-body"><p class="c-ser">'+esc(t('ty_'+it.s.type))+'</p><h3 class="c-t"><a href="#/p/'+it.id+'">'+esc(dispTitle(it))+'</a></h3>'
+  return '<article class="card"><a class="c-img" href="/p/'+it.id+'" tabindex="-1" aria-hidden="true">'+itemCover(it,0,400)+badges(it)+'</a>'
+   +'<div class="c-body"><p class="c-ser">'+esc(t('ty_'+it.s.type))+'</p><h3 class="c-t"><a href="/p/'+it.id+'">'+esc(dispTitle(it))+'</a></h3>'
    +'<p class="c-pr">'+(it.old?'<s>'+fmt(it.old)+'</s>':'')+'<b>'+fmt(it.price)+'</b></p></div></article>';
 }
 function allCard(href,tagK,titleK,items){
@@ -544,7 +544,7 @@ function marquee(){
 const FLIP_WORDS=['nav_manga','nav_manhwa','nav_novel','nav_goods'];
 function catStrip(){
   const n=ty=>ITEMS.filter(i=>ty==='goods'?isGood(i.s.type):i.s.type===ty).length;
-  const tile=(ty,g)=>'<a class="catt'+(g?' g':'')+'" href="#/catalogue?type='+ty+'"><span class="ci">'+(GI[ty]||IC.book)+'</span><b>'+esc(t('ty_'+ty))+'</b><small>'+n(ty)+' '+t('n_items')+'</small></a>';
+  const tile=(ty,g)=>'<a class="catt'+(g?' g':'')+'" href="/catalogue?type='+ty+'"><span class="ci">'+(GI[ty]||IC.book)+'</span><b>'+esc(t('ty_'+ty))+'</b><small>'+n(ty)+' '+t('n_items')+'</small></a>';
   return '<section class="sec"><div class="sec-in pad w-xl"><div class="sec-top"><h2 class="sec-h">'+t('sec_cats')+'</h2></div><div class="cats">'+BOOKS.filter(n).map(k=>tile(k,0)).join('')+GOODS.filter(n).map(k=>tile(k,1)).join('')+'</div></div></section>';
 }
 function mkPool(pref){
@@ -661,7 +661,7 @@ function heroHtml(){
 }
 function heroCats(){
   const l=HEROCATS.filter(c=>c&&c.on&&c.fr).slice(0,6); if(!l.length) return '';
-  return '<nav class="hcats" aria-label="'+t('cat_h')+'">'+l.map(c=>'<a class="hcat" href="#/catalogue'+(c.type?'?type='+encodeURIComponent(c.type):'')+'">'
+  return '<nav class="hcats" aria-label="'+t('cat_h')+'">'+l.map(c=>'<a class="hcat" href="/catalogue'+(c.type?'?type='+encodeURIComponent(c.type):'')+'">'
     +'<span class="hc-i">'+(c.img?'<img src="'+esc(cImg(c.img,120))+'" alt="" loading="lazy" decoding="async">':'')+'</span>'
     +'<span>'+esc(lang==='ar'&&c.ar?c.ar:c.fr)+'</span></a>').join('')+'</nav>';
 }
@@ -865,7 +865,7 @@ function viewProduct(id){
     ?'<button class="btn atc" type="button" id="pdAdd" disabled aria-disabled="true"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('oos')+'</span></button>'
     :'<button class="btn atc" type="button" id="pdAdd" data-add="'+it.id+'" data-price="'+it.price+'" data-max="'+max+'"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('p_add_later')+'</span><span class="atc-ok" aria-hidden="true">'+ICK+t('p_added')+'</span></button>';
   const pin='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>';
-  return '<section class="page pad w-lg"><a class="pd-back" href="#/catalogue">'+IC.arrow+t('back_shop')+'</a>'
+  return '<section class="page pad w-lg"><a class="pd-back" href="/catalogue">'+IC.arrow+t('back_shop')+'</a>'
    +'<div class="pd"><div class="pd-c">'+itemCover(it,1,900)+badges(it)+'</div><div>'
    +'<p class="c-ser">'+esc(serTag(it))+'</p><h1>'+esc(itemTitle(it))+'</h1>'
    +'<div class="prline"><b>'+fmt(it.price)+'</b>'+(it.old?'<s>'+fmt(it.old)+'</s><span class="save">-'+fmt(it.old-it.price)+'</span>':'')+'</div>'
@@ -895,7 +895,7 @@ function loadCom(w){
 const wilOpts=sel=>'<option value="">'+t('choose_wilaya')+'</option>'+WILAYAS.map((w,i)=>'<option value="'+(i+1)+'"'+(String(i+1)===String(sel)?' selected':'')+'>'+(i+1)+' - '+esc(w)+'</option>').join('');
 function viewCart(){
   const ids=Object.keys(cart);
-  if(!ids.length) return '<section class="page pad w-lg"><h1>'+t('cart_title')+'</h1><hr class="rule"><div class="empty"><span class="big"><svg viewBox="0 0 24 24" style="fill:none">'+IC.cart.replace(/<\/?svg[^>]*>/g,'')+'</svg></span><h2>'+t('cart_empty')+'</h2><p>'+t('cart_empty_d')+'</p><a class="btn" href="#/catalogue">'+t('browse_cat')+'</a></div></section>';
+  if(!ids.length) return '<section class="page pad w-lg"><h1>'+t('cart_title')+'</h1><hr class="rule"><div class="empty"><span class="big"><svg viewBox="0 0 24 24" style="fill:none">'+IC.cart.replace(/<\/?svg[^>]*>/g,'')+'</svg></span><h2>'+t('cart_empty')+'</h2><p>'+t('cart_empty_d')+'</p><a class="btn" href="/catalogue">'+t('browse_cat')+'</a></div></section>';
   const lines=ids.map(id=>{
     const it=byId(id), ti=itemTitle(it);
     return '<div class="ln"><span class="th">'+itemCover(it)+'</span><div><p class="ser">'+esc(serTag(it))+'</p><p class="tt">'+esc(ti)+'</p><p class="up">'+t('unit_price')+' : '+fmt(it.price)+'</p></div>'
@@ -905,16 +905,16 @@ function viewCart(){
   return '<section class="page pad w-lg"><h1>'+t('cart_title')+'</h1><hr class="rule"><div class="two"><div class="panel">'+lines+'</div>'
    +'<aside class="panel sumb"><h2>'+t('summary')+'</h2><p class="lab">'+IC.pin+t('est_ship')+'</p><select class="sel" id="cwil" aria-label="'+t('f_wilaya')+'">'+wilOpts(wilaya)+'</select>'
    +'<div class="rates"><h3>'+t('est_rates')+'</h3><div><span>'+IC.truck+t('ship_home')+'</span><b data-sh="home">'+fmt(shipFor('home'))+'</b></div><div><span>'+IC.shop+t('ship_desk')+'</span><b data-sh="stopdesk">'+fmt(shipFor('stopdesk'))+'</b></div></div>'
-   +'<div class="trow"><span>'+t('prod_total')+'</span><b>'+fmt(cartSum())+'</b></div><a class="btn block" href="#/checkout">'+t('place_order')+'</a><p class="fine">'+t('ship_note')+'</p></aside></div></section>';
+   +'<div class="trow"><span>'+t('prod_total')+'</span><b>'+fmt(cartSum())+'</b></div><a class="btn block" href="/checkout">'+t('place_order')+'</a><p class="fine">'+t('ship_note')+'</p></aside></div></section>';
 }
 
 /* ---- Commande ---- */
 function viewCheckout(ok){
-  if(ok) return '<section class="page pad w-lg"><div class="panel ok-box"><span class="ok-ic"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></span><h2>'+t('ok_t')+'</h2><p>'+t('ok_d')+'</p><div class="ok-acts"><a class="btn" href="#/">'+t('ok_home')+'</a><a class="btn ghost" href="#/catalogue">'+t('browse_cat')+'</a></div></div></section>';
+  if(ok) return '<section class="page pad w-lg"><div class="panel ok-box"><span class="ok-ic"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></span><h2>'+t('ok_t')+'</h2><p>'+t('ok_d')+'</p><div class="ok-acts"><a class="btn" href="/">'+t('ok_home')+'</a><a class="btn ghost" href="/catalogue">'+t('browse_cat')+'</a></div></div></section>';
   if(!cartCount()) return viewCart();
   const lines=Object.keys(cart).map(id=>{const it=byId(id);return '<div class="co-line"><span class="th">'+itemCover(it)+'</span><span class="lt"><b>'+esc(itemTitle(it))+'</b><small>'+t('unit_price')+' : '+fmt(it.price)+' \u00d7 '+cart[id]+'</small></span><b class="lp">'+fmt(it.price*cart[id])+'</b></div>';}).join('');
   return '<section class="page pad w-lg">'
-   +'<a class="co-back" href="#/cart">'+t('co_back')+'</a>'
+   +'<a class="co-back" href="/cart">'+t('co_back')+'</a>'
    +'<h1 class="co-h1">'+t('co_fin')+'</h1>'
    +'<div class="two">'
    +'<form class="panel" id="order" novalidate style="padding:26px">'
@@ -1068,13 +1068,13 @@ async function applyCoupon(){
 document.addEventListener('click',e=>{ if(e.target.closest('[data-cp]')){ e.preventDefault(); applyCoupon(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='f-cp'){ e.preventDefault(); applyCoupon(); } });
 function viewNotFound(){
-  return '<section class="page pad w-lg"><div class="empty"><span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span><h2>Page introuvable</h2><p>La page demandée n\u2019existe pas ou n\u2019est plus disponible.</p><a class="btn" href="#/">Retour à l\u2019accueil</a></div></section>';
+  return '<section class="page pad w-lg"><div class="empty"><span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span><h2>Page introuvable</h2><p>La page demandée n\u2019existe pas ou n\u2019est plus disponible.</p><a class="btn" href="/">Retour à l\u2019accueil</a></div></section>';
 }
 
 /* ---- Favoris / Livraison ---- */
 function viewFavs(){
   const head='<h1>'+t('fav_title')+'</h1><p class="sub">'+t('fav_sub',{n:favs.length})+'</p><hr class="rule">';
-  if(!favs.length) return '<section class="page pad w-lg">'+head+'<div class="empty"><span class="big"><svg viewBox="0 0 24 24">'+IC.heart.replace(/<\/?svg[^>]*>/g,'')+'</svg></span><h2>'+t('fav_empty')+'</h2><p>'+t('fav_empty_d')+'</p><a class="btn" href="#/catalogue?type=manga">'+t('browse_manga')+'</a></div></section>';
+  if(!favs.length) return '<section class="page pad w-lg">'+head+'<div class="empty"><span class="big"><svg viewBox="0 0 24 24">'+IC.heart.replace(/<\/?svg[^>]*>/g,'')+'</svg></span><h2>'+t('fav_empty')+'</h2><p>'+t('fav_empty_d')+'</p><a class="btn" href="/catalogue?type=manga">'+t('browse_manga')+'</a></div></section>';
   return '<section class="page pad w-xl">'+head+'<div class="grid">'+favs.map(id=>card(byId(id))).join('')+'</div></section>';
 }
 const shipMin=i=>{ const r=SHIP_FEES?Object.keys(SHIP_FEES).map(k=>SHIP_FEES[k][i]||SHIP_FEES[k][0]).filter(v=>v>0):[]; return r.length?Math.min(...r):(i?SHIP.stopdesk:SHIP.home); };
@@ -1094,9 +1094,9 @@ function renderFoot(){
   const S=(h,ic,name,k)=>'<li><a class="fs" href="'+h+'" target="_blank" rel="noopener"><span class="fs-i">'+ic+'</span><span><b>'+name+'</b><small>'+t(k)+'</small></span></a></li>';
   $('#foot').innerHTML=trustBand()
    +'<div class="foot-in pad w-lg">'
-   +'<div class="fb"><a class="logo" href="#/" aria-label="raystore"><img class="logo-wm" src="/p/logotype-blanc.svg" alt="raystore" width="1903" height="311"></a><p class="ft1">'+t('foot_tag')+'</p><p class="ft2">'+t('foot_cod')+'</p></div>'
-   +'<div><h4>'+t('f_shop')+'</h4><ul>'+L('#/catalogue','nav_catalogue')+L('#/catalogue?type=manga','nav_manga')+L('#/catalogue?type=novel','nav_novel')+L('#/catalogue?type=goods','nav_goods')+'</ul></div>'
-   +'<div><h4>'+t('f_help')+'</h4><ul>'+L('#/shipping','f_ship')+L('#/favorites','a_fav')+L('#/cart','a_cart')+'</ul></div>'
+   +'<div class="fb"><a class="logo" href="/" aria-label="raystore"><img class="logo-wm" src="/p/logotype-blanc.svg" alt="raystore" width="1903" height="311"></a><p class="ft1">'+t('foot_tag')+'</p><p class="ft2">'+t('foot_cod')+'</p></div>'
+   +'<div><h4>'+t('f_shop')+'</h4><ul>'+L('/catalogue','nav_catalogue')+L('/catalogue?type=manga','nav_manga')+L('/catalogue?type=novel','nav_novel')+L('/catalogue?type=goods','nav_goods')+'</ul></div>'
+   +'<div><h4>'+t('f_help')+'</h4><ul>'+L('/shipping','f_ship')+L('/favorites','a_fav')+L('/cart','a_cart')+'</ul></div>'
    +'<div><h4>'+t('f_contact_h')+'</h4><ul class="fsoc">'+S('https://wa.me/'+STORE.whatsapp,IC.wa,'WhatsApp','f_wa_d')+S(STORE.instagram,IC.insta,'Instagram','f_ig_d')+'</ul></div>'
    +'</div>'
    +'<div class="foot-b pad w-lg"><a class="copy-lnk" href="#/admin">\u00a9 '+new Date().getFullYear()+' raystore. '+t('f_copy')+'</a><span>'+t('foot_cod')+'</span></div>';
@@ -1260,7 +1260,7 @@ function amConfirm(title,msg,label,cb){
 function admLogin(){
   return '<div class="lg" dir="ltr" lang="fr"><form class="panel" id="lg" novalidate><h1 class="a-h">Administration</h1><p class="a-sub">Entre le mot de passe pour continuer.</p>'
    +'<div class="fld" style="margin-top:14px"><label for="lg-p">Mot de passe</label><input id="lg-p" type="password" autocomplete="current-password" aria-describedby="lg-e"><p class="err" id="lg-e" role="alert" hidden>Mot de passe incorrect.</p></div>'
-   +'<button class="btn block" type="submit">Se connecter</button><a class="lnk" href="#/">Retour à la boutique</a></form></div>';
+   +'<button class="btn block" type="submit">Se connecter</button><a class="lnk" href="/">Retour à la boutique</a></form></div>';
 }
 function admShell(key,inner){
   const nn=orders.filter(o=>o.status==='new').length;
@@ -1271,7 +1271,7 @@ function admShell(key,inner){
    +'<nav aria-label="Administration">'+N.map(n=>'<a class="item" data-k="'+n[0]+'" data-lbl="'+esc(n[1].toLowerCase())+'" href="#'+n[2]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span><span class="lbl">'+n[1]+'</span><span class="lbl-s" aria-hidden="true">'+n[4]+'</span>'+(n[0]==='orders'&&nn?'<span class="badge">'+nn+'</span>':'')+'</a>').join('')+'</nav>'
    +'<div class="mtop">'+notifBtn()+N.filter(n=>n[0]==='settings').map(n=>'<a class="action" href="#'+n[2]+'" aria-label="'+n[1]+'" title="'+n[1]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span></a>').join('')+'</div>'
    +'<div class="actions">'
-     +'<a class="action" href="#/" aria-label="Voir la boutique" title="Voir la boutique"><span class="ic">'+IC.shop+'</span></a>'+notifBtn()
+     +'<a class="action" href="/" aria-label="Voir la boutique" title="Voir la boutique"><span class="ic">'+IC.shop+'</span></a>'+notifBtn()
      +'<button class="action" type="button" data-a="logout" aria-label="Déconnexion" title="Déconnexion"><span class="ic">'+ICA.out+'</span></button>'
    +'</div></aside>'
    +'<section class="adm-main">'+inner+'</section>'+notifPanel()+'</div>';
@@ -2294,7 +2294,7 @@ function isKnownRoute(p){
 }
 function applySeo(){
   if(document.body.classList.contains('adm')) return;
-  const defD='Mangas, manhwas, novels et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.';
+  const defD='raystore, la boutique en ligne de mangas, manhwas, novels, figurines et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.';
   const OG_DEF='https://raystore.space/p/og-banner.png?v=5';
   let ti=t('title'), de=defD, img=OG_DEF, url=location.origin+location.pathname+location.search;
   const p=route.path;
@@ -2311,7 +2311,9 @@ function applySeo(){
       ti='Page introuvable — '+STORE.name;
       de="La page demandée n'existe pas ou n'est plus disponible.";
     }
-  }else if(!isKnownRoute(p)){
+  }else if(p==='/catalogue'){ ti='Catalogue manga et goodies — raystore'; de='Tous les mangas, manhwas, novels, figurines et goodies disponibles chez raystore. Paiement à la livraison partout en Algérie.'; }
+  else if(p==='/shipping'){ ti='Livraison et paiement en Algérie — raystore'; de='Tarifs et délais de livraison raystore dans les 69 wilayas, à domicile ou en point relais. Tu paies à la réception.'; }
+  else if(!isKnownRoute(p)){
     ti='Page introuvable — '+STORE.name;
     de="La page demandée n'existe pas ou n'est plus disponible.";
   }
@@ -2535,8 +2537,11 @@ app.addEventListener('change',e=>{
 });
 app.addEventListener('submit',e=>{ if(e.target.id==='order'){ e.preventDefault(); submitOrder(); } });
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[href^="#/"]'); if(!a) return;
-  e.preventDefault(); go(a.getAttribute('href').slice(1));
+  if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return; // nouvel onglet : laissé au navigateur
+  const a=e.target.closest('a[href^="/"],a[href^="#/"]'); if(!a||a.target||a.hasAttribute('download')) return;
+  const h=a.getAttribute('href').replace(/^#/,''), p=h.split('?')[0];
+  if(!isKnownRoute(p)&&!/^\/p\/[^/.]+$/.test(p)) return;
+  e.preventDefault(); go(h);
 });
 const switchLang=()=>{ lang=lang==='fr'?'ar':'fr'; try{localStorage.setItem('rs_lang',lang);}catch(e){} applyLang(); render(); };
 $('#btnLang').addEventListener('click',switchLang);
@@ -2556,7 +2561,7 @@ function smRender(){
     body=smList.length?smList.map((it,i)=>'<li role="option" id="smo'+i+'" data-i="'+i+'" aria-selected="'+(i===smSel)+'"><span class="th">'+itemCover(it)+'</span><span class="m"><b>'+esc(itemTitle(it))+'</b><small>'+esc(it.s.name)+' \u00b7 '+esc(it.s.genres&&it.s.genres[0]?t('g_'+it.s.genres[0]):t('ty_'+it.s.type))+'</small></span><span class="p">'+fmt(it.price)+'</span></li>').join(''):'<li class="sm-none" role="presentation">'+esc(t('sm_none',{q:q}))+'</li>';
   }
   else{
-    const sugs=[['#/catalogue',t('all_popular')],['#/catalogue?type=manga',t('nav_manga')],['#/catalogue?type=manhwa',t('nav_manhwa')],['#/catalogue?type=novel',t('nav_novel')],['#/catalogue?type=goods',t('nav_goods')]];
+    const sugs=[['/catalogue',t('all_popular')],['/catalogue?type=manga',t('nav_manga')],['/catalogue?type=manhwa',t('nav_manhwa')],['/catalogue?type=novel',t('nav_novel')],['/catalogue?type=goods',t('nav_goods')]];
     body='<li class="sgrp" role="presentation">'+esc(t('sm_sug'))+'</li>'
       +sugs.map(s=>'<li role="presentation"><a class="sug" href="'+s[0]+'">'+esc(s[1])+'</a></li>').join('');
   }

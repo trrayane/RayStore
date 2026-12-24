@@ -118,13 +118,15 @@ app.get('/sw.js', (req, res) => {
 const PUBLIC = process.env.PUBLIC_URL || 'https://raystore.space';
 const OG_IMG = PUBLIC + '/p/og-banner.png?v=4';
 const DEFAULT_SEO = {
-  title: 'raystore — Manga, goodies et plus',
-  desc: 'Mangas, manhwas, novels et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.',
+  title: 'raystore — Manga, figurines et goodies en Algérie',
+  desc: 'raystore, la boutique en ligne de mangas, manhwas, novels, figurines et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.',
   url: PUBLIC + '/',
   img: OG_IMG,
   ld: [
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'raystore', url: PUBLIC + '/' },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: 'raystore', url: PUBLIC + '/', logo: PUBLIC + '/p/icons/icon-512.png' }
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'raystore', alternateName: ['RayStore', 'Ray Store'], url: PUBLIC + '/' },
+    { '@context': 'https://schema.org', '@type': 'OnlineStore', name: 'raystore', alternateName: ['RayStore', 'Ray Store'], url: PUBLIC + '/', logo: PUBLIC + '/p/icons/icon-512.png',
+      description: 'raystore, la boutique en ligne de mangas, manhwas, novels, figurines et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.',
+      areaServed: 'DZ', sameAs: ['https://www.instagram.com/ray.store.dz'] }
   ]
 };
 let seoCache = null, seoCacheMtime = 0;
@@ -263,14 +265,17 @@ async function buildSeo(req) {
   }
   if (req.path === '/catalogue') {
     return Object.assign({}, DEFAULT_SEO, {
-      title: 'Catalogue — raystore',
-      desc: 'Parcourez tous les mangas, manhwa et goodies disponibles chez raystore. Livraison rapide partout en Algérie.',
+      title: 'Catalogue manga et goodies — raystore',
+      desc: 'Tous les mangas, manhwas, novels, figurines et goodies disponibles chez raystore. Paiement à la livraison partout en Algérie.',
       url: url, img: '',
       ld: [DEFAULT_SEO.ld, breadcrumbLd([
         { name: 'raystore', item: PUBLIC + '/' },
         { name: 'Catalogue', item: url }
       ])]
     });
+  }
+  if (req.path === '/shipping') {
+    return Object.assign({}, DEFAULT_SEO, { title: 'Livraison et paiement en Algérie — raystore', desc: 'Tarifs et délais de livraison raystore dans les 69 wilayas, à domicile ou en point relais. Tu paies à la réception.', url: url });
   }
   if (req.path === '/cart' || req.path === '/checkout' || req.path === '/favorites') {
     const label = req.path === '/cart' ? 'Panier' : req.path === '/checkout' ? 'Commander' : 'Favoris';
