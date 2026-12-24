@@ -21,7 +21,7 @@ require('pg').Pool = class {
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const app = require('../server');
-const { ready, query, getSetting } = require('../db');
+const { ready, migrate, query, getSetting } = require('../db');
 const carriers = require('../carriers');
 const { syncTracking } = require('../routes/orders');
 const { trackingToStatus, eventKind } = require('../routes/orders');
@@ -170,6 +170,27 @@ test('réglages, export et pages admin', async () => {
   assert.equal(e.series[0].stock, 10);
   assert.ok(await getSetting('schema_version'));
   for (const p of ['/admin/clients', '/admin/coupons']) assert.equal((await fetch(base + p)).status, 200);
+});
+
+test('occasion : champ gardé, repris dans la commande et la fiche Google', async () => {
+  const p = { name: 'Naruto', type: 'manga', lang: 'fr', price: 1500, vols: [1, 2, 3] };
+  await api('PUT', '/api/products/naruto', Object.assign({ used: true }, p));
+  await api('PUT', '/api/products/naruto', p);
+  assert.equal((await api('GET', '/api/products')).body[0].used, true);
+  const o = await order([line]);
+  assert.equal(JSON.parse((await query('SELECT lines FROM orders WHERE id=$1', [o.body.id])).rows[0].lines)[0].title, 'Naruto Français \u2014 Tome 3 (Occasion)');
+  assert.match(await (await fetch(base + '/p/naruto-3')).text(), /UsedCondition/);
+  await api('PUT', '/api/products/naruto', Object.assign({ used: false }, p));
+  assert.equal((await api('GET', '/api/products')).body[0].used, false);
+});
+
+test('occasion : les anciens noms deviennent le champ, sans changer l’ordre du catalogue', async () => {
+  await query("INSERT INTO series (k,name,type,updated_at) VALUES ($1,'Tokyo Revengers — Tome 2 ( Occasion )','manga','2026-01-01')", ['tr2']);
+  await query('DELETE FROM settings WHERE key=$1', ['schema_version']);
+  await migrate();
+  const r = (await query('SELECT name, used, updated_at FROM series WHERE k=$1', ['tr2'])).rows[0];
+  assert.deepEqual([r.name, r.used, r.updated_at.toISOString().slice(0, 10)], ['Tokyo Revengers — Tome 2', true, '2026-01-01']);
+  assert.equal((await query('SELECT used FROM series WHERE k=$1', ['naruto'])).rows[0].used, false);
 });
 
 test('changer le mot de passe déconnecte les autres sessions', async () => {

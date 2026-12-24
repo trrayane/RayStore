@@ -69,9 +69,9 @@ function aggLines(lines) {
 const BOOKS = ['manga', 'manhwa', 'novel'];
 const LANGFR = { fr: 'Français', en: 'Anglais', ar: 'Arabe' };
 function lineTitle(s, vol) {
-  const name = String(s.name || '');
-  if (!BOOKS.includes(s.type) || /tome/i.test(name)) return name;
-  return name + (s.type === 'manga' && LANGFR[s.lang] ? ' ' + LANGFR[s.lang] : '') + (vol ? ' \u2014 ' + (s.label === 'book' ? 'Livre' : 'Tome') + ' ' + vol : '');
+  const name = String(s.name || ''), used = s.used ? ' (Occasion)' : '';
+  if (!BOOKS.includes(s.type) || /tome/i.test(name)) return name + used;
+  return name + (s.type === 'manga' && LANGFR[s.lang] ? ' ' + LANGFR[s.lang] : '') + (vol ? ' \u2014 ' + (s.label === 'book' ? 'Livre' : 'Tome') + ' ' + vol : '') + used;
 }
 const hexColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '');
 
@@ -324,7 +324,7 @@ router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), 
       const bad = [];
       const byKey = new Map();
       for (const [k, q] of need) {
-        const r = await client.query('SELECT name, type, lang, label, price, stock FROM series WHERE k=$1 AND active=TRUE FOR UPDATE', [k]);
+        const r = await client.query('SELECT name, type, lang, label, used, price, stock FROM series WHERE k=$1 AND active=TRUE FOR UPDATE', [k]);
         if (!r.rows.length || (Number(r.rows[0].stock) || 0) < q) { bad.push(k); continue; }
         byKey.set(k, r.rows[0]);
       }

@@ -82,7 +82,7 @@ fr:{
   loading:'Chargement du catalogue…', cat_off:'Catalogue momentanément indisponible', cat_off_p:'Vérifie ta connexion internet puis réessaie.', retry:'Réessayer',
   nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', a_menu:'Navigation',
   a_search:'Rechercher', a_fav:'Favoris', a_cart:'Panier', a_lang:'العربية', lang_btn:'AR', a_wa:'Nous écrire sur WhatsApp', a_theme:'Changer de thème', f_admin:'Administration', m_ref:'Réf.',
-  b_new:'Nouveau', b_left:'Plus que {n}', cat_h:'Acheter par catégorie', cat_sub2:'Mangas, figurines et goodies officiels, rangés pour toi', best_h:'Meilleures ventes', see_all:'Voir tout', all_h:'Tous les produits', all_sub:'Chaque article est officiel, en quantité limitée', h_q:'Rechercher un manga, une figurine…', h_min:'Prix min', h_max:'Prix max', n_prod:'{n} produits', n_prod1:'{n} produit', hero_cta3:'Découvrir nos produits', tr1t:'Emballage soigné', tr1d:'On protège chaque commande', tr2t:'Produits officiels', tr2d:'Volumes et goodies authentiques', tr3t:'69 wilayas', tr3d:'À domicile ou en point relais', tr4t:'Support sympa', tr4d:'On te répond sur WhatsApp', foot_cod:'Paiement à la livraison • Livraison dans les 69 wilayas', f_follow:'Suis-nous', back_shop:'Retour à la boutique', ship_fast:'livraison rapide dans les 69 wilayas', save:'Économise', p_cod:'Paiement à la livraison', p_add_later:'Ajouter au panier', p_fav_add:'Ajouter aux favoris', p_det:'Détails du produit', scroll_d:'Défiler',
+  b_new:'Nouveau', cond:'État', cond_new:'Neuf', cond_used:'Occasion', b_left:'Plus que {n}', cat_h:'Acheter par catégorie', cat_sub2:'Mangas, figurines et goodies officiels, rangés pour toi', best_h:'Meilleures ventes', see_all:'Voir tout', all_h:'Tous les produits', all_sub:'Chaque article est officiel, en quantité limitée', h_q:'Rechercher un manga, une figurine…', h_min:'Prix min', h_max:'Prix max', n_prod:'{n} produits', n_prod1:'{n} produit', hero_cta3:'Découvrir nos produits', tr1t:'Emballage soigné', tr1d:'On protège chaque commande', tr2t:'Produits officiels', tr2d:'Volumes et goodies authentiques', tr3t:'69 wilayas', tr3d:'À domicile ou en point relais', tr4t:'Support sympa', tr4d:'On te répond sur WhatsApp', foot_cod:'Paiement à la livraison • Livraison dans les 69 wilayas', f_follow:'Suis-nous', back_shop:'Retour à la boutique', ship_fast:'livraison rapide dans les 69 wilayas', save:'Économise', p_cod:'Paiement à la livraison', p_add_later:'Ajouter au panier', p_fav_add:'Ajouter aux favoris', p_det:'Détails du produit', scroll_d:'Défiler',
   hero_sub:'Mangas, manhwas, novels et goodies officiels. Paiement à la livraison et envoi dans les 69 wilayas.', st_pill:'raystore en chiffres', st_h:'Des chiffres qui parlent', st_items:'Volumes et goodies', st_series:'Séries disponibles', st_wil:'Wilayas livrées', mos_h:'Explore par catégorie', mos_sub:'Choisis ton rayon, on s\u2019occupe du reste.', buy_now:'Commander', f_contact_h:'Contact', f_wa_d:'Réponse rapide', f_ig_d:'Suis nos arrivages',
   h1_a:'Ta prochaine', h1_hl:'obsession', h1_b:'est ici.', h1_sr:'Ta prochaine obsession est ici', hero_kick:'Mangas · Figurines · Goodies', feat_h:'À la une', tape:'For the otaku|New drop|Anime goods|Livraison 69 wilayas', hero_cta:'Explorer la collection',
   mq:'Volumes officiels|Livraison dans les 69 wilayas|Paiement à la livraison|Confirmation sur WhatsApp',
@@ -121,7 +121,7 @@ ar:{
   loading:'جارٍ تحميل الكتالوج…', cat_off:'الكتالوج غير متاح مؤقتًا', cat_off_p:'تحقق من اتصالك بالإنترنت ثم أعد المحاولة.', retry:'إعادة المحاولة',
   nav_catalogue:'الكتالوج', nav_manga:'مانجا', nav_manhwa:'مانهوا', nav_novel:'روايات', a_menu:'التنقل',
   a_search:'بحث', a_fav:'المفضلة', a_cart:'السلة', a_lang:'Français', lang_btn:'FR', a_wa:'راسلنا على واتساب', a_theme:'تغيير المظهر', f_admin:'الإدارة', m_ref:'المرجع',
-  b_new:'جديد', b_left:'بقي {n} فقط', cat_h:'تسوّق حسب الفئة', cat_sub2:'مانجا ومجسمات ومقتنيات أصلية مرتبة لك', best_h:'الأكثر مبيعًا', see_all:'عرض الكل', all_h:'كل المنتجات', all_sub:'كل منتج أصلي وبكميات محدودة', h_q:'ابحث عن مانجا أو مجسم…', h_min:'أدنى سعر', h_max:'أعلى سعر', n_prod:'{n} منتج', n_prod1:'{n} منتج', hero_cta3:'اكتشف منتجاتنا', tr1t:'تغليف آمن', tr1d:'نهتم بكل طلب', tr2t:'منتجات أصلية', tr2d:'مجلدات ومقتنيات أصلية', tr3t:'69 ولاية', tr3d:'للمنزل أو نقطة الاستلام', tr4t:'دعم لطيف', tr4d:'نرد عليك عبر واتساب', foot_cod:'الدفع عند الاستلام • توصيل إلى 69 ولاية', f_follow:'تابعونا', back_shop:'العودة إلى المتجر', ship_fast:'شحن سريع إلى 69 ولاية', save:'وفّر', p_cod:'الدفع عند الاستلام', p_add_later:'أضف إلى السلة', p_fav_add:'إضافة إلى المفضلة', p_det:'تفاصيل المنتج', scroll_d:'مرّر للأسفل',
+  b_new:'جديد', cond:'الحالة', cond_new:'جديد', cond_used:'مستعمل', b_left:'بقي {n} فقط', cat_h:'تسوّق حسب الفئة', cat_sub2:'مانجا ومجسمات ومقتنيات أصلية مرتبة لك', best_h:'الأكثر مبيعًا', see_all:'عرض الكل', all_h:'كل المنتجات', all_sub:'كل منتج أصلي وبكميات محدودة', h_q:'ابحث عن مانجا أو مجسم…', h_min:'أدنى سعر', h_max:'أعلى سعر', n_prod:'{n} منتج', n_prod1:'{n} منتج', hero_cta3:'اكتشف منتجاتنا', tr1t:'تغليف آمن', tr1d:'نهتم بكل طلب', tr2t:'منتجات أصلية', tr2d:'مجلدات ومقتنيات أصلية', tr3t:'69 ولاية', tr3d:'للمنزل أو نقطة الاستلام', tr4t:'دعم لطيف', tr4d:'نرد عليك عبر واتساب', foot_cod:'الدفع عند الاستلام • توصيل إلى 69 ولاية', f_follow:'تابعونا', back_shop:'العودة إلى المتجر', ship_fast:'شحن سريع إلى 69 ولاية', save:'وفّر', p_cod:'الدفع عند الاستلام', p_add_later:'أضف إلى السلة', p_fav_add:'إضافة إلى المفضلة', p_det:'تفاصيل المنتج', scroll_d:'مرّر للأسفل',
   hero_sub:'مانجا ومانهوا وروايات ومقتنيات أصلية. الدفع عند الاستلام والتوصيل إلى 69 ولاية.', st_pill:'raystore بالأرقام', st_h:'أرقام تتحدث', st_items:'مجلدات ومقتنيات', st_series:'سلاسل متوفرة', st_wil:'ولاية نوصل إليها', mos_h:'تصفّح حسب الفئة', mos_sub:'اختر قسمك ونحن نتكفل بالباقي.', buy_now:'اطلب الآن', f_contact_h:'تواصل', f_wa_d:'رد سريع', f_ig_d:'تابع الوصولات الجديدة',
   h1_a:'', h1_hl:'هوسك القادم', h1_b:'موجود هنا.', h1_sr:'هوسك القادم موجود هنا', hero_kick:'مانجا · مجسمات · مقتنيات', feat_h:'مختارات', tape:'For the otaku|New drop|Anime goods|توصيل إلى 69 ولاية', hero_cta:'استكشف المجموعة',
   mq:'مجلدات أصلية|توصيل إلى 69 ولاية|الدفع عند الاستلام|التأكيد عبر واتساب',
@@ -220,7 +220,7 @@ const syncFail=()=>toast('Sauvegarde serveur impossible (backend injoignable)');
 function srvSeries(s){
   return {k:s.k,name:s.name,short:s.short||'',type:s.type,lang:s.lang||'',genres:Array.isArray(s.genres)?s.genres:[],price:s.price||0,old:s.old||0,
     stock:(s.stock==null||s.stock==='')?99:Math.max(0,Math.floor(+s.stock||0)),vols:Array.isArray(s.vols)?s.vols:[],style:s.style||s.type,
-    a:s.a,b:s.b,label:s.label||'',feat:!!s.feat,img:s.img||'',art:s.art||'',author:s.author||'',desc:s.desc||''};
+    a:s.a,b:s.b,label:s.label||'',feat:!!s.feat,used:!!s.used,img:s.img||'',art:s.art||'',author:s.author||'',desc:s.desc||''};
 }
 /* Le stock n'est envoyé que si l'admin l'a changé : sinon une vente faite entre-temps serait écrasée. */
 function pushSeries(s,withStock){ const b=srvSeries(s); if(!withStock) delete b.stock; return apiReq('/api/products/'+encodeURIComponent(s.k),{method:'PUT',auth:true,body:b,timeout:20000}); }
@@ -330,7 +330,7 @@ function normSeries(s){
   s.vols=isGood(s.type)?[1]:(Array.isArray(s.vols)?s.vols:[]).map(Number).filter(n=>n>0);
   s.price=Math.max(0,+s.price||0); s.old=+s.old>s.price?+s.old:0;
   s.style=TYPES.includes(s.style)?s.style:s.type; s.a=hex(s.a); s.b=hex(s.b); s.label=s.label==='book'?'book':'';
-  s.feat=!!s.feat; s.img=s.img||''; s.art=s.art||''; s.author=s.author||''; s.short=s.short||'';
+  s.feat=!!s.feat; s.used=!!s.used; s.img=s.img||''; s.art=s.art||''; s.author=s.author||''; s.short=s.short||'';
   s.stock=(s.stock==null||s.stock==='')?99:Math.max(0,Math.floor(+s.stock||0));
   return s;
 }
@@ -399,7 +399,7 @@ function preloadImgs(){
 const save=()=>{ try{ localStorage.setItem('rs_cart',JSON.stringify(cart)); localStorage.setItem('rs_favorites',JSON.stringify(favs)); localStorage.setItem('rs_wilaya',wilaya); }catch(e){} };
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+'\u00a0'+t('cur');
 const serLabel=s=>s.name+(s.type==='manga'?' '+t('lang_'+s.lang):'');
-const itemTitle=it=>isGood(it.s.type)?serLabel(it.s):(it.s.name&&/tome/i.test(it.s.name)?it.s.name:serLabel(it.s)+' \u2014 '+t(it.s.label||'vol')+' '+it.vol);
+const itemTitle=it=>(isGood(it.s.type)?serLabel(it.s):(it.s.name&&/tome/i.test(it.s.name)?it.s.name:serLabel(it.s)+' \u2014 '+t(it.s.label||'vol')+' '+it.vol))+(it.s.used?' ('+t('cond_used')+')':'');
 window.CSIMG=(sel,o)=>{ const it=byId(o.value); return it?itemCover(it):null; };
 const serTag=it=>isGood(it.s.type)?t('ty_'+it.s.type):(it.s.name&&/tome/i.test(it.s.name)?it.s.name.replace(/\s*[—-]?\s*Tome\s*\d+.*/i,'').trim():serLabel(it.s));
 const cartCount=()=>Object.keys(cart).reduce((a,k)=>a+cart[k],0);
@@ -510,7 +510,7 @@ function isNew(it){
 const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.4 5.6 11.2 12 12-6.4.8-11.2 5.6-12 12-.8-6.4-5.6-11.2-12-12C6.4 11.2 11.2 6.4 12 0z"/></svg>';
 function badges(it){
   const st=Math.max(0,+it.s.stock||0), pct=it.old?Math.round((1-it.price/it.old)*100):0;
-  const top=(pct>0?'<span class="bdg k">-'+pct+'%</span>':'')+(isNew(it)?'<span class="bdg">'+SPARK+t('b_new')+'</span>':'');
+  const top=(pct>0?'<span class="bdg k">-'+pct+'%</span>':'')+(it.s.used?'<span class="bdg k">'+t('cond_used')+'</span>':isNew(it)?'<span class="bdg">'+SPARK+t('b_new')+'</span>':'');
   const low=st<=0?'<span class="bdg k lo">'+t('oos')+'</span>':(st<=3?'<span class="bdg lo">'+t('b_left',{n:st})+'</span>':'');
   return (top?'<span class="bdgs">'+top+'</span>':'')+low;
 }
@@ -741,7 +741,7 @@ function startFlip(){
 
 /* ---- Catalogue ---- */
 function newF(q){
-  const f={genre:[],lang:'all',type:'all',series:'all',min:PMIN,max:PMAX,sort:'new',q:'',page:1,turl:''};
+  const f={genre:[],lang:'all',cond:'all',type:'all',series:'all',min:PMIN,max:PMAX,sort:'new',q:'',page:1,turl:''};
   if(q.type&&(TYPES.includes(q.type)||q.type==='goods')){ f.type=q.type; f.turl=q.type; }
   if(q.genre) f.genre=q.genre.split(',').filter(g=>DEMOS.includes(g)||GENRES.includes(g));
   return f;
@@ -753,7 +753,7 @@ const itemHay=it=>serHay(it.s,isGood(it.s.type)?itemTitle(it):itemTitle(it)+' \u
 function filtered(){
   const q=F.q.trim();
   let l=ITEMS.filter(it=>
-    (F.type==='all'||it.s.type===F.type||(F.type==='goods'&&isGood(it.s.type)))&&(F.lang==='all'||it.s.lang===F.lang)&&(F.series==='all'||it.s.k===F.series)
+    (F.type==='all'||it.s.type===F.type||(F.type==='goods'&&isGood(it.s.type)))&&(F.lang==='all'||it.s.lang===F.lang)&&(F.cond==='all'||it.s.used===(F.cond==='used'))&&(F.series==='all'||it.s.k===F.series)
     &&(!F.genre.length||F.genre.some(g=>it.s.genres.includes(g)))&&it.price<=F.max&&it.price>=F.min
     &&(!q||qHit(itemHay(it),q)));
   const inStock=it=>+it.s.stock>0?1:0;
@@ -784,6 +784,7 @@ function viewCatalogue(){
      +'</div>'
      +'<div class="fcol">'
       +'<div><h3 class="fg-t">'+t('language')+'</h3><div class="chips">'+chip('lang','all',t('all'))+['en','fr','ar'].map(l=>chip('lang',l,t('lang_'+l))).join('')+'</div></div>'
+      +'<div><h3 class="fg-t">'+t('cond')+'</h3><div class="chips">'+chip('cond','all',t('all'))+['new','used'].map(c=>chip('cond',c,t('cond_'+c))).join('')+'</div></div>'
       +'<div><h3 class="fg-t">'+t('price')+'</h3><div class="rng2"><div class="rng-vals"><label class="rngf"><input id="rmin" type="number" inputmode="numeric" min="'+PMIN+'" max="'+PMAX+'" step="100" value="'+F.min+'" aria-label="'+t('price')+' min"><span>'+t('cur')+'</span></label><span class="rng-sep">\u2013</span><label class="rngf"><input id="rmax" type="number" inputmode="numeric" min="'+PMIN+'" max="'+PMAX+'" step="100" value="'+F.max+'" aria-label="'+t('up_to')+'"><span>'+t('cur')+'</span></label></div></div></div>'
       +'<div><h3 class="fg-t">'+t('series')+'</h3><select class="sel" style="width:100%" id="cseries" aria-label="'+t('series')+'">'+serOpts+'</select></div>'
      +'</div>'
@@ -800,6 +801,7 @@ function activeChips(){
   const a=[];
   F.genre.forEach(g=>a.push({k:'genre',v:g,l:t('g_'+g)}));
   if(F.lang!=='all') a.push({k:'lang',v:F.lang,l:t('lang_'+F.lang)});
+  if(F.cond!=='all') a.push({k:'cond',v:F.cond,l:t('cond_'+F.cond)});
   if(F.type!=='all'&&F.type!==F.turl) a.push({k:'type',v:F.type,l:t('ty_'+F.type)});
   if(F.series!=='all'){ const s=SERIES.find(x=>x.k===F.series); a.push({k:'series',v:F.series,l:s?s.name:F.series}); }
   if(F.min>PMIN) a.push({k:'min',v:String(F.min),l:t('price')+' min : '+fmt(F.min)});
@@ -842,7 +844,7 @@ function viewProduct(id){
   const stock=Math.max(0,+it.s.stock||0), oos=stock<=0;
   const max=oos?1:stock;
   const stockLine=oos?esc(t('oos')):esc(t('in_stock',{n:stock}));
-  const sheet='<dl>'+(isGood(it.s.type)?'':'<dt>'+t('p_lang')+'</dt><dd>'+t('lang_'+it.s.lang)+'</dd>')+'<dt>'+t('p_type')+'</dt><dd>'+t('ty_'+it.s.type)+'</dd>'+(isGood(it.s.type)?'':'<dt>'+t('p_genre')+'</dt><dd>'+esc(gl)+'</dd>')+(it.s.author?'<dt>'+t('p_author')+'</dt><dd>'+esc(it.s.author)+'</dd>':'')+'<dt>'+t('stock_lbl')+'</dt><dd'+(oos?' style="color:#c0392b;font-weight:700"':'')+'>'+stockLine+'</dd></dl>';
+  const sheet='<dl><dt>'+t('cond')+'</dt><dd>'+t(it.s.used?'cond_used':'cond_new')+'</dd>'+(isGood(it.s.type)?'':'<dt>'+t('p_lang')+'</dt><dd>'+t('lang_'+it.s.lang)+'</dd>')+'<dt>'+t('p_type')+'</dt><dd>'+t('ty_'+it.s.type)+'</dd>'+(isGood(it.s.type)?'':'<dt>'+t('p_genre')+'</dt><dd>'+esc(gl)+'</dd>')+(it.s.author?'<dt>'+t('p_author')+'</dt><dd>'+esc(it.s.author)+'</dd>':'')+'<dt>'+t('stock_lbl')+'</dt><dd'+(oos?' style="color:#c0392b;font-weight:700"':'')+'>'+stockLine+'</dd></dl>';
   const qtyG=oos?'':'<div class="qty" role="group" aria-label="'+t('p_qty')+'"><button type="button" data-pq="-" aria-label="'+t('qty_less')+'">\u2212</button><output id="pdQty">1</output><button type="button" data-pq="+" aria-label="'+t('qty_more')+'">+</button></div>';
   const addBtn=oos
     ?'<button class="btn atc" type="button" id="pdAdd" disabled aria-disabled="true"><span class="atc-i">'+IC.cart+'</span><span class="atc-l">'+t('oos')+'</span></button>'
@@ -1561,7 +1563,7 @@ function prodRows(){
     &&(AD.stock==='all'||(AD.stock==='in'?s.stock>0:s.stock<=0))
     &&(!q||qHit(serHay(s),q)));
    if(!l.length) return '<tr><td colspan="9"><p class="a-empty">Aucune série trouvée.</p></td></tr>';
-   return l.map(s=>'<tr><td>'+serThumb(s)+'</td><td class="pn"><b>'+esc(s.name)+'</b><br><small class="mut">'+esc(s.author||'—')+'</small></td><td data-l="Type">'+esc(I18N.fr['ty_'+s.type])+'</td><td data-l="Langue">'+esc(I18N.fr['lang_'+s.lang]||'—')+'</td>'
+   return l.map(s=>'<tr><td>'+serThumb(s)+'</td><td class="pn"><b>'+esc(s.name)+'</b><br><small class="mut">'+(s.used?'Occasion \u00b7 ':'')+esc(s.author||'—')+'</small></td><td data-l="Type">'+esc(I18N.fr['ty_'+s.type])+'</td><td data-l="Langue">'+esc(I18N.fr['lang_'+s.lang]||'—')+'</td>'
     +'<td data-l="Prix">'+(s.old?'<s>'+fmtA(s.old)+'</s><br>':'')+'<b>'+fmtA(s.price)+'</b></td><td data-l="Volumes">'+(isGood(s.type)?'—':s.vols.length+' <small class="mut">('+esc(volsTxt(s.vols))+')</small>')+'</td>'
     +'<td data-l="Stock">'+(s.stock>0?'<b>'+s.stock+'</b>':'<span class="st" style="color:#c0392b">Épuisé</span>')+'</td>'
     +'<td class="pf"><button class="rb s fv" type="button" data-a="feat" data-k="'+esc(s.k)+'" aria-pressed="'+(!!s.feat)+'" aria-label="Mettre en avant : '+esc(s.name)+'">'+ICA.star+'</button></td>'
@@ -1614,6 +1616,7 @@ function admSeriesForm(s,kind){
     +fld('sf-price','Prix (DA) <span class="req">*</span>','<input id="sf-price" name="price" type="number" min="1" step="50" inputmode="numeric" value="'+s.price+'">')
     +fld('sf-old','Ancien prix barré (DA)','<input id="sf-old" name="old" type="number" min="0" step="50" inputmode="numeric" value="'+(s.old||'')+'">','Laisse vide s\u2019il n\u2019y a pas de promotion.')
     +fld('sf-stock','Quantité en stock <span class="req">*</span>','<input id="sf-stock" name="stock" type="number" min="0" step="1" inputmode="numeric" value="'+(s.stock!=null?s.stock:10)+'">','0 = produit épuisé (bouton d\u2019ajout au panier grisé).')
+    +fld('sf-used','État','<select id="sf-used" name="used"><option value="">Neuf</option><option value="1"'+(s.used?' selected':'')+'>Occasion</option></select>','« Occasion » s\u2019affiche sur la photo et dans la commande.')
     +(gd?'<input type="hidden" name="vols" value="1">'
         :'<div class="full">'+fld('sf-vols','Volumes disponibles <span class="req">*</span>','<input id="sf-vols" name="vols" value="'+esc(volsTxt(s.vols))+'" autocomplete="off">','Ex : 1-5, 8, 10. Les plages sont acceptées.')+'</div>')
     +'</div>'
@@ -1671,7 +1674,7 @@ function saveSeries(fm){
   }
   $('#sf-err').hidden=true;
   const key=fm.dataset.k;
-  const data={name,desc:g('desc'),short:g('short'),author:g('author'),type,lang:gd?'':g('lang'),label:gd?'':g('label'),genres:gd?[]:genres,price,old,stock,vols,style:g('style')||type,a:g('ca'),b:g('cb'),feat:!!fm.elements.namedItem('feat').checked,img:g('img'),art:gd?'':g('art')};
+  const data={name,desc:g('desc'),short:g('short'),author:g('author'),type,lang:gd?'':g('lang'),label:gd?'':g('label'),genres:gd?[]:genres,used:g('used')==='1',price,old,stock,vols,style:g('style')||type,a:g('ca'),b:g('cb'),feat:!!fm.elements.namedItem('feat').checked,img:g('img'),art:gd?'':g('art')};
   const stIn=fm.elements.namedItem('stock'), stockEdited=stIn.value!==stIn.defaultValue;
   if(key){ if(!stockEdited) delete data.stock; const s=SERIES.find(x=>x.k===key); if(s) Object.assign(s,data); }
   else{

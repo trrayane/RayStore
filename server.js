@@ -215,15 +215,15 @@ async function buildSeo(req) {
     const k = dash > 0 ? id.slice(0, dash) : id;
     const vol = dash > 0 ? parseInt(id.slice(dash + 1), 10) : 0;
     const r = await query(
-      'SELECT k,name,type,lang,author,description,img,stock,price FROM series WHERE k=$1 AND active=TRUE',
+      'SELECT k,name,type,lang,author,description,img,stock,price,used FROM series WHERE k=$1 AND active=TRUE',
       [k]
     );
     if (r.rows.length) {
       const s = r.rows[0];
       const isBook = BOOKS.indexOf(s.type) >= 0;
-      const base = isBook
+      const base = (isBook
         ? s.name + (s.type === 'manga' && LANGFR[s.lang] ? ' ' + LANGFR[s.lang] : '') + (vol ? ' — Tome ' + vol : '')
-        : s.name;
+        : s.name) + (s.used ? ' (Occasion)' : '');
       const st = Math.max(0, Number(s.stock) || 0);
       const price = (Number(s.price) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
       const syn = String(s.description || '').replace(/\s+/g, ' ').trim();
@@ -245,7 +245,7 @@ async function buildSeo(req) {
           '@type': 'Offer',
           price: Number(s.price) || 0,
           priceCurrency: 'DZD',
-          itemCondition: 'https://schema.org/NewCondition',
+          itemCondition: s.used ? 'https://schema.org/UsedCondition' : 'https://schema.org/NewCondition',
           availability: st > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
           seller: { '@type': 'Organization', name: 'raystore' },
           url: url

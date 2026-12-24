@@ -5,7 +5,7 @@ const { authRequired } = require('../middleware/auth');
 const router = express.Router();
 
 router.get('/json', authRequired, async (req, res) => {
-  const series = await query(`SELECT k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order FROM series ORDER BY k ASC`);
+  const series = await query(`SELECT k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order,used FROM series ORDER BY k ASC`);
   const soon = await query('SELECT name,a,b,style,img,sort_order,active FROM soon ORDER BY sort_order ASC,id ASC');
   const hero = await query('SELECT item_id FROM hero ORDER BY sort_order ASC,id ASC');
   const orders = await query(`SELECT ref,name,phone,wilaya,com,addr,ship_method,ship_cost,sub_total,discount,promo_code,total,status,notes,admin_note,carrier,tracking,tracking_status,lines,created_at,updated_at FROM orders ORDER BY created_at DESC`);

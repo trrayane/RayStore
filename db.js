@@ -168,6 +168,15 @@ async function initDb() {
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS label_url TEXT`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_at TIMESTAMPTZ`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS parcel_lock TIMESTAMPTZ`);
+  /* État neuf / occasion. Les noms finissant par « ( Occasion ) » deviennent ce champ ;
+     sans déclencheur updated_at, sinon ces produits passeraient en tête du catalogue. */
+  await query(`
+    ALTER TABLE series ADD COLUMN IF NOT EXISTS used BOOLEAN DEFAULT FALSE;
+    ALTER TABLE series DISABLE TRIGGER update_series_updated_at;
+    UPDATE series SET used=TRUE, name=regexp_replace(name, '\\s*\\(\\s*occasion\\s*\\)\\s*$', '', 'i')
+      WHERE name ~* '\\(\\s*occasion\\s*\\)\\s*$';
+    ALTER TABLE series ENABLE TRIGGER update_series_updated_at;
+  `);
   await query(`CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, n INTEGER NOT NULL, reset_at TIMESTAMPTZ NOT NULL)`);
   /* Notifications admin : un événement par changement de statut chez le transporteur. */
   await query(`
@@ -293,4 +302,4 @@ function ready() {
 }
 ready().catch(() => {});
 
-module.exports = { query, pool, getSetting, getSettings, setSetting, safeParse, safeStringify, ready };
+module.exports = { query, pool, getSetting, getSettings, setSetting, safeParse, safeStringify, ready, migrate };
