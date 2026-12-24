@@ -93,7 +93,7 @@ fr:{
   foot_tag:'Le manga, livré chez toi dans les 69 wilayas d\u2019Algérie.', f_shop:'Boutique', f_all:'Tous les volumes', f_help:'Aide & infos', f_ship:'Livraison & paiement', f_contact:'Nous contacter', f_join:'Rejoins la communauté', f_copy:'Tous droits réservés.',
   cat_pill:'Volumes officiels', cat_pill_g:'Goodies officiels', cat_title:'Catalogue', cat_sub:'Trouve tes volumes officiels importés', cat_sub_g:'Trouve tes goodies préférés, importés et livrés chez toi', found:'trouvés',
   sort_new:'Plus récents', sort_lo:'Prix croissant', sort_hi:'Prix décroissant', sort_az:'A → Z', sort_aria:'Trier',
-  filters:'Filtres', refine:'Affiner la sélection', reset:'Réinitialiser', genre:'Genre', all:'Tout', all_genres:'Tous les genres', language:'Langue', type:'Type', series:'Série', all_series:'Toutes les séries',
+  filters:'Filtres', f_cat:'Catégorie', f_in:'En stock', f_show:'Voir les {n} produits', f_show1:'Voir 1 produit', f_show0:'Aucun produit', refine:'Affiner la sélection', reset:'Réinitialiser', genre:'Genre', all:'Tout', all_genres:'Tous les genres', language:'Langue', type:'Type', series:'Série', all_series:'Toutes les séries',
   price:'Prix', up_to:'Jusqu\u2019à', cq_ph:'Rechercher dans les résultats…',   load_more:'Afficher plus', no_res:'Aucun volume ne correspond à ces filtres.', f_apply:'Voir les produits',
   lang_en:'Anglais', lang_fr:'Français', lang_ar:'Arabe',
   g_shonen:'Shonen', g_seinen:'Seinen', g_shojo:'Shojo', g_josei:'Josei', g_isekai:'Isekai', g_action:'Action', g_fantasy:'Fantasy', g_romance:'Romance', g_drama:'Drame', g_horror:'Horreur', g_mystery:'Mystère & Thriller', g_scifi:'Sci-Fi', g_comedy:'Comédie', g_sport:'Sport',
@@ -132,7 +132,7 @@ ar:{
   foot_tag:'المانجا تصلك إلى بيتك في ولايات الجزائر الـ 69.', f_shop:'المتجر', f_all:'كل المجلدات', f_help:'مساعدة ومعلومات', f_ship:'التوصيل والدفع', f_contact:'اتصل بنا', f_join:'انضم إلى المجتمع', f_copy:'جميع الحقوق محفوظة.',
   cat_pill:'مجلدات أصلية', cat_pill_g:'مقتنيات أصلية', cat_title:'الكتالوج', cat_sub:'اعثر على مجلداتك الأصلية المستوردة', cat_sub_g:'اعثر على مقتنياتك المفضلة المستوردة', found:'نتيجة',
   sort_new:'الأحدث', sort_lo:'السعر: الأقل أولًا', sort_hi:'السعر: الأعلى أولًا', sort_az:'A → Z', sort_aria:'ترتيب',
-  filters:'التصفية', refine:'حسّن اختيارك', reset:'إعادة ضبط', genre:'التصنيف', all:'الكل', all_genres:'كل التصنيفات', language:'اللغة', type:'الفئة', series:'السلسلة', all_series:'كل السلاسل',
+  filters:'التصفية', f_cat:'الفئة', f_in:'متوفر', f_show:'عرض المنتجات ({n})', f_show1:'عرض منتج واحد', f_show0:'لا توجد منتجات', refine:'حسّن اختيارك', reset:'إعادة ضبط', genre:'التصنيف', all:'الكل', all_genres:'كل التصنيفات', language:'اللغة', type:'الفئة', series:'السلسلة', all_series:'كل السلاسل',
   price:'السعر', up_to:'حتى', cq_ph:'ابحث في النتائج…', load_more:'عرض المزيد', no_res:'لا يوجد مجلد يطابق هذه المعايير.', f_apply:'عرض المنتجات',
   lang_en:'الإنجليزية', lang_fr:'الفرنسية', lang_ar:'العربية',
   g_shonen:'شونن', g_seinen:'سينن', g_shojo:'شوجو', g_josei:'جوسي', g_isekai:'إيسيكاي', g_action:'أكشن', g_fantasy:'فانتازيا', g_romance:'رومانسي', g_drama:'دراما', g_horror:'رعب', g_mystery:'غموض وإثارة', g_scifi:'خيال علمي', g_comedy:'كوميديا', g_sport:'رياضة',
@@ -741,7 +741,7 @@ function startFlip(){
 
 /* ---- Catalogue ---- */
 function newF(q){
-  const f={genre:[],lang:'all',cond:'all',type:'all',series:'all',min:PMIN,max:PMAX,sort:'new',q:'',page:1,turl:''};
+  const f={genre:[],lang:'all',cond:'all',stock:'all',type:'all',series:'all',min:PMIN,max:PMAX,sort:'new',q:'',page:1,turl:''};
   if(q.type&&(TYPES.includes(q.type)||q.type==='goods')){ f.type=q.type; f.turl=q.type; }
   if(q.genre) f.genre=q.genre.split(',').filter(g=>DEMOS.includes(g)||GENRES.includes(g));
   return f;
@@ -753,7 +753,7 @@ const itemHay=it=>serHay(it.s,isGood(it.s.type)?itemTitle(it):itemTitle(it)+' \u
 function filtered(){
   const q=F.q.trim();
   let l=ITEMS.filter(it=>
-    (F.type==='all'||it.s.type===F.type||(F.type==='goods'&&isGood(it.s.type)))&&(F.lang==='all'||it.s.lang===F.lang)&&(F.cond==='all'||it.s.used===(F.cond==='used'))&&(F.series==='all'||it.s.k===F.series)
+    (F.type==='all'||it.s.type===F.type||(F.type==='goods'&&isGood(it.s.type)))&&(F.lang==='all'||it.s.lang===F.lang)&&(F.cond==='all'||it.s.used===(F.cond==='used'))&&(F.series==='all'||univ(it.s)===F.series)&&(F.stock==='all'||+it.s.stock>0)
     &&(!F.genre.length||F.genre.some(g=>it.s.genres.includes(g)))&&it.price<=F.max&&it.price>=F.min
     &&(!q||qHit(itemHay(it),q)));
   const inStock=it=>+it.s.stock>0?1:0;
@@ -771,7 +771,11 @@ function catHead(){
 }
 function viewCatalogue(){
   const sortOpts=['new','lo','hi','az'].map(s=>'<option value="'+s+'"'+(F.sort===s?' selected':'')+'>'+t('sort_'+s)+'</option>').join('');
-  const serOpts='<option value="all">'+t('all_series')+'</option>'+SERIES.map(s=>'<option value="'+s.k+'"'+(F.series===s.k?' selected':'')+'>'+esc(s.name)+'</option>').join('');
+  /* Une ligne par série (pas par tome), et seulement les choix présents dans le catalogue. */
+  const uni=new Map(); SERIES.forEach(x=>{ const u=univ(x); if(u&&!uni.has(u)) uni.set(u,univName(x)); });
+  const serOpts='<option value="all">'+t('all_series')+'</option>'+[...uni].sort((a,b)=>a[1].localeCompare(b[1])).map(([u,n])=>'<option value="'+esc(u)+'"'+(F.series===u?' selected':'')+'>'+esc(n)+'</option>').join('');
+  const has=fn=>ITEMS.some(it=>fn(it.s)), all=k=>chip(k,'all',t('all'));
+  const fgrp=(ti,body)=>'<div><h3 class="fg-t">'+ti+'</h3>'+body+'</div>', chips=b=>'<div class="chips">'+b+'</div>';
   return '<section class="page pad w-xl"><div class="cat-head"><div><h1 id="chTitle">'+catHead().title+'</h1><p class="sr" aria-live="polite"><b id="ccount"></b></p></div></div>'
    +'<div class="cat-tools"><div class="sbar">'+IC.search+'<input type="search" id="cq" value="'+esc(F.q)+'" placeholder="'+t('cq_ph')+'" aria-label="'+t('cq_ph')+'" autocomplete="off"></div>'
    +'<select class="sel" id="csort" aria-label="'+t('sort_aria')+'">'+sortOpts+'</select></div>'
@@ -780,14 +784,17 @@ function viewCatalogue(){
     +'<div class="fpanel-b">'
      +'<div class="fpanel-h"><b>'+t('filters')+'</b><button class="fclose" type="button" id="fclose" aria-label="'+t('sm_close')+'"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
      +'<div class="fcol">'
-      +'<div><h3 class="fg-t">'+t('genre')+'</h3><div class="chips">'+DEMOS.map(g=>chip('genre',g,t('g_'+g))).join('')+GENRES.map(g=>chip('genre',g,t('g_'+g))).join('')+'</div></div>'
+      +fgrp(t('f_cat'),chips(all('type')+TYPES.filter(k=>has(x=>x.type===k)).map(k=>chip('type',k,t('ty_'+k))).join('')))
+      +fgrp(t('stock_lbl'),chips(all('stock')+chip('stock','in',t('f_in'))))
+      +fgrp(t('cond'),chips(all('cond')+['new','used'].map(c=>chip('cond',c,t('cond_'+c))).join('')))
+      +fgrp(t('price'),'<div class="rng2"><div class="rng-vals"><label class="rngf"><input id="rmin" type="number" inputmode="numeric" min="'+PMIN+'" max="'+PMAX+'" step="100" value="'+F.min+'" aria-label="'+t('price')+' min"><span>'+t('cur')+'</span></label><span class="rng-sep">\u2013</span><label class="rngf"><input id="rmax" type="number" inputmode="numeric" min="'+PMIN+'" max="'+PMAX+'" step="100" value="'+F.max+'" aria-label="'+t('up_to')+'"><span>'+t('cur')+'</span></label></div></div>')
      +'</div>'
      +'<div class="fcol">'
-      +'<div><h3 class="fg-t">'+t('language')+'</h3><div class="chips">'+chip('lang','all',t('all'))+['en','fr','ar'].map(l=>chip('lang',l,t('lang_'+l))).join('')+'</div></div>'
-      +'<div><h3 class="fg-t">'+t('cond')+'</h3><div class="chips">'+chip('cond','all',t('all'))+['new','used'].map(c=>chip('cond',c,t('cond_'+c))).join('')+'</div></div>'
-      +'<div><h3 class="fg-t">'+t('price')+'</h3><div class="rng2"><div class="rng-vals"><label class="rngf"><input id="rmin" type="number" inputmode="numeric" min="'+PMIN+'" max="'+PMAX+'" step="100" value="'+F.min+'" aria-label="'+t('price')+' min"><span>'+t('cur')+'</span></label><span class="rng-sep">\u2013</span><label class="rngf"><input id="rmax" type="number" inputmode="numeric" min="'+PMIN+'" max="'+PMAX+'" step="100" value="'+F.max+'" aria-label="'+t('up_to')+'"><span>'+t('cur')+'</span></label></div></div></div>'
-      +'<div><h3 class="fg-t">'+t('series')+'</h3><select class="sel" style="width:100%" id="cseries" aria-label="'+t('series')+'">'+serOpts+'</select></div>'
+      +fgrp(t('series'),'<select class="sel" style="width:100%" id="cseries" aria-label="'+t('series')+'">'+serOpts+'</select>')
+      +fgrp(t('genre'),chips(DEMOS.concat(GENRES).filter(g=>has(x=>x.genres.includes(g))).map(g=>chip('genre',g,t('g_'+g))).join('')))
+      +fgrp(t('language'),chips(all('lang')+['fr','en','ar'].filter(l=>has(x=>x.lang===l)).map(l=>chip('lang',l,t('lang_'+l))).join('')))
      +'</div>'
+     +'<div class="fpanel-f"><button class="btn soft" type="button" id="freset3">'+t('reset')+'</button><button class="btn" type="button" id="fshow"></button></div>'
     +'</div></details>'
    +'<button class="fclear" type="button" id="freset">'+t('reset')+'</button></div></div>'
    +'<div class="cat-body"><div class="grid" id="cgrid"></div><div class="more" id="cmoreW"><button class="btn soft" type="button" id="cmore">'+t('load_more')+'</button></div></div>'
@@ -801,9 +808,10 @@ function activeChips(){
   const a=[];
   F.genre.forEach(g=>a.push({k:'genre',v:g,l:t('g_'+g)}));
   if(F.lang!=='all') a.push({k:'lang',v:F.lang,l:t('lang_'+F.lang)});
+  if(F.stock!=='all') a.push({k:'stock',v:F.stock,l:t('f_in')});
   if(F.cond!=='all') a.push({k:'cond',v:F.cond,l:t('cond_'+F.cond)});
   if(F.type!=='all'&&F.type!==F.turl) a.push({k:'type',v:F.type,l:t('ty_'+F.type)});
-  if(F.series!=='all'){ const s=SERIES.find(x=>x.k===F.series); a.push({k:'series',v:F.series,l:s?s.name:F.series}); }
+  if(F.series!=='all'){ const s=SERIES.find(x=>univ(x)===F.series); a.push({k:'series',v:F.series,l:s?univName(s):F.series}); }
   if(F.min>PMIN) a.push({k:'min',v:String(F.min),l:t('price')+' min : '+fmt(F.min)});
   if(F.max<PMAX) a.push({k:'max',v:String(F.max),l:t('up_to')+' '+fmt(F.max)});
   return a;
@@ -821,6 +829,7 @@ function syncCat(){
   });
   $('#cgrid').innerHTML=shown.length?shown.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><h2>'+t('no_res')+'</h2><button class="btn ghost" type="button" id="creset2">'+t('reset')+'</button></div>';
   $('#cmoreW').hidden=shown.length>=list.length;
+  const fs=$('#fshow'); if(fs){ fs.textContent=list.length?t(list.length===1?'f_show1':'f_show',{n:list.length}):t('f_show0'); fs.disabled=!list.length; }
   const v1=$('#rmin'), v2=$('#rmax');
   if(v1&&v2){ v1.value=F.min; v2.value=F.max; }
   const ac=activeChips(), fc=$('#fcount'), fp=$('#fpanel');
@@ -831,7 +840,8 @@ function syncCat(){
 
 /* ---- Produit ---- */
 /* Univers d'un produit d'après son nom : « Naruto — Tome 7 » → naruto ; « Peluche Gojo — Jujutsu Kaisen » → jujutsu kaisen. */
-const univ=s=>nrm(isGood(s.type)?s.name.replace(/^.*\s[—-]\s/,''):s.name.replace(/\s*[—-]?\s*\btomes?\b.*$/i,'')).trim();
+const univName=s=>(isGood(s.type)?s.name.replace(/^.*\s[—-]\s/,''):s.name.replace(/\s*[—-]?\s*\btomes?\b.*$/i,'')).trim();
+const univ=s=>nrm(univName(s));
 const tomeN=it=>+(/\btomes?\s*(\d+)/i.exec(it.s.name)||[0,it.vol])[1];
 /* Suggestions : en stock d'abord, puis même univers (tome suivant en premier), même catégorie, même famille. */
 function related(it){
@@ -2310,7 +2320,7 @@ function toggleFav(id){
 const app=$('#app');
 app.addEventListener('click',e=>{
   let b;
-  { const fp=$('#fpanel'); if(fp&&fp.open&&!e.target.closest('#fpanel')) fp.removeAttribute('open'); }
+  { const fp=$('#fpanel'); if(fp&&fp.open&&(e.target===fp||!e.target.closest('#fpanel'))) fp.removeAttribute('open'); }
   if((b=e.target.closest('.fan .fc'))){ if(Date.now()<fanSwipeAt) return; return fanTurn(b); }
   if((b=e.target.closest('[data-pq]'))){
     const out=$('#pdQty'), add=$('#pdAdd'); if(!out||!add) return;
@@ -2351,7 +2361,8 @@ app.addEventListener('click',e=>{
     F.page=1; return syncCat();
   }
   if(e.target.closest('#freset')||e.target.closest('#creset2')){ F=newF({}); render(); return; }
-  if(e.target.closest('#fclose')){ const p=$('#fpanel'); if(p) p.removeAttribute('open'); return; }
+  if(e.target.closest('#freset3')){ F=newF({}); render(); $('#fpanel').open=true; return; }
+  if(e.target.closest('#fclose,#fshow')){ const p=$('#fpanel'); if(p) p.removeAttribute('open'); return; }
   if(e.target.closest('#cmore')){ F.page++; return syncCat(); }
   if(e.target.closest('[data-scue]')){ const h=$('.hero'); if(h&&h.nextElementSibling) h.nextElementSibling.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); return; }
   if((b=e.target.closest('[data-hft]'))){

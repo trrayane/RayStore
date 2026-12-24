@@ -302,23 +302,30 @@ html[dir="rtl"] .circ svg{transform:scaleX(-1)}
 .fclear:hover{color:var(--ink)}
 .fpanel-b{position:absolute;top:calc(100% + 10px);inset-inline-end:0;z-index:60;box-sizing:border-box;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 120px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 26px;padding:20px;border:1px solid var(--line);border-radius:var(--r20);background:var(--surface);box-shadow:var(--e4)}
 .fcol{display:flex;flex-direction:column;gap:18px;min-width:0}
-.fpanel-b>*{min-width:0;max-width:100%}
+.fpanel-b>.fcol{min-width:0;max-width:100%}
 .fg-t{font-family:var(--disp);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .fpanel-b .chips{gap:6px}
 .fpanel-b .chip{min-height:32px;border-radius:999px;padding:0 12px;font-size:12.5px;background:var(--surface)}
 .fpanel-b .chip:hover{transform:none;background:var(--hi)}
 .fpanel-b .chip[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:#fff}
 .fpanel-b .sel{height:40px;font-size:13px;width:100%;max-width:100%}
-.fpanel-h{display:none}
+.fpanel-h,.fpanel-f{display:none}
 @media (max-width:639px){
   .fbar{gap:8px}
   .fbar-act{width:100%;justify-content:space-between}
-  .fpanel-b{position:fixed;inset-inline:12px;bottom:12px;top:auto;width:auto;max-height:72vh;overflow-y:auto;overflow-x:clip;grid-template-columns:1fr;gap:16px;z-index:80}
-  .fpanel-b>*{min-width:0;max-width:100%}
+  .fpanel-b{position:fixed;inset-inline:0;bottom:0;top:auto;width:auto;max-height:85vh;max-height:85dvh;overflow-y:auto;overflow-x:clip;grid-template-columns:minmax(0,1fr);gap:18px;padding:0 18px;border-radius:22px 22px 0 0;z-index:80}
+  .fpanel[open]::before{content:"";position:fixed;inset:0;z-index:79;background:rgba(0,0,0,.45)}
+  html:has(.fpanel[open]){overflow:hidden}
+  body:has(.fpanel[open]) .wa{display:none}
+  .fpanel-f{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin:0 -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .fpanel-f .btn{min-height:48px;padding-inline:18px;font-size:14px;white-space:nowrap}
+  .fpanel-b .rngf input,.fpanel-b .sel{font-size:16px}
+  .fpanel-b .sel{height:46px}
+  .fpanel-b>.fcol{min-width:0;max-width:100%}
   .fpanel-b .chip{min-height:38px;padding:0 14px;font-size:13px}
-  .fpanel-h{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:10px;margin-bottom:-4px}
+  .fpanel-h{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2;margin:0 -18px -6px;padding:14px 18px 10px;background:var(--surface)}
   .fpanel-h b{font-family:var(--disp);font-size:15px}
-  .fpanel-h .fclose{width:34px;height:34px;border:0;border-radius:50%;background:var(--hi);display:grid;place-items:center;cursor:pointer}
+  .fpanel-h .fclose{width:44px;height:44px;border:0;border-radius:50%;background:var(--hi);display:grid;place-items:center;cursor:pointer}
   .fpanel-h .fclose svg{width:15px;height:15px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
 }
 .chips{display:flex;flex-wrap:wrap;gap:8px}
