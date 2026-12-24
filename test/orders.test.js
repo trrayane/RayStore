@@ -4,7 +4,6 @@
 for (const k of Object.keys(process.env)) if (/^(TELEGRAM|CLOUDINARY|YALIDINE|ZREXPRESS|ANDERSON|UPSTASH|KV_|TURNSTILE|POSTGRES|DATABASE)/.test(k)) delete process.env[k];
 for (const k of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET',
   'YALIDINE_API_ID', 'YALIDINE_API_TOKEN', 'ZREXPRESS_API_KEY', 'ZREXPRESS_TENANT_ID', 'ANDERSON_API_TOKEN',
-  'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_URL', 'KV_REST_API_TOKEN',
   'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY', 'DATABASE_URL_UNPOOLED']) process.env[k] = '';
 process.env.DATABASE_URL = 'postgres://test';
 process.env.JWT_SECRET = 'test-secret';
@@ -21,17 +20,17 @@ require('pg').Pool = class {
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const jwt = require('jsonwebtoken');
 const app = require('../server');
-const { ready, query } = require('../db');
+const { ready, query, getSetting } = require('../db');
+const carriers = require('../carriers');
+const { syncTracking } = require('../routes/orders');
 const { trackingToStatus, eventKind } = require('../routes/orders');
 
-let base, server, ip = 0;
-const auth = 'Bearer ' + jwt.sign({ role: 'admin' }, 'test-secret');
-async function api(method, path, body) {
+let base, server, ip = 0, auth = '';
+async function api(method, path, body, from) {
   const r = await fetch(base + path, {
     method, body: body && JSON.stringify(body),
-    headers: { 'content-type': 'application/json', authorization: auth, 'x-forwarded-for': '10.0.0.' + (++ip) }
+    headers: { 'content-type': 'application/json', authorization: auth, 'x-forwarded-for': from || '10.0.0.' + (++ip) }
   });
   return { status: r.status, body: await r.json() };
 }
@@ -44,6 +43,7 @@ test.before(async () => {
   server = app.listen(0);
   await new Promise((r) => server.once('listening', r));
   base = 'http://127.0.0.1:' + server.address().port;
+  auth = 'Bearer ' + (await api('POST', '/api/auth/login', { password: 'test-password' })).body.token;
 });
 test.after(async () => { server.closeAllConnections(); server.close(); await lite.close(); });
 test.beforeEach(async () => {
@@ -114,4 +114,68 @@ test('statuts transporteur : une négation n’est jamais une livraison', () => 
   assert.equal(trackingToStatus('Livrée'), 'delivered');
   assert.equal(trackingToStatus('accepted_by_carrier'), 'shipped');
   assert.equal(trackingToStatus('Retourné au vendeur'), 'returned');
+});
+
+test('colis : deux clics simultanés n’en créent qu’un', async (t) => {
+  let made = 0;
+  t.mock.method(carriers, 'available', () => ({ anderson: true }));
+  t.mock.method(carriers, 'createParcel', async () => { made++; await new Promise((r) => setTimeout(r, 50)); return { tracking: 'TRK' + made, status: 'Prête', label: '' }; });
+  const id = (await order([line])).body.id;
+  const p = () => api('POST', '/api/orders/' + id + '/parcel', { carrier: 'anderson' });
+  const r = await Promise.all([p(), p()]);
+  assert.deepEqual(r.map((x) => x.status).sort(), [200, 409]);
+  assert.equal(made, 1);
+});
+
+test('colis : un refus libère la commande, une absence de réponse la garde', async (t) => {
+  t.mock.method(carriers, 'available', () => ({ anderson: true }));
+  let err = new Error('Commune invalide');
+  const m = t.mock.method(carriers, 'createParcel', async () => { throw err; });
+  const id = (await order([line])).body.id;
+  const p = () => api('POST', '/api/orders/' + id + '/parcel', { carrier: 'anderson' });
+  assert.equal((await p()).body.error, 'Commune invalide');
+  err = Object.assign(new Error('x'), { name: 'TimeoutError' });
+  assert.match((await p()).body.error, /Vérifie sur son site/);
+  assert.equal((await p()).status, 409);
+  assert.equal(m.mock.callCount(), 2);
+});
+
+test('suivi : au-delà de la limite, les colis passent à tour de rôle', async (t) => {
+  const seen = [];
+  t.mock.method(carriers, 'getTracking', async (c, n) => { seen.push(n); if (n === 'T1') throw new Error('panne'); return { status: 'vers_wilaya' }; });
+  for (const n of ['T1', 'T2', 'T3']) {
+    const id = (await order([Object.assign({}, line, { qty: 1 })])).body.id;
+    await query("UPDATE orders SET carrier='anderson', tracking=$1 WHERE id=$2", [n, id]);
+  }
+  await syncTracking(1); await syncTracking(1); await syncTracking(1);
+  assert.deepEqual(seen, ['T1', 'T2', 'T3']);
+});
+
+test('limite de tentatives : partagée en base, puis remise à zéro', async () => {
+  const hit = () => api('POST', '/api/settings/coupon', { code: 'X' }, '9.9.9.9');
+  for (let i = 0; i < 20; i++) assert.equal((await hit()).status, 400);
+  assert.equal((await hit()).status, 429);
+  await query("UPDATE rate_limits SET reset_at=NOW() - INTERVAL '1 second'");
+  assert.equal((await hit()).status, 400);
+});
+
+test('réglages, export et pages admin', async () => {
+  const s = (await api('GET', '/api/settings')).body;
+  assert.equal(s.store.name, 'raystore');
+  assert.equal(s.ship.home, 600);
+  assert.equal(s.homesec.manga, true);
+  await api('PUT', '/api/settings/private', { coupons: [{ code: 'RAY10', type: 'pct', value: 10, on: true }] });
+  const e = (await api('GET', '/api/export/json')).body;
+  assert.equal(e.settings.coupons[0].code, 'RAY10');
+  assert.equal(e.series[0].stock, 10);
+  assert.ok(await getSetting('schema_version'));
+  for (const p of ['/admin/clients', '/admin/coupons']) assert.equal((await fetch(base + p)).status, 200);
+});
+
+test('changer le mot de passe déconnecte les autres sessions', async () => {
+  const r = await api('POST', '/api/auth/change-password', { currentPassword: 'test-password', newPassword: 'nouveau-passe' });
+  assert.equal(r.status, 200);
+  assert.equal((await api('GET', '/api/orders')).status, 401);
+  auth = 'Bearer ' + r.body.token;
+  assert.equal((await api('GET', '/api/orders')).status, 200);
 });

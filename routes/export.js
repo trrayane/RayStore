@@ -1,14 +1,16 @@
 const express = require('express');
-const { query, safeParse, getSetting } = require('../db');
+const { query, safeParse, getSettings } = require('../db');
 const { authRequired } = require('../middleware/auth');
 
 const router = express.Router();
 
 router.get('/json', authRequired, async (req, res) => {
-  const series = await query(`SELECT k,name,short,type,lang,genres,price,old,vols,style,a,b,label,feat,img,art,author,description,active,sort_order FROM series ORDER BY k ASC`);
+  const series = await query(`SELECT k,name,short,type,lang,genres,price,old,stock,vols,style,a,b,label,feat,img,art,author,description,active,sort_order FROM series ORDER BY k ASC`);
   const soon = await query('SELECT name,a,b,style,img,sort_order,active FROM soon ORDER BY sort_order ASC,id ASC');
   const hero = await query('SELECT item_id FROM hero ORDER BY sort_order ASC,id ASC');
-  const orders = await query(`SELECT ref,name,phone,wilaya,addr,ship_method,ship_cost,sub_total,total,status,notes,lines,created_at,updated_at FROM orders ORDER BY created_at DESC`);
+  const orders = await query(`SELECT ref,name,phone,wilaya,com,addr,ship_method,ship_cost,sub_total,discount,promo_code,total,status,notes,admin_note,carrier,tracking,tracking_status,lines,created_at,updated_at FROM orders ORDER BY created_at DESC`);
+  const s = await getSettings(['store_name', 'store_whatsapp', 'store_instagram', 'ship_home', 'ship_stopdesk', 'homesec_manga',
+    'homesec_manhwa', 'homesec_novel', 'homesec_goods', 'herocats', 'catimg', 'blacklist', 'coupons']);
   const data = {
     version: '1.0',
     exportedAt: new Date().toISOString(),
@@ -17,22 +19,13 @@ router.get('/json', authRequired, async (req, res) => {
     hero: hero.rows.map((r) => r.item_id),
     orders: orders.rows.map((r) => ({ ...r, ship_cost: Number(r.ship_cost), sub_total: Number(r.sub_total), total: Number(r.total), lines: safeParse(r.lines, []) })),
     settings: {
-      store: {
-        name: await getSetting('store_name'),
-        whatsapp: await getSetting('store_whatsapp'),
-        instagram: await getSetting('store_instagram')
-      },
-      ship: {
-        home: await getSetting('ship_home'),
-        stopdesk: await getSetting('ship_stopdesk')
-      },
-      homesec: {
-        promo: !!(await getSetting('homesec_promo')),
-        manga: !!(await getSetting('homesec_manga')),
-        manhwa: !!(await getSetting('homesec_manhwa')),
-        novel: !!(await getSetting('homesec_novel')),
-        goods: !!(await getSetting('homesec_goods'))
-      }
+      store: { name: s.store_name, whatsapp: s.store_whatsapp, instagram: s.store_instagram },
+      ship: { home: s.ship_home, stopdesk: s.ship_stopdesk },
+      homesec: { manga: !!s.homesec_manga, manhwa: !!s.homesec_manhwa, novel: !!s.homesec_novel, goods: !!s.homesec_goods },
+      herocats: safeParse(s.herocats, []),
+      catimg: safeParse(s.catimg, {}),
+      blacklist: safeParse(s.blacklist, []),
+      coupons: safeParse(s.coupons, [])
     }
   };
   res.setHeader('Content-Disposition', `attachment; filename="raystore-backup-${new Date().toISOString().slice(0,10)}.json"`);

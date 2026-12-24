@@ -1,14 +1,8 @@
-/* Rate limiting distribué.
-   En production (Vercel serverless), utilise Upstash Redis via l'API REST si
-   UPSTASH_REDIS_REST_URL/TOKEN (ou KV_REST_API_URL/TOKEN) sont définis : le
-   compteur est alors partagé entre toutes les instances. Sinon, repli sur un
-   compteur mémoire (dev local uniquement, non fiable en multi-instances). */
+/* Limite de tentatives partagée entre toutes les instances : compteur en base,
+   avec repli en mémoire si la base ne répond pas. */
+const { query } = require('../db');
 const buckets = new Map();
 let lastClean = 0;
-
-const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '';
-const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
-const REDIS_ON = !!(REDIS_URL && REDIS_TOKEN);
 
 function ipOf(req) {
   return String(
@@ -19,16 +13,15 @@ function ipOf(req) {
   );
 }
 
-async function redisHit(key, winMs) {
-  const r = await fetch(REDIS_URL.replace(/\/$/, '') + '/pipeline', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + REDIS_TOKEN, 'Content-Type': 'application/json' },
-    body: JSON.stringify([['INCR', key], ['PEXPIRE', key, String(winMs)]]),
-    signal: AbortSignal.timeout(1500)
-  });
-  if (!r.ok) throw new Error('Redis HTTP ' + r.status);
-  const data = await r.json();
-  return Number(data && data[0] && data[0].result) || 0;
+async function dbHit(key, winMs) {
+  if (Math.random() < 0.02) await query('DELETE FROM rate_limits WHERE reset_at < NOW()');
+  const r = await query(
+    `INSERT INTO rate_limits (key, n, reset_at) VALUES ($1, 1, NOW() + $2::int * INTERVAL '1 millisecond')
+     ON CONFLICT (key) DO UPDATE SET
+       n = CASE WHEN rate_limits.reset_at < NOW() THEN 1 ELSE rate_limits.n + 1 END,
+       reset_at = CASE WHEN rate_limits.reset_at < NOW() THEN EXCLUDED.reset_at ELSE rate_limits.reset_at END
+     RETURNING n`, [key, winMs]);
+  return r.rows[0].n;
 }
 
 function memoryHit(key, win) {
@@ -53,21 +46,14 @@ function rateLimit({ windowMs, max, scale } = {}) {
   const limit = max || 10;
   return async function (req, res, next) {
     const key = 'rl:' + (scale ? scale + ':' : '') + ipOf(req);
-    if (REDIS_ON) {
-      let n = null;
-      try {
-        n = await redisHit(key, win);
-      } catch (err) {
-        console.error('[ratelimit] Redis indisponible, repli mémoire:', err && err.message);
-      }
-      if (n !== null) {
-        if (n > limit) {
-          return res.status(429).json({ error: 'Trop de requêtes. Réessaie dans quelques minutes.' });
-        }
-        return next();
-      }
+    let n;
+    try {
+      n = await dbHit(key, win);
+    } catch (err) {
+      console.error('[ratelimit] base indisponible, repli mémoire:', err && err.message);
+      n = memoryHit(key, win);
     }
-    if (memoryHit(key, win) > limit) {
+    if (n > limit) {
       return res.status(429).json({ error: 'Trop de requêtes. Réessaie dans quelques minutes.' });
     }
     return next();

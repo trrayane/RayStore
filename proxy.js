@@ -1,5 +1,5 @@
 const PRIVATE = [
-  /^\/(?:server|db|shipping|stock_alerts|stock_journal|telegram|utils|warm|carriers|proxy)\.(?:js|mjs)$/i,
+  /^\/(?!sw\.js$)[^/]+\.(?:js|mjs|cjs)$/i, // tout le code à la racine, sauf le service worker
   /^\/(?:routes|middleware|docs|\.agents|\.git|node_modules|\.vercel)(?:\/|$)/i,
   /^\/(?:package|package-lock|vercel|skills-lock)\.json$/i,
   /^\/(?:README\.md|\.env\.example|\.gitignore|\.vercelignore)$/i,

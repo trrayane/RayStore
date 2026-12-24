@@ -105,7 +105,7 @@ router.get('/stats', authRequired, async (req, res) => {
     const canc = (await query("SELECT COUNT(*) as c FROM orders WHERE status='cancelled'")).rows[0].c || 0;
     const ret = (await query("SELECT COUNT(*) as c FROM orders WHERE status='returned'")).rows[0].c || 0;
     const revRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE status IN ('confirmed','shipped','delivered')")).rows[0];
-    const todayRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE created_at::date = CURRENT_DATE AND status NOT IN ('cancelled','returned')")).rows[0];
+    const todayRow = (await query("SELECT COALESCE(SUM(total),0) as s FROM orders WHERE (created_at AT TIME ZONE 'Africa/Algiers')::date = (NOW() AT TIME ZONE 'Africa/Algiers')::date AND status NOT IN ('cancelled','returned')")).rows[0];
     res.json({ total, new: newc, confirmed: conf, shipped: ship, delivered: deliv, cancelled: canc, returned: ret, revenue: Number(revRow.s)||0, today: Number(todayRow.s)||0 });
   } catch (e) {
     res.status(500).json({ error: e.message || 'Erreur serveur' });
@@ -234,14 +234,27 @@ router.post('/:id/cancel-parcel', authRequired, async (req, res) => {
 });
 
 async function createAndSave(res, carrier, op, opts, orderId) {
+  /* Réservation : deux clics simultanés ne créent jamais deux colis. Elle expire
+     seule après 2 min si la fonction s'arrête en route. */
+  const lock = await query("UPDATE orders SET parcel_lock=NOW() WHERE id=$1 AND COALESCE(tracking,'')='' AND (parcel_lock IS NULL OR parcel_lock < NOW() - INTERVAL '2 minutes') RETURNING id", [orderId]);
+  if (!lock.rows.length) return res.status(409).json({ error: 'Colis déjà créé ou en cours de création' });
+  let p;
   try {
-    const p = await carriers.createParcel(carrier, op, opts);
-    await query('UPDATE orders SET carrier=$1, tracking=$2, tracking_status=$3, label_url=$4 WHERE id=$5',
+    p = await carriers.createParcel(carrier, op, opts);
+  } catch (e) {
+    /* Sans réponse, le colis existe peut-être : on garde la réservation et on prévient. */
+    if (e.name === 'TimeoutError') return res.status(502).json({ error: 'Le transporteur n’a pas répondu. Vérifie sur son site que le colis n’existe pas avant de réessayer.' });
+    await query('UPDATE orders SET parcel_lock=NULL WHERE id=$1', [orderId]).catch(() => {});
+    return res.status(502).json({ error: e.message });
+  }
+  try {
+    await query('UPDATE orders SET carrier=$1, tracking=$2, tracking_status=$3, label_url=$4, parcel_lock=NULL WHERE id=$5',
       [carrier, p.tracking, p.status || '', p.label || '', orderId]);
     await noteTracking({ id: orderId, ref: op.ref, name: op.name, carrier, tracking: p.tracking, tracking_status: '' }, p.status || 'Colis créé');
     res.json({ success: true, carrier, tracking: p.tracking, status: p.status || '', label: p.label || '' });
   } catch (e) {
-    res.status(502).json({ error: e.message });
+    console.error('[colis]', op.ref, p.tracking, e.message);
+    res.status(502).json({ error: 'Colis créé (' + p.tracking + ') mais non enregistré ici. Note ce numéro, ne le recrée pas.' });
   }
 }
 
@@ -593,13 +606,15 @@ router.post('/notifications/read', authRequired, async (req, res) => {
   }
 });
 
-/* Vérifie le suivi de toutes les commandes en cours qui ont un colis. */
+/* Vérifie le suivi des commandes en cours qui ont un colis, les moins récemment
+   vérifiées d'abord : au-delà de la limite, elles passent à tour de rôle. */
 async function syncTracking(limit) {
-  const r = await query("SELECT id, ref, name, status, carrier, tracking, tracking_status FROM orders WHERE COALESCE(tracking,'')<>'' AND COALESCE(carrier,'')<>'' AND status IN ('new','confirmed','shipped') ORDER BY created_at ASC LIMIT $1", [limit || 80]);
+  const r = await query("SELECT id, ref, name, status, carrier, tracking, tracking_status FROM orders WHERE COALESCE(tracking,'')<>'' AND COALESCE(carrier,'')<>'' AND status IN ('new','confirmed','shipped') ORDER BY tracking_at ASC NULLS FIRST, created_at ASC LIMIT $1", [limit || 80]);
   const out = { checked: 0, changed: [], errors: 0 };
   for (let i = 0; i < r.rows.length; i += 5) {
     await Promise.all(r.rows.slice(i, i + 5).map(async (o) => {
       try {
+        await query('UPDATE orders SET tracking_at=NOW() WHERE id=$1', [o.id]);
         const t = await carriers.getTracking(o.carrier, o.tracking);
         out.checked++;
         await noteTracking(o, t.status);

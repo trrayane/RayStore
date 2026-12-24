@@ -2,10 +2,11 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { getSetting, setSetting } = require('../db');
+const { jwtKey } = require('../middleware/auth');
 
 const router = express.Router();
 
-const jwtSecret = async () => process.env.JWT_SECRET || await getSetting('jwt_secret');
+const newToken = async () => jwt.sign({ role: 'admin' }, await jwtKey(), { expiresIn: '7d' });
 
 async function currentHashOrInit() {
   let hash = await getSetting('admin_password_hash');
@@ -32,8 +33,7 @@ router.post('/login', async (req, res) => {
   }
   const ok = await bcrypt.compare(String(password), hash);
   if (!ok) return res.status(401).json({ error: 'Mot de passe incorrect' });
-  const token = jwt.sign({ role: 'admin' }, await jwtSecret(), { expiresIn: '7d' });
-  res.json({ token });
+  res.json({ token: await newToken() });
 });
 
 router.post('/change-password', async (req, res) => {
@@ -50,7 +50,7 @@ router.post('/change-password', async (req, res) => {
   if (!ok) return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
   const newHash = await bcrypt.hash(String(newPassword), 10);
   await setSetting('admin_password_hash', newHash);
-  res.json({ success: true });
+  res.json({ success: true, token: await newToken() });
 });
 
 router.get('/me', async (req, res) => {
@@ -58,7 +58,7 @@ router.get('/me', async (req, res) => {
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
   if (!token) return res.json({ authenticated: false });
   try {
-    jwt.verify(token, await jwtSecret());
+    jwt.verify(token, await jwtKey());
     return res.json({ authenticated: true, role: 'admin' });
   } catch (err) {
     return res.json({ authenticated: false });

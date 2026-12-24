@@ -1,5 +1,5 @@
 const express = require('express');
-const { getSetting, setSetting } = require('../db');
+const { getSettings, setSetting } = require('../db');
 const { authRequired } = require('../middleware/auth');
 const { rateLimit } = require('../middleware/ratelimit');
 const { getFees } = require('../shipping');
@@ -41,31 +41,20 @@ function cleanImgs(o) {
 
 router.get('/', async (req, res) => {
   try {
-  res.json({
-    store: {
-      name: await getSetting('store_name'),
-      whatsapp: await getSetting('store_whatsapp'),
-      instagram: await getSetting('store_instagram')
-    },
-    ship: {
-      home: await getSetting('ship_home'),
-      stopdesk: await getSetting('ship_stopdesk'),
-      fees: await getFees().then((f) => (f ? f.fees : null)).catch(() => null)
-    },
-    homesec: {
-      promo: !!(await getSetting('homesec_promo')),
-      manga: !!(await getSetting('homesec_manga')),
-      manhwa: !!(await getSetting('homesec_manhwa')),
-      novel: !!(await getSetting('homesec_novel')),
-      goods: !!(await getSetting('homesec_goods'))
-    },
-    herocats: parseCats(await getSetting('herocats')),
-    catimg: parseImgs(await getSetting('catimg')),
-    hasPasswordHash: !!(await getSetting('admin_password_hash')),
-    turnstile: {
-      site_key: process.env.TURNSTILE_SITE_KEY || ''
-    }
-  });
+    const [s, f] = await Promise.all([
+      getSettings(['store_name', 'store_whatsapp', 'store_instagram', 'ship_home', 'ship_stopdesk', 'homesec_manga',
+        'homesec_manhwa', 'homesec_novel', 'homesec_goods', 'herocats', 'catimg', 'admin_password_hash']),
+      getFees().catch(() => null)
+    ]);
+    res.json({
+      store: { name: s.store_name, whatsapp: s.store_whatsapp, instagram: s.store_instagram },
+      ship: { home: s.ship_home, stopdesk: s.ship_stopdesk, fees: f ? f.fees : null },
+      homesec: { manga: !!s.homesec_manga, manhwa: !!s.homesec_manhwa, novel: !!s.homesec_novel, goods: !!s.homesec_goods },
+      herocats: parseCats(s.herocats),
+      catimg: parseImgs(s.catimg),
+      hasPasswordHash: !!s.admin_password_hash,
+      turnstile: { site_key: process.env.TURNSTILE_SITE_KEY || '' }
+    });
   } catch (e) {
     console.error('[settings]', e.message);
     res.status(503).json({ error: 'Base de données injoignable' });
@@ -84,7 +73,6 @@ router.put('/', authRequired, async (req, res) => {
     if (body.ship.stopdesk != null) await setSetting('ship_stopdesk', Number(body.ship.stopdesk) || 0);
   }
   if (body.homesec) {
-    if (body.homesec.promo != null) await setSetting('homesec_promo', !!body.homesec.promo);
     if (body.homesec.manga != null) await setSetting('homesec_manga', !!body.homesec.manga);
     if (body.homesec.manhwa != null) await setSetting('homesec_manhwa', !!body.homesec.manhwa);
     if (body.homesec.novel != null) await setSetting('homesec_novel', !!body.homesec.novel);

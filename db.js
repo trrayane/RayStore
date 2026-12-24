@@ -11,7 +11,7 @@ if (!DATABASE_URL) {
 const pool = new Pool({
   connectionString: DATABASE_URL,
   ssl: {
-    rejectUnauthorized: false
+    rejectUnauthorized: true
   },
   max: 20,
   idleTimeoutMillis: 30000,
@@ -166,6 +166,9 @@ async function initDb() {
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking TEXT`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_status TEXT`);
   await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS label_url TEXT`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_at TIMESTAMPTZ`);
+  await query(`ALTER TABLE orders ADD COLUMN IF NOT EXISTS parcel_lock TIMESTAMPTZ`);
+  await query(`CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, n INTEGER NOT NULL, reset_at TIMESTAMPTZ NOT NULL)`);
   /* Notifications admin : un événement par changement de statut chez le transporteur. */
   await query(`
     CREATE TABLE IF NOT EXISTS parcel_events (
@@ -208,7 +211,6 @@ const defaults = {
   store_instagram: 'https://www.instagram.com/',
   ship_home: 600,   // tarif de base domicile depuis Alger, DA — barème Yalidine public
   ship_stopdesk: 500, // tarif de base stopdesk depuis Alger, DA — barème Yalidine public
-  homesec_promo: 1,
   homesec_manga: 1,
   homesec_manhwa: 1,
   homesec_novel: 1,
@@ -216,16 +218,26 @@ const defaults = {
   admin_password_hash: null
 };
 
-async function getSetting(key, fallback = null) {
-  const res = await query('SELECT value FROM settings WHERE key = $1', [key]);
-  if (res.rows.length === 0) {
-    return fallback ?? defaults[key] ?? null;
-  }
-  const v = res.rows[0].value;
+function parseSetting(v) {
   if (v === 'true') return true;
   if (v === 'false') return false;
   if (/^-?\d+$/.test(v)) return parseInt(v, 10);
   return v;
+}
+
+async function getSetting(key, fallback = null) {
+  const res = await query('SELECT value FROM settings WHERE key = $1', [key]);
+  if (res.rows.length === 0) return fallback ?? defaults[key] ?? null;
+  return parseSetting(res.rows[0].value);
+}
+
+/* Plusieurs réglages en une seule requête. */
+async function getSettings(keys) {
+  const res = await query('SELECT key, value FROM settings WHERE key = ANY($1)', [keys]);
+  const out = {};
+  keys.forEach((k) => { out[k] = defaults[k] ?? null; });
+  res.rows.forEach((r) => { out[r.key] = parseSetting(r.value); });
+  return out;
 }
 
 async function setSetting(key, value) {
@@ -254,10 +266,24 @@ async function initDefaults() {
 
 /* Promesse d'init réessayable : un échec (ex. réveil de Neon trop lent) ne doit pas
    bloquer l'instance serverless en 503 jusqu'à son recyclage. */
+/* Les migrations ne sont rejouées que si leur code a changé : sinon une seule
+   requête suffit au démarrage d'une instance. */
+const SCHEMA_VERSION = crypto.createHash('sha1')
+  .update([initDb, initDefaults, JSON.stringify(defaults), !!process.env.JWT_SECRET].join('\n')).digest('hex');
+async function migrate() {
+  const current = await getSetting('schema_version').catch((e) => {
+    if (e.code === '42P01') return null; // table settings absente : base neuve
+    throw e;
+  });
+  if (current === SCHEMA_VERSION) return;
+  await initDb();
+  await initDefaults();
+  await setSetting('schema_version', SCHEMA_VERSION);
+}
 let readyPromise = null;
 function ready() {
   if (!readyPromise) {
-    readyPromise = initDb().then(initDefaults).catch((err) => {
+    readyPromise = migrate().catch((err) => {
       readyPromise = null;
       console.error('Erreur initialisation DB Neon:', err && err.message ? err.message : err);
       throw err;
@@ -267,4 +293,4 @@ function ready() {
 }
 ready().catch(() => {});
 
-module.exports = { query, pool, getSetting, setSetting, safeParse, safeStringify, ready };
+module.exports = { query, pool, getSetting, getSettings, setSetting, safeParse, safeStringify, ready };

@@ -22,9 +22,7 @@ async function call(method, payload) {
 }
 
 function fmtDate(d) {
-  const x = d ? new Date(d) : new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${p(x.getDate())}/${p(x.getMonth() + 1)}/${x.getFullYear()} ${p(x.getHours())}:${p(x.getMinutes())}`;
+  return (d ? new Date(d) : new Date()).toLocaleString('fr-FR', { timeZone: 'Africa/Algiers', dateStyle: 'short', timeStyle: 'short' });
 }
 
 function buildText(o) {

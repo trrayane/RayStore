@@ -65,7 +65,7 @@ const SEED_SOON = [];
 /* Mise en avant de l'accueil : gérée dans Admin > Paramètres > Bannière d'accueil (API /api/hero). */
 const SEED_HERO = [];
 let SERIES = [];
-let HOMESEC = { promo:true, manga:true, manhwa:true, novel:true, goods:true };
+let HOMESEC = { manga:true, manhwa:true, novel:true, goods:true };
 /* Catégories du hero : [{fr, ar, type, img, on}], gérées dans Admin > Paramètres. */
 let HEROCATS = [];
 let CATIMG = {}; /* image choisie par l'admin pour chaque tuile « Acheter par catégorie » */
@@ -80,21 +80,21 @@ const I18N = {
 fr:{
   cur:'DA', title:'raystore — Ta prochaine obsession est ici',
   loading:'Chargement du catalogue…', cat_off:'Catalogue momentanément indisponible', cat_off_p:'Vérifie ta connexion internet puis réessaie.', retry:'Réessayer',
-  nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', nav_promo:'Promos', a_menu:'Navigation',
+  nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', a_menu:'Navigation',
   a_search:'Rechercher', a_fav:'Favoris', a_cart:'Panier', a_lang:'العربية', lang_btn:'AR', a_wa:'Nous écrire sur WhatsApp', a_theme:'Changer de thème', f_admin:'Administration', m_ref:'Réf.',
   b_new:'Nouveau', b_left:'Plus que {n}', cat_h:'Acheter par catégorie', cat_sub2:'Mangas, figurines et goodies officiels, rangés pour toi', best_h:'Meilleures ventes', see_all:'Voir tout', all_h:'Tous les produits', all_sub:'Chaque article est officiel, en quantité limitée', h_q:'Rechercher un manga, une figurine…', h_min:'Prix min', h_max:'Prix max', n_prod:'{n} produits', n_prod1:'{n} produit', hero_cta3:'Découvrir nos produits', tr1t:'Emballage soigné', tr1d:'On protège chaque commande', tr2t:'Produits officiels', tr2d:'Volumes et goodies authentiques', tr3t:'69 wilayas', tr3d:'À domicile ou en point relais', tr4t:'Support sympa', tr4d:'On te répond sur WhatsApp', foot_cod:'Paiement à la livraison • Livraison dans les 69 wilayas', f_follow:'Suis-nous', back_shop:'Retour à la boutique', ship_fast:'livraison rapide dans les 69 wilayas', save:'Économise', p_cod:'Paiement à la livraison', p_add_later:'Ajouter au panier', p_fav_add:'Ajouter aux favoris', p_det:'Détails du produit', scroll_d:'Défiler',
   hero_sub:'Mangas, manhwas, novels et goodies officiels. Paiement à la livraison et envoi dans les 69 wilayas.', st_pill:'raystore en chiffres', st_h:'Des chiffres qui parlent', st_items:'Volumes et goodies', st_series:'Séries disponibles', st_wil:'Wilayas livrées', mos_h:'Explore par catégorie', mos_sub:'Choisis ton rayon, on s\u2019occupe du reste.', buy_now:'Commander', f_contact_h:'Contact', f_wa_d:'Réponse rapide', f_ig_d:'Suis nos arrivages',
   h1_a:'Ta prochaine', h1_hl:'obsession', h1_b:'est ici.', h1_sr:'Ta prochaine obsession est ici', hero_kick:'Mangas · Figurines · Goodies', feat_h:'À la une', tape:'For the otaku|New drop|Anime goods|Livraison 69 wilayas', hero_cta:'Explorer la collection',
   mq:'Volumes officiels|Livraison dans les 69 wilayas|Paiement à la livraison|Confirmation sur WhatsApp',
-  sec_popular:'Séries populaires', sec_promo:'Promotions', sec_soon:'Prochaines sorties', sec_manga:'Nouveaux mangas', sec_manhwa:'Nouveaux manhwas', sec_novel:'Nouveaux novels', sec_goods:'Nouveaux goodies',
-  all_popular:'Voir toutes les séries', all_promo:'Voir toutes les promos', all_manga:'Voir tous les mangas', all_manhwa:'Voir tous les manhwas', all_novel:'Voir tous les novels', all_goods:'Voir tous les goodies',
-  tag_popular:'Séries', tag_promo:'Promos', tag_manga:'Manga', tag_manhwa:'Manhwa', tag_novel:'Novels', tag_goods:'Goodies',
+  sec_popular:'Séries populaires', sec_soon:'Prochaines sorties', sec_manga:'Nouveaux mangas', sec_manhwa:'Nouveaux manhwas', sec_novel:'Nouveaux novels', sec_goods:'Nouveaux goodies',
+  all_popular:'Voir toutes les séries', all_manga:'Voir tous les mangas', all_manhwa:'Voir tous les manhwas', all_novel:'Voir tous les novels', all_goods:'Voir tous les goodies',
+  tag_popular:'Séries', tag_manga:'Manga', tag_manhwa:'Manhwa', tag_novel:'Novels', tag_goods:'Goodies',
   all_note:'Parcours notre sélection complète de volumes officiels.', all_note_g:'Parcours notre sélection complète de goodies officiels.', soon:'Bientôt', promo:'Promo', vol:'Tome', book:'Livre',
-  foot_tag:'Le manga, livré chez toi dans les 69 wilayas d\u2019Algérie.', f_shop:'Boutique', f_all:'Tous les volumes', f_promos:'Promotions', f_help:'Aide & infos', f_ship:'Livraison & paiement', f_contact:'Nous contacter', f_join:'Rejoins la communauté', f_copy:'Tous droits réservés.',
+  foot_tag:'Le manga, livré chez toi dans les 69 wilayas d\u2019Algérie.', f_shop:'Boutique', f_all:'Tous les volumes', f_help:'Aide & infos', f_ship:'Livraison & paiement', f_contact:'Nous contacter', f_join:'Rejoins la communauté', f_copy:'Tous droits réservés.',
   cat_pill:'Volumes officiels', cat_pill_g:'Goodies officiels', cat_title:'Catalogue', cat_sub:'Trouve tes volumes officiels importés', cat_sub_g:'Trouve tes goodies préférés, importés et livrés chez toi', found:'trouvés',
   sort_new:'Plus récents', sort_lo:'Prix croissant', sort_hi:'Prix décroissant', sort_az:'A → Z', sort_aria:'Trier',
   filters:'Filtres', refine:'Affiner la sélection', reset:'Réinitialiser', genre:'Genre', all:'Tout', all_genres:'Tous les genres', language:'Langue', type:'Type', series:'Série', all_series:'Toutes les séries',
-  price:'Prix', up_to:'Jusqu\u2019à', promo_only:'Promotions uniquement', promo_desc:'Afficher seulement les volumes en promo', cq_ph:'Rechercher dans les résultats…',   load_more:'Afficher plus', no_res:'Aucun volume ne correspond à ces filtres.', f_apply:'Voir les produits',
+  price:'Prix', up_to:'Jusqu\u2019à', cq_ph:'Rechercher dans les résultats…',   load_more:'Afficher plus', no_res:'Aucun volume ne correspond à ces filtres.', f_apply:'Voir les produits',
   lang_en:'Anglais', lang_fr:'Français', lang_ar:'Arabe',
   g_shonen:'Shonen', g_seinen:'Seinen', g_shojo:'Shojo', g_josei:'Josei', g_isekai:'Isekai', g_action:'Action', g_fantasy:'Fantasy', g_romance:'Romance', g_drama:'Drame', g_horror:'Horreur', g_mystery:'Mystère & Thriller', g_scifi:'Sci-Fi', g_comedy:'Comédie', g_sport:'Sport',
   ty_manga:'Manga', ty_manhwa:'Manhwa', ty_novel:'Novels',
@@ -119,21 +119,21 @@ fr:{
 ar:{
   cur:'دج', title:'raystore — مانجا ومقتنيات',
   loading:'جارٍ تحميل الكتالوج…', cat_off:'الكتالوج غير متاح مؤقتًا', cat_off_p:'تحقق من اتصالك بالإنترنت ثم أعد المحاولة.', retry:'إعادة المحاولة',
-  nav_catalogue:'الكتالوج', nav_manga:'مانجا', nav_manhwa:'مانهوا', nav_novel:'روايات', nav_promo:'العروض', a_menu:'التنقل',
+  nav_catalogue:'الكتالوج', nav_manga:'مانجا', nav_manhwa:'مانهوا', nav_novel:'روايات', a_menu:'التنقل',
   a_search:'بحث', a_fav:'المفضلة', a_cart:'السلة', a_lang:'Français', lang_btn:'FR', a_wa:'راسلنا على واتساب', a_theme:'تغيير المظهر', f_admin:'الإدارة', m_ref:'المرجع',
   b_new:'جديد', b_left:'بقي {n} فقط', cat_h:'تسوّق حسب الفئة', cat_sub2:'مانجا ومجسمات ومقتنيات أصلية مرتبة لك', best_h:'الأكثر مبيعًا', see_all:'عرض الكل', all_h:'كل المنتجات', all_sub:'كل منتج أصلي وبكميات محدودة', h_q:'ابحث عن مانجا أو مجسم…', h_min:'أدنى سعر', h_max:'أعلى سعر', n_prod:'{n} منتج', n_prod1:'{n} منتج', hero_cta3:'اكتشف منتجاتنا', tr1t:'تغليف آمن', tr1d:'نهتم بكل طلب', tr2t:'منتجات أصلية', tr2d:'مجلدات ومقتنيات أصلية', tr3t:'69 ولاية', tr3d:'للمنزل أو نقطة الاستلام', tr4t:'دعم لطيف', tr4d:'نرد عليك عبر واتساب', foot_cod:'الدفع عند الاستلام • توصيل إلى 69 ولاية', f_follow:'تابعونا', back_shop:'العودة إلى المتجر', ship_fast:'شحن سريع إلى 69 ولاية', save:'وفّر', p_cod:'الدفع عند الاستلام', p_add_later:'أضف إلى السلة', p_fav_add:'إضافة إلى المفضلة', p_det:'تفاصيل المنتج', scroll_d:'مرّر للأسفل',
   hero_sub:'مانجا ومانهوا وروايات ومقتنيات أصلية. الدفع عند الاستلام والتوصيل إلى 69 ولاية.', st_pill:'raystore بالأرقام', st_h:'أرقام تتحدث', st_items:'مجلدات ومقتنيات', st_series:'سلاسل متوفرة', st_wil:'ولاية نوصل إليها', mos_h:'تصفّح حسب الفئة', mos_sub:'اختر قسمك ونحن نتكفل بالباقي.', buy_now:'اطلب الآن', f_contact_h:'تواصل', f_wa_d:'رد سريع', f_ig_d:'تابع الوصولات الجديدة',
   h1_a:'', h1_hl:'هوسك القادم', h1_b:'موجود هنا.', h1_sr:'هوسك القادم موجود هنا', hero_kick:'مانجا · مجسمات · مقتنيات', feat_h:'مختارات', tape:'For the otaku|New drop|Anime goods|توصيل إلى 69 ولاية', hero_cta:'استكشف المجموعة',
   mq:'مجلدات أصلية|توصيل إلى 69 ولاية|الدفع عند الاستلام|التأكيد عبر واتساب',
-  sec_popular:'سلاسل رائجة', sec_promo:'العروض', sec_soon:'قريبًا', sec_manga:'مانجا جديدة', sec_manhwa:'مانهوا جديدة', sec_novel:'روايات جديدة', sec_goods:'مقتنيات جديدة',
-  all_popular:'كل السلاسل', all_promo:'كل العروض', all_manga:'كل المانجا', all_manhwa:'كل المانهوا', all_novel:'كل الروايات', all_goods:'كل المقتنيات',
-  tag_popular:'سلاسل', tag_promo:'عروض', tag_manga:'مانجا', tag_manhwa:'مانهوا', tag_novel:'روايات', tag_goods:'مقتنيات',
+  sec_popular:'سلاسل رائجة', sec_soon:'قريبًا', sec_manga:'مانجا جديدة', sec_manhwa:'مانهوا جديدة', sec_novel:'روايات جديدة', sec_goods:'مقتنيات جديدة',
+  all_popular:'كل السلاسل', all_manga:'كل المانجا', all_manhwa:'كل المانهوا', all_novel:'كل الروايات', all_goods:'كل المقتنيات',
+  tag_popular:'سلاسل', tag_manga:'مانجا', tag_manhwa:'مانهوا', tag_novel:'روايات', tag_goods:'مقتنيات',
   all_note:'تصفّح مجموعتنا الكاملة من المجلدات الأصلية.', all_note_g:'تصفّح مجموعتنا الكاملة من المقتنيات الأصلية.', soon:'قريبًا', promo:'عرض', vol:'المجلد', book:'الكتاب',
-  foot_tag:'المانجا تصلك إلى بيتك في ولايات الجزائر الـ 69.', f_shop:'المتجر', f_all:'كل المجلدات', f_promos:'العروض', f_help:'مساعدة ومعلومات', f_ship:'التوصيل والدفع', f_contact:'اتصل بنا', f_join:'انضم إلى المجتمع', f_copy:'جميع الحقوق محفوظة.',
+  foot_tag:'المانجا تصلك إلى بيتك في ولايات الجزائر الـ 69.', f_shop:'المتجر', f_all:'كل المجلدات', f_help:'مساعدة ومعلومات', f_ship:'التوصيل والدفع', f_contact:'اتصل بنا', f_join:'انضم إلى المجتمع', f_copy:'جميع الحقوق محفوظة.',
   cat_pill:'مجلدات أصلية', cat_pill_g:'مقتنيات أصلية', cat_title:'الكتالوج', cat_sub:'اعثر على مجلداتك الأصلية المستوردة', cat_sub_g:'اعثر على مقتنياتك المفضلة المستوردة', found:'نتيجة',
   sort_new:'الأحدث', sort_lo:'السعر: الأقل أولًا', sort_hi:'السعر: الأعلى أولًا', sort_az:'A → Z', sort_aria:'ترتيب',
   filters:'التصفية', refine:'حسّن اختيارك', reset:'إعادة ضبط', genre:'التصنيف', all:'الكل', all_genres:'كل التصنيفات', language:'اللغة', type:'الفئة', series:'السلسلة', all_series:'كل السلاسل',
-  price:'السعر', up_to:'حتى', promo_only:'العروض فقط', promo_desc:'عرض المجلدات المخفّضة فقط', cq_ph:'ابحث في النتائج…', load_more:'عرض المزيد', no_res:'لا يوجد مجلد يطابق هذه المعايير.', f_apply:'عرض المنتجات',
+  price:'السعر', up_to:'حتى', cq_ph:'ابحث في النتائج…', load_more:'عرض المزيد', no_res:'لا يوجد مجلد يطابق هذه المعايير.', f_apply:'عرض المنتجات',
   lang_en:'الإنجليزية', lang_fr:'الفرنسية', lang_ar:'العربية',
   g_shonen:'شونن', g_seinen:'سينن', g_shojo:'شوجو', g_josei:'جوسي', g_isekai:'إيسيكاي', g_action:'أكشن', g_fantasy:'فانتازيا', g_romance:'رومانسي', g_drama:'دراما', g_horror:'رعب', g_mystery:'غموض وإثارة', g_scifi:'خيال علمي', g_comedy:'كوميديا', g_sport:'رياضة',
   ty_manga:'مانجا', ty_manhwa:'مانهوا', ty_novel:'روايات',
@@ -208,6 +208,8 @@ async function apiReq(path,opt){
     if(!r.ok){
       const err=new Error('HTTP '+r.status); err.status=r.status;
       err.body=await r.json().catch(()=>null);
+      /* Session expirée ou mot de passe changé ailleurs : on redemande la connexion. */
+      if(r.status===401&&opt.auth&&admOK){ admOK=false; ordSynced=false; try{ sessionStorage.removeItem('rs_admin'); sessionStorage.removeItem('rs_session'); }catch(x){} render(); toast('Session expirée, reconnecte-toi'); }
       throw err;
     }
     return await r.json().catch(()=>null);
@@ -231,7 +233,7 @@ function pushSettings(patch){ return apiReq('/api/settings',{method:'PUT',auth:t
 function pushStoreAll(){
   return Promise.all([
     pushAllProducts(), pushSoon(), pushHero(),
-    pushSettings({store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk},homesec:HOMESEC})
+    pushSettings({store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk},homesec:HOMESEC,herocats:HEROCATS,catimg:CATIMG})
   ]);
 }
 function refreshStock(rerender){
@@ -1863,7 +1865,7 @@ function savePass(fm){
   if(m){ e.textContent=m; e.hidden=false; return; }
   const cp=g('cp'), np=g('np');
   apiReq('/api/auth/change-password',{method:'POST',body:{currentPassword:cp,newPassword:np}})
-    .then(()=>{ fm.reset(); e.hidden=true; toast('Mot de passe modifié'); })
+    .then(d=>{ if(d&&d.token){ try{ sessionStorage.setItem('rs_session',d.token); }catch(x){} } fm.reset(); e.hidden=true; toast('Mot de passe modifié, autres appareils déconnectés'); })
     .catch(x=>{ e.textContent=(x&&x.body&&x.body.error)||'Mot de passe actuel incorrect.'; e.hidden=false; });
 }
 function importFile(f){
@@ -1879,6 +1881,10 @@ function importFile(f){
       if(d.homesec&&typeof d.homesec==='object') Object.assign(HOMESEC,d.homesec);
       if(d.store&&typeof d.store==='object') Object.assign(STORE,d.store);
       if(d.ship&&typeof d.ship==='object') Object.assign(SHIP,d.ship);
+      if(Array.isArray(d.herocats)) HEROCATS=d.herocats;
+      if(d.catimg&&typeof d.catimg==='object') CATIMG=d.catimg;
+      const pv={}; ['blacklist','coupons'].forEach(x=>{ if(Array.isArray(d[x])) pv[x]=d[x]; });
+      if(Object.keys(pv).length) apiReq('/api/settings/private',{method:'PUT',auth:true,body:pv}).then(()=>{ PRIV=null; PRIV_P=null; render(); }).catch(syncFail);
       if(Array.isArray(d.orders)){ orders=d.orders; saveOrders(); }
       persist(); rebuild(); applyLang(); renderFoot(); render(); toast('Sauvegarde importée');
       pushStoreAll().catch(syncFail);
@@ -2048,8 +2054,13 @@ document.addEventListener('click',e=>{
   }
   if(a==='ocsv'){ if(orders.length) download('commandes-'+new Date().toISOString().slice(0,10)+'.csv',ordersCSV(),'text/csv;charset=utf-8'); return; }
   if(a==='export'){
-    download('ray-store-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk},orders},null,2),'application/json');
-    toast('Sauvegarde téléchargée'); return;
+    if(PRIV&&PRIV.err) PRIV=null;
+    ensurePriv().then(()=>{
+      if(PRIV.err){ toast('Serveur injoignable, sauvegarde incomplète annulée'); return; }
+      download('ray-store-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({version:1,seeded:DEF.series.map(x=>x.k),series:SERIES,soon:SOON,homesec:HOMESEC,hero:HERO,herocats:HEROCATS,catimg:CATIMG,blacklist:PRIV.blacklist,coupons:PRIV.coupons,store:{name:STORE.name,whatsapp:STORE.whatsapp,instagram:STORE.instagram},ship:{home:SHIP.home,stopdesk:SHIP.stopdesk},orders},null,2),'application/json');
+      toast('Sauvegarde téléchargée');
+    });
+    return;
   }
 });
 document.addEventListener('change',e=>{
