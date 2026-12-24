@@ -116,15 +116,15 @@ app.get('/sw.js', (req, res) => {
 });
 
 const PUBLIC = process.env.PUBLIC_URL || 'https://raystore.space';
-const OG_IMG = PUBLIC + '/p/og-banner.png?v=6';
+const OG_IMG = PUBLIC + '/p/og-banner.png?v=8';
 const DEFAULT_SEO = {
-  title: 'raystore — Manga, figurines et goodies en Algérie',
+  title: 'raystore | Manga, figurines et goodies en Algérie',
   desc: 'raystore, la boutique en ligne de mangas, manhwas, novels, figurines et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.',
   url: PUBLIC + '/',
   img: OG_IMG,
   ld: [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'raystore', alternateName: ['RayStore', 'Ray Store'], url: PUBLIC + '/' },
-    { '@context': 'https://schema.org', '@type': 'OnlineStore', name: 'raystore', alternateName: ['RayStore', 'Ray Store'], url: PUBLIC + '/', logo: PUBLIC + '/p/icons/icon-512.png',
+    { '@context': 'https://schema.org', '@type': 'OnlineStore', name: 'raystore', alternateName: ['RayStore', 'Ray Store'], url: PUBLIC + '/', logo: PUBLIC + '/p/icons/icon-512.png', image: PUBLIC + '/p/raystore-mascotte.png',
       description: 'raystore, la boutique en ligne de mangas, manhwas, novels, figurines et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.',
       areaServed: 'DZ', sameAs: ['https://www.instagram.com/ray.store.dz'] }
   ]
@@ -224,7 +224,7 @@ async function buildSeo(req) {
       const st = Math.max(0, Number(s.stock) || 0);
       const price = (Number(s.price) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
       const syn = String(s.description || '').replace(/\s+/g, ' ').trim();
-      const desc = (syn ? syn + ' — ' : '') + 'Prix : ' + price + ' DA · ' +
+      const desc = (syn ? syn + ' ' : '') + 'Prix : ' + price + ' DA · ' +
         (st > 0 ? 'En stock (' + st + ' exemplaires)' : 'Épuisé') +
         '. Paiement à la livraison en Algérie, livraison rapide.';
       let img = String(s.img || '');
@@ -256,16 +256,16 @@ async function buildSeo(req) {
         { name: TYPE_LABEL[s.type] || 'Catalogue', item: PUBLIC + '/catalogue?type=' + s.type },
         { name: base, item: url }
       ]);
-      return { title: base + ' | raystore', desc: desc, url: url, img: img, ld: [ld, bc], type: 'product' };
+      return { title: base.replace(/\s*—\s*/g, ' ') + ' | raystore', desc: desc, url: url, img: img, ld: [ld, bc], type: 'product' };
     }
     return { notFound: true };
   }
   if (req.path === '/admin' || req.path.indexOf('/admin/') === 0) {
-    return { title: 'Admin — raystore', desc: 'Administration raystore', url: url, noindex: true };
+    return { title: 'Admin | raystore', desc: 'Administration raystore', url: url, noindex: true };
   }
   if (req.path === '/catalogue') {
     return Object.assign({}, DEFAULT_SEO, {
-      title: 'Catalogue manga et goodies — raystore',
+      title: 'Catalogue manga et goodies | raystore',
       desc: 'Tous les mangas, manhwas, novels, figurines et goodies disponibles chez raystore. Paiement à la livraison partout en Algérie.',
       url: url, img: '',
       ld: [DEFAULT_SEO.ld, breadcrumbLd([
@@ -275,12 +275,12 @@ async function buildSeo(req) {
     });
   }
   if (req.path === '/shipping') {
-    return Object.assign({}, DEFAULT_SEO, { title: 'Livraison et paiement en Algérie — raystore', desc: 'Tarifs et délais de livraison raystore dans les 69 wilayas, à domicile ou en point relais. Tu paies à la réception.', url: url });
+    return Object.assign({}, DEFAULT_SEO, { title: 'Livraison et paiement en Algérie | raystore', desc: 'Tarifs et délais de livraison raystore dans les 69 wilayas, à domicile ou en point relais. Tu paies à la réception.', url: url });
   }
   if (req.path === '/cart' || req.path === '/checkout' || req.path === '/favorites') {
     const label = req.path === '/cart' ? 'Panier' : req.path === '/checkout' ? 'Commander' : 'Favoris';
     return Object.assign({}, DEFAULT_SEO, {
-      title: label + ' — raystore',
+      title: label + ' | raystore',
       url: url, img: '', noindex: true
     });
   }
@@ -336,7 +336,7 @@ function isKnownSpaPath(p) {
 
 function notFoundSeo(req) {
   return {
-    title: 'Page introuvable — raystore',
+    title: 'Page introuvable | raystore',
     desc: "La page demandée n'existe pas ou n'est plus disponible.",
     url: PUBLIC + req.path,
     img: '',

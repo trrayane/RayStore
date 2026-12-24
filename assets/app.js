@@ -78,7 +78,7 @@ let ITEMS = [], PMIN = 0, PMAX = 1000, SUM_ORD = 0, MORE_CACHE = {};
 /* ================= Traductions ================= */
 const I18N = {
 fr:{
-  cur:'DA', title:'raystore — Manga, figurines et goodies en Algérie',
+  cur:'DA', title:'raystore | Manga, figurines et goodies en Algérie',
   loading:'Chargement du catalogue…', cat_off:'Catalogue momentanément indisponible', cat_off_p:'Vérifie ta connexion internet puis réessaie.', retry:'Réessayer',
   nav_catalogue:'Catalogue', nav_manga:'Manga', nav_manhwa:'Manhwa', nav_novel:'Novels', a_menu:'Navigation',
   a_search:'Rechercher', a_fav:'Favoris', a_cart:'Panier', a_lang:'العربية', lang_btn:'AR', a_wa:'Nous écrire sur WhatsApp', a_theme:'Changer de thème', f_admin:'Administration', m_ref:'Réf.',
@@ -117,7 +117,7 @@ fr:{
   s1t:'Commande', s1d:'Ajoute tes volumes au panier et envoie ta commande.', s2t:'Confirmation', s2d:'On t\u2019écrit sur WhatsApp pour vérifier la commande avec toi.', s3t:'Réception', s3d:'Tu paies quand le colis arrive chez toi.'
 },
 ar:{
-  cur:'دج', title:'raystore — مانجا ومقتنيات',
+  cur:'دج', title:'raystore | مانجا ومقتنيات',
   loading:'جارٍ تحميل الكتالوج…', cat_off:'الكتالوج غير متاح مؤقتًا', cat_off_p:'تحقق من اتصالك بالإنترنت ثم أعد المحاولة.', retry:'إعادة المحاولة',
   nav_catalogue:'الكتالوج', nav_manga:'مانجا', nav_manhwa:'مانهوا', nav_novel:'روايات', a_menu:'التنقل',
   a_search:'بحث', a_fav:'المفضلة', a_cart:'السلة', a_lang:'Français', lang_btn:'FR', a_wa:'راسلنا على واتساب', a_theme:'تغيير المظهر', f_admin:'الإدارة', m_ref:'المرجع',
@@ -2295,7 +2295,7 @@ function isKnownRoute(p){
 function applySeo(){
   if(document.body.classList.contains('adm')) return;
   const defD='raystore, la boutique en ligne de mangas, manhwas, novels, figurines et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.';
-  const OG_DEF='https://raystore.space/p/og-banner.png?v=6';
+  const OG_DEF='https://raystore.space/p/og-banner.png?v=8';
   let ti=t('title'), de=defD, img=OG_DEF, url=location.origin+location.pathname+location.search;
   const p=route.path;
   if(p.indexOf('/p/')===0){
@@ -2303,18 +2303,18 @@ function applySeo(){
     if(it){
       const st=Math.max(0,+it.s.stock||0);
       const syn=it.s.desc?String(it.s.desc).replace(/\s+/g,' ').trim():'';
-      ti=itemTitle(it)+' | '+STORE.name;
-      de=(syn?syn+' — ':'')+'Prix : '+fmt(it.price)+' · '+(st>0?('En stock ('+st+' exemplaires)'):'Épuisé')+'. Paiement à la livraison en Algérie.';
+      ti=itemTitle(it).replace(/\s*\u2014\s*/g,' ')+' | '+STORE.name;
+      de=(syn?syn+' ':'')+'Prix : '+fmt(it.price)+' · '+(st>0?('En stock ('+st+' exemplaires)'):'Épuisé')+'. Paiement à la livraison en Algérie.';
       if(it.s.img&&/^https?:\/\//.test(it.s.img)) img=it.s.img;
       url=location.origin+location.pathname;
     }else{
-      ti='Page introuvable — '+STORE.name;
+      ti='Page introuvable | '+STORE.name;
       de="La page demandée n'existe pas ou n'est plus disponible.";
     }
-  }else if(p==='/catalogue'){ ti='Catalogue manga et goodies — raystore'; de='Tous les mangas, manhwas, novels, figurines et goodies disponibles chez raystore. Paiement à la livraison partout en Algérie.'; }
-  else if(p==='/shipping'){ ti='Livraison et paiement en Algérie — raystore'; de='Tarifs et délais de livraison raystore dans les 69 wilayas, à domicile ou en point relais. Tu paies à la réception.'; }
+  }else if(p==='/catalogue'){ ti='Catalogue manga et goodies | raystore'; de='Tous les mangas, manhwas, novels, figurines et goodies disponibles chez raystore. Paiement à la livraison partout en Algérie.'; }
+  else if(p==='/shipping'){ ti='Livraison et paiement en Algérie | raystore'; de='Tarifs et délais de livraison raystore dans les 69 wilayas, à domicile ou en point relais. Tu paies à la réception.'; }
   else if(!isKnownRoute(p)){
-    ti='Page introuvable — '+STORE.name;
+    ti='Page introuvable | '+STORE.name;
     de="La page demandée n'existe pas ou n'est plus disponible.";
   }
   document.title=ti;

@@ -192,8 +192,8 @@ test('occasion : les anciens noms deviennent le champ, sans changer l’ordre du
   assert.deepEqual([r.name, r.used, r.updated_at.toISOString().slice(0, 10)], ['Tokyo Revengers — Tome 2', true, '2026-01-01']);
   assert.equal((await query('SELECT used FROM series WHERE k=$1', ['naruto'])).rows[0].used, false);
   const title = async (p) => /<title>([^<]*)/.exec(await (await fetch(base + p)).text())[1];
-  assert.equal(await title('/p/tr2-2'), 'Tokyo Revengers — Tome 2 (Occasion) | raystore');
-  assert.equal(await title('/p/naruto-3'), 'Naruto Français — Tome 3 | raystore');
+  assert.equal(await title('/p/tr2-2'), 'Tokyo Revengers Tome 2 (Occasion) | raystore');
+  assert.equal(await title('/p/naruto-3'), 'Naruto Français Tome 3 | raystore');
 });
 
 test('changer le mot de passe déconnecte les autres sessions', async () => {
