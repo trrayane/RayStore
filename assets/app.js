@@ -1268,10 +1268,10 @@ function admShell(key,inner){
   return '<div class="adm-shell" dir="ltr" lang="fr"><aside class="sidebar">'
    +'<a class="profile" href="#/admin" aria-label="Administration"><span class="avatar">'+LOGO+'</span><span class="details"><p class="name">'+esc(STORE.name)+'</p><p class="role">Admin</p></span></a>'
    +'<div class="scry" data-state="closed"><div class="scry-field"><div class="scry-pane"><input type="text" id="admQ" placeholder="Rechercher" aria-label="Rechercher dans le menu" autocomplete="off"></div></div><button class="scry-btn" type="button" aria-label="Rechercher" aria-expanded="false"><span class="scry-i s">'+IC.search+'</span><span class="scry-i x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button></div>'
-   +'<nav aria-label="Administration">'+N.map(n=>'<a class="item" data-k="'+n[0]+'" data-lbl="'+esc(n[1].toLowerCase())+'" href="#'+n[2]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span><span class="lbl">'+n[1]+'</span><span class="lbl-s" aria-hidden="true">'+n[4]+'</span>'+(n[0]==='orders'&&nn?'<span class="badge">'+nn+'</span>':'')+'</a>').join('')+notifItem()+'</nav>'
+   +'<nav aria-label="Administration">'+N.map(n=>'<a class="item" data-k="'+n[0]+'" data-lbl="'+esc(n[1].toLowerCase())+'" href="#'+n[2]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span><span class="lbl">'+n[1]+'</span><span class="lbl-s" aria-hidden="true">'+n[4]+'</span>'+(n[0]==='orders'&&nn?'<span class="badge">'+nn+'</span>':'')+'</a>').join('')+'</nav>'
    +'<div class="mtop">'+notifBtn()+N.filter(n=>n[0]==='settings').map(n=>'<a class="action" href="#'+n[2]+'" aria-label="'+n[1]+'" title="'+n[1]+'"'+(n[0]===key?' aria-current="page"':'')+'><span class="ic">'+n[3]+'</span></a>').join('')+'</div>'
    +'<div class="actions">'
-     +'<a class="action" href="#/" aria-label="Voir la boutique" title="Voir la boutique"><span class="ic">'+IC.shop+'</span></a>'
+     +'<a class="action" href="#/" aria-label="Voir la boutique" title="Voir la boutique"><span class="ic">'+IC.shop+'</span></a>'+notifBtn()
      +'<button class="action" type="button" data-a="logout" aria-label="Déconnexion" title="Déconnexion"><span class="ic">'+ICA.out+'</span></button>'
    +'</div></aside>'
    +'<section class="adm-main">'+inner+'</section>'+notifPanel()+'</div>';
@@ -1329,11 +1329,9 @@ function notifPanel(){
 function notifBadge(cls){ return '<span class="'+cls+'"'+(NOTIF.unread?'':' hidden')+'>'+(NOTIF.unread>99?'99+':NOTIF.unread)+'</span>'; }
 function notifAttrs(){ return ' data-a="notif" aria-label="Notifications des colis'+(NOTIF.unread?' ('+NOTIF.unread+' non lues)':'')+'" aria-expanded="'+NOTIF.open+'" aria-controls="npanel"'; }
 /* bouton de la barre du haut (mobile) */
-function notifBtn(){ return '<button type="button" class="action nbell" data-v="top"'+notifAttrs()+' title="Notifications"><span class="ic">'+NI.bell+'</span>'+notifBadge('nbadge')+'</button>'; }
-/* entrée du menu latéral (ordinateur) */
-function notifItem(){ return '<button type="button" class="item nbell" data-v="item" data-k="notif" data-lbl="notifications"'+notifAttrs()+'><span class="ic">'+NI.bell+'</span><span class="lbl">Notifications</span><span class="lbl-s" aria-hidden="true">Notifs</span>'+(NOTIF.unread?'<span class="badge">'+(NOTIF.unread>99?'99+':NOTIF.unread)+'</span>':'')+'</button>'; }
+function notifBtn(){ return '<button type="button" class="action nbell"'+notifAttrs()+' title="Notifications"><span class="ic">'+NI.bell+'</span>'+notifBadge('nbadge')+'</button>'; }
 function notifPaint(){
-  document.querySelectorAll('.nbell').forEach(el=>{ el.outerHTML=el.dataset.v==='item'?notifItem():notifBtn(); });
+  document.querySelectorAll('.nbell').forEach(el=>{ el.outerHTML=notifBtn(); });
   const w=$('#npanel'); if(!w) return;
   const sc=$('.np-list'), top=sc?sc.scrollTop:0;
   w.outerHTML=notifPanel();
@@ -2011,7 +2009,7 @@ function importFile(f){
 
 /* ---- Événements admin ---- */
 document.addEventListener('click',e=>{ if(NOTIF.open&&!(e.target.closest&&e.target.closest('.nbell,#npanel'))){ NOTIF.open=false; notifPaint(); } },true);
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&NOTIF.open){ NOTIF.open=false; notifPaint(); const b=$('.nbell'); if(b) b.focus(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&NOTIF.open){ NOTIF.open=false; notifPaint(); const b=$$('.nbell').find(x=>x.offsetParent); if(b) b.focus(); } });
 document.addEventListener('click',e=>{
   if(e.target.id==='am'){ amClose(); return; }
   const b=e.target.closest('[data-a]'); if(!b) return;
@@ -2324,6 +2322,32 @@ function applySeo(){
   set('meta[property="og:image"]',img);
   set('meta[property="og:url"]',url);
 }
+/* Admin : le menu reste en place, seul le contenu change. La pastille glisse d'un onglet à l'autre. */
+let admPath='';
+function admSwap(html,p){
+  const from=admPath; admPath=p;
+  const sh=$('#app .adm-shell'); if(!sh) return false;
+  const tp=document.createElement('template'); tp.innerHTML=html;
+  const nw=tp.content.querySelector('.adm-shell'); if(!nw) return false;
+  const old=sh.querySelector('nav [aria-current]'), main=nw.querySelector('.adm-main');
+  sh.querySelector('.name').textContent=nw.querySelector('.name').textContent;
+  sh.querySelectorAll('nav .item,.mtop a').forEach(a=>{
+    const n=nw.querySelector((a.matches('.item')?'nav ':'.mtop ')+'a[href="'+a.getAttribute('href')+'"]'); if(!n) return;
+    if(n.hasAttribute('aria-current')) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+    const b=a.querySelector('.badge'), nb=n.querySelector('.badge'); if(b) b.remove(); if(nb) a.appendChild(nb);
+  });
+  sh.querySelector('.adm-main').replaceWith(main); sh.querySelector('#npanel').replaceWith(nw.querySelector('#npanel'));
+  if(from===p) return true;
+  const w=sh.querySelector('.sidebar .scry[data-state="open"]'); if(w) scryClose(w);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return true;
+  main.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.7,.2,1)'});
+  const cur=sh.querySelector('nav [aria-current]');
+  if(cur&&old&&cur!==old){
+    const a=old.getBoundingClientRect(), b=cur.getBoundingClientRect();
+    if(a.width&&b.width) cur.animate([{transform:'translate('+(a.left-b.left+(a.width-b.width)/2)+'px,'+(a.top-b.top)+'px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.25,.5,1)',pseudoElement:'::before'});
+  }
+  return true;
+}
 function render(){
   const p=route.path; let html, home=false;
   const isAd=p==='/admin'||p.indexOf('/admin/')===0;
@@ -2354,7 +2378,7 @@ function render(){
   else if(p.indexOf('/p/')===0 && byId(p.slice(3))) html=viewProduct(p.slice(3));
   else if(p==='/'){ html=viewHome(); home=true; }
   else html=viewNotFound();
-  $('#app').innerHTML=html;
+  if(!(isAd&&admSwap(html,p))) $('#app').innerHTML=html;
   if(p==='/catalogue') syncCat();
   sfPreview();
   renderFoot(); updateHdr();
