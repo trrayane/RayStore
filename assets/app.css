@@ -2072,3 +2072,12 @@ html[dir="rtl"] .pd-back svg{transform:none}
 @media (max-width:639px){.wil .rt td:first-child{font-size:min(14px,3.5vw);letter-spacing:-.01em}}
 @media (max-width:379px){.wil .rt th:nth-child(4),.wil .rt td:nth-child(4){display:none}}
 @media (max-width:1023px){.sidebar .actions .nbadge{top:2px;right:2px}}
+/* Menu mobile de l'admin : onglet actif = carré arrondi noir, icône blanche */
+@media (max-width:639px){
+  .sidebar .item{height:58px;gap:6px}
+  .sidebar .item .ic{display:grid;place-items:center;width:44px;height:34px}
+  .sidebar .item::before,.sidebar:hover .item::before{width:44px!important;height:34px!important;border-radius:12px}
+  .sidebar .item[aria-current="page"]::before{background:var(--ink);box-shadow:0 4px 10px rgba(13,13,13,.22)}
+  .sidebar .item[aria-current="page"] .ic{color:#fff}
+  .sidebar .item .lbl-s{line-height:14px}
+}
