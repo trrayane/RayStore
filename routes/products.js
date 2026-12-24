@@ -132,11 +132,13 @@ router.put('/:k', authRequired, async (req, res) => {
     const prevName = exists.rows[0].name;
     const prevStock = Number(exists.rows[0].stock) || 0;
     const n = normSeries({ ...req.body, k });
-    await query(
-      `UPDATE series SET name=$1,short=$2,type=$3,lang=$4,genres=$5,price=$6,old=$7,stock=$8,vols=$9,style=$10,a=$11,b=$12,label=$13,feat=$14,img=$15,art=$16,author=$17,description=$18,active=$19,sort_order=$20 WHERE k=$21`,
+    /* Stock absent : on garde celui de la base (des ventes ont pu le changer). */
+    if (!req.body || req.body.stock == null || req.body.stock === '') n.stock = null;
+    const up = await query(
+      `UPDATE series SET name=$1,short=$2,type=$3,lang=$4,genres=$5,price=$6,old=$7,stock=COALESCE($8,stock),vols=$9,style=$10,a=$11,b=$12,label=$13,feat=$14,img=$15,art=$16,author=$17,description=$18,active=$19,sort_order=$20 WHERE k=$21 RETURNING stock`,
       [n.name, n.short, n.type, n.lang, safeStringify(n.genres), n.price, n.old, n.stock, safeStringify(n.vols), n.style, n.a, n.b, n.label, n.feat, n.img, n.art, n.author, n.desc, n.active, n.sort_order, k]
     );
-    if (prevStock !== n.stock) {
+    if (n.stock != null && up.rows.length && prevStock !== n.stock) {
       await logMovement(null, { k, name: n.name || prevName, delta: n.stock - prevStock, stock_after: n.stock, reason: 'Correction stock', ref: '' });
     }
     await checkStockAlert(k);

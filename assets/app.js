@@ -103,7 +103,7 @@ fr:{
   prod_total:'Total produits', place_order:'Passer la commande', ship_note:'* Les frais et le mode de livraison sont confirmés à l\u2019étape suivante.', unit_price:'Prix unitaire', remove:'Retirer', qty_less:'Diminuer la quantité', qty_more:'Augmenter la quantité',
   cart_empty:'Ton panier est vide', cart_empty_d:'Ajoute quelques volumes pour commencer.', browse_cat:'Voir le catalogue',
   cp_label:'Code promo', cp_apply:'Appliquer', cp_remove:'Retirer', cp_disc:'Réduction', cp_ok:'Code promo appliqué', cp_bad:'Code promo invalide', sh_look:'Le prix pour ta wilaya',
-  co_title:'Commande', co_back:'Retour au panier', co_fin:'Finaliser la commande', co_info:'Informations de livraison', co_order:'Votre commande', co_sub:'Sous-total', co_notes:'Notes (facultatif)', co_remember:'Se souvenir de mes informations pour la prochaine fois', co_captcha:'Vérifie le captcha pour continuer.', f_name:'Nom complet', f_phone:'Téléphone', f_wilaya:'Wilaya', f_com:'Commune', f_addr:'Adresse complète', f_notes_ph:'Ex : Appeler avant de livrer…', ship_method:'Type de livraison', ship_cost:'Livraison', total:'Total', confirm:'Confirmer la commande',
+  co_title:'Commande', co_back:'Retour au panier', co_fin:'Finaliser la commande', co_info:'Informations de livraison', co_order:'Votre commande', co_sub:'Sous-total', co_notes:'Notes (facultatif)', co_remember:'Se souvenir de mes informations pour la prochaine fois', co_captcha:'Vérifie le captcha pour continuer.', co_net:'Connexion interrompue : commande non confirmée. Appuie encore sur « Confirmer la commande », elle ne sera pas envoyée en double.', f_name:'Nom complet', f_phone:'Téléphone', f_wilaya:'Wilaya', f_com:'Commune', f_addr:'Adresse complète', f_notes_ph:'Ex : Appeler avant de livrer…', ship_method:'Type de livraison', ship_cost:'Livraison', total:'Total', confirm:'Confirmer la commande',
   err_name:'Entre ton nom complet.', err_phone:'Numéro invalide : 10 chiffres, il commence par 05, 06 ou 07.', err_wilaya:'Choisis ta wilaya.', err_com:'Indique ta commune.', err_addr:'Indique ton adresse complète.',
   ok_t:'Commande passée !', ok_d:'Merci ! Ta commande a bien été enregistrée. On t\u2019appelle très vite pour confirmer la livraison.', ok_btn:'OK', ok_home:'Retour à la boutique', choose_wilaya:'Choisis ta wilaya', choose_com:'Choisis ta commune',
   oos:'Épuisé', oos_msg:'Stock épuisé — commande impossible', stock_msg:'Stock disponible : {n}', stock_lbl:'Disponibilité', in_stock:'En stock ({n})',
@@ -142,7 +142,7 @@ ar:{
   prod_total:'مجموع المنتجات', place_order:'إتمام الطلب', ship_note:'* تكلفة التوصيل وطريقته تُؤكَّدان في الخطوة التالية.', unit_price:'سعر الوحدة', remove:'حذف', qty_less:'إنقاص الكمية', qty_more:'زيادة الكمية',
   cart_empty:'سلتك فارغة', cart_empty_d:'أضف بعض المجلدات لتبدأ.', browse_cat:'تصفّح الكتالوج',
   cp_label:'رمز التخفيض', cp_apply:'تطبيق', cp_remove:'إزالة', cp_disc:'التخفيض', cp_ok:'تم تطبيق رمز التخفيض', cp_bad:'رمز التخفيض غير صالح', sh_look:'سعر التوصيل إلى ولايتك',
-  co_title:'إتمام الطلب', co_back:'العودة إلى السلة', co_fin:'إتمام الطلب', co_info:'معلومات التوصيل', co_order:'طلبك', co_sub:'المجموع الفرعي', co_notes:'ملاحظات (اختياري)', co_remember:'تذكّر بمعلوماتي على هذا الجهاز', co_captcha:'أكّد أنك لست روبوتاً للمتابعة.', f_name:'الاسم الكامل', f_phone:'الهاتف', f_wilaya:'الولاية', f_com:'البلدية', f_addr:'العنوان الكامل', f_notes_ph:'مثال: اتصل بي قبل التسليم…', ship_method:'طريقة التوصيل', ship_cost:'التوصيل', total:'المجموع', confirm:'تأكيد الطلب',
+  co_title:'إتمام الطلب', co_back:'العودة إلى السلة', co_fin:'إتمام الطلب', co_info:'معلومات التوصيل', co_order:'طلبك', co_sub:'المجموع الفرعي', co_notes:'ملاحظات (اختياري)', co_remember:'تذكّر بمعلوماتي على هذا الجهاز', co_captcha:'أكّد أنك لست روبوتاً للمتابعة.', co_net:'انقطع الاتصال ولم يتم تأكيد الطلب. أعد إرسال الطلب، ولن يُسجَّل مرتين.', f_name:'الاسم الكامل', f_phone:'الهاتف', f_wilaya:'الولاية', f_com:'البلدية', f_addr:'العنوان الكامل', f_notes_ph:'مثال: اتصل بي قبل التسليم…', ship_method:'طريقة التوصيل', ship_cost:'التوصيل', total:'المجموع', confirm:'تأكيد الطلب',
   err_name:'أدخل اسمك الكامل.', err_phone:'رقم غير صحيح: 10 أرقام تبدأ بـ 05 أو 06 أو 07.', err_wilaya:'اختر ولايتك.', err_com:'أدخل بلديتك.', err_addr:'أدخل عنوانك الكامل.',
   ok_t:'تم تأكيد الطلب', ok_d:'شكراً! تم تسجيل طلبك بنجاح. سنتصل بك قريباً لتأكيد التوصيل.', ok_btn:'حسناً', ok_home:'العودة إلى المتجر', choose_wilaya:'اختر ولايتك', choose_com:'اختر بلديتك',
   oos:'نفذ المخزون', oos_msg:'الكمية نفدت — لا يمكن الطلب', stock_msg:'المخزون المتوفر : {n}', stock_lbl:'التوفر', in_stock:'متوفر ({n})',
@@ -220,7 +220,8 @@ function srvSeries(s){
     stock:(s.stock==null||s.stock==='')?99:Math.max(0,Math.floor(+s.stock||0)),vols:Array.isArray(s.vols)?s.vols:[],style:s.style||s.type,
     a:s.a,b:s.b,label:s.label||'',feat:!!s.feat,img:s.img||'',art:s.art||'',author:s.author||'',desc:s.desc||''};
 }
-function pushSeries(s){ return apiReq('/api/products/'+encodeURIComponent(s.k),{method:'PUT',auth:true,body:srvSeries(s),timeout:20000}); }
+/* Le stock n'est envoyé que si l'admin l'a changé : sinon une vente faite entre-temps serait écrasée. */
+function pushSeries(s,withStock){ const b=srvSeries(s); if(!withStock) delete b.stock; return apiReq('/api/products/'+encodeURIComponent(s.k),{method:'PUT',auth:true,body:b,timeout:20000}); }
 function pushNewSeries(s){ return apiReq('/api/products',{method:'POST',auth:true,body:srvSeries(s),timeout:20000}); }
 function pushDelSeries(k){ return apiReq('/api/products/'+encodeURIComponent(k),{method:'DELETE',auth:true}); }
 function pushAllProducts(){ return apiReq('/api/products/replace',{method:'PUT',auth:true,body:{series:SERIES.map(srvSeries)},timeout:60000}); }
@@ -484,13 +485,15 @@ function coverTitle(o){
   const raw=String(o.title==null?'':o.title);
   return o.explicit?raw:minText(raw,24);
 }
+const hexC=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#5b3b7a';
 function cover(o){
+  const ca=hexC(o.a), cb=hexC(o.b);
   if(o.img) return '<div class="cv cv-img"><img src="'+esc(cImg(o.img,o.w||600))+'" alt=""'+(o.pri?' fetchpriority="high" decoding="async"':' loading="lazy" decoding="async"')+'></div>';
-  if(isGood(o.style)){ const L2=Math.max(...String(o.title).split(/\s+/).map(w=>w.length)), f2=Math.max(9,Math.min(12,60/(0.5*L2))).toFixed(1); return '<div class="cv cv-good" style="--a:'+o.a+';--b:'+o.b+';--fs:'+f2+'cqw" aria-hidden="true"><span class="cv-i">'+(GI[o.style]||'')+'</span><span class="cv-t">'+esc(coverTitle(o))+'</span></div>'; }
+  if(isGood(o.style)){ const L2=Math.max(...String(o.title).split(/\s+/).map(w=>w.length)), f2=Math.max(9,Math.min(12,60/(0.5*L2))).toFixed(1); return '<div class="cv cv-good" style="--a:'+ca+';--b:'+cb+';--fs:'+f2+'cqw" aria-hidden="true"><span class="cv-i">'+(GI[o.style]||'')+'</span><span class="cv-t">'+esc(coverTitle(o))+'</span></div>'; }
   const L=Math.max(...String(o.title).split(/\s+/).map(w=>w.length));
   const fs=Math.max(9,Math.min(26,86/(0.44*L))).toFixed(1);
   const st=BOOKS.includes(o.style)?o.style:'manga';
-  return '<div class="cv cv-'+st+'" style="--a:'+o.a+';--b:'+o.b+';--fs:'+fs+'cqw" aria-hidden="true"><span class="cv-t">'+esc(coverTitle(o))+'</span>'+(o.vol!=null?'<span class="cv-v">'+o.vol+'</span>':'')+(o.author?'<span class="cv-x">'+esc(o.author)+'</span>':'')+'</div>';
+  return '<div class="cv cv-'+st+'" style="--a:'+ca+';--b:'+cb+';--fs:'+fs+'cqw" aria-hidden="true"><span class="cv-t">'+esc(coverTitle(o))+'</span>'+(o.vol!=null?'<span class="cv-v">'+esc(o.vol)+'</span>':'')+(o.author?'<span class="cv-x">'+esc(o.author)+'</span>':'')+'</div>';
 }
 const itemCover=(it,pri,w)=>cover({title:it.s.short||it.s.name,explicit:!!it.s.short,vol:isGood(it.s.type)?null:it.vol,style:it.s.style,a:it.s.a,b:it.s.b,author:it.s.author,img:it.s.img,pri:pri,w:w});
 const serCover=(k,v)=>itemCover(byId(k+'-'+v));
@@ -921,7 +924,7 @@ function viewCheckout(ok){
      +'<div class="trow"><span>'+t('ship_cost')+'</span><b id="ckShip">'+fmt(shipCost())+'</b></div>'
      +'<div class="trow big"><span>'+t('total')+'</span><b id="ckTot">'+fmt(ckTotal())+'</b></div>'
       +(TS_SITE?'<div class="co-ts" style="margin:14px 0 6px"><p style="font-size:13px;margin:0 0 8px">'+t('co_captcha')+'</p><div id="cf-ts" style="min-height:66px"></div><p class="err" id="cf-ts-err" hidden></p></div>':'')
-      +'<button class="btn block" type="submit" form="order">'+t('confirm')+'</button>'
+      +'<button class="btn block" type="submit" form="order">'+t('confirm')+'</button><p class="err" id="e-net" role="alert" hidden></p>'
    +'</aside>'
    +'</div></section>';
 }
@@ -957,6 +960,13 @@ function tsToken(){ const el=document.querySelector('input[name="cf-turnstile-re
 function resetTurnstile(){ if(tsWidget!=null&&window.turnstile){ try{ window.turnstile.reset(tsWidget); }catch(e){} } }
 function tsError(msg){ const e=$('#cf-ts-err'); if(e){ e.textContent=msg; e.hidden=false; } toast(msg); }
 let ordBusy=false;
+/* Même commande renvoyée après une coupure : même référence, le serveur ne l'enregistre qu'une fois. */
+function orderRef(sig){
+  try{ const p=JSON.parse(sessionStorage.getItem('rs_try')||'null'); if(p&&p.sig===sig) return p.ref; }catch(x){}
+  const ref='CMD-'+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,4).toUpperCase();
+  try{ sessionStorage.setItem('rs_try',JSON.stringify({sig,ref})); }catch(x){}
+  return ref;
+}
 async function submitOrder(){
   if(ordBusy) return;
   const name=$('#f-name').value.trim(), phone=$('#f-phone').value.replace(/[\s.\-()]/g,'').replace(/^(\+213|00213)/,'0'), wil=$('#f-wil').value, com=$('#f-com').value.trim(), addr=$('#f-addr').value.trim(), notes=$('#f-notes').value.trim();
@@ -971,15 +981,16 @@ async function submitOrder(){
   if(TS_SITE&&!tsTok){ tsError(t('co_captcha')); resetTurnstile(); return; }
   try{ if($('#f-rem')&&$('#f-rem').checked) localStorage.setItem('rs_checkout_form',JSON.stringify({name:form.name,phone:form.phone,wil:wilaya,com:com,addr:form.addr})); else localStorage.removeItem('rs_checkout_form'); }catch(x){}
 
-  const ref='CMD-'+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,4).toUpperCase();
+  const ref=orderRef(JSON.stringify([name,phone,wil,com,addr,notes,shipM,coupon&&coupon.code,cart]));
   const lines=Object.keys(cart).map(id=>{ const it=byId(id); return {id,k:it.s.k,title:itemTitle(it),qty:cart[id],price:it.price,img:it.s.img||'',style:it.s.style,a:it.s.a,b:it.s.b,vol:it.vol,short:it.s.short||it.s.name,author:it.s.author||''}; });
   const sub=cartSum(), sc=shipCost(), disc=cpDisc(), tot=sub-disc+sc;
   const order={id:ref,date:new Date().toISOString(),name,phone,wil:wilName(wil),com,addr,notes,ship:shipM,shipCost:sc,sub,disc,promo:coupon?coupon.code:'',total:tot,status:'new',lines};
   ordBusy=true;
   const sb=document.querySelector('button[form="order"]'); if(sb) sb.disabled=true;
+  const en=$('#e-net'); if(en) en.hidden=true;
   let srv=null;
   try{
-    srv=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref,name,phone,wilaya:order.wil,com,addr,notes,shipMethod:shipM,lines,coupon:coupon?coupon.code:undefined,turnstileToken:tsTok}});
+    srv=await apiReq('/api/orders',{method:'POST',timeout:25000,body:{ref,name,phone,wilaya:order.wil,com,addr,notes,shipMethod:shipM,lines,coupon:coupon?coupon.code:undefined,turnstileToken:tsTok}});
   }catch(x){
     if(x&&x.status===409){
       ordBusy=false; if(sb) sb.disabled=false;
@@ -999,19 +1010,24 @@ async function submitOrder(){
     }
     srv=null;
   }
-  if(srv&&srv.id){
-    order._srvId=srv.id;
-    if(srv.subTotal!=null) order.sub=Number(srv.subTotal);
-    if(srv.shipCost!=null) order.shipCost=Number(srv.shipCost);
-    if(srv.discount!=null) order.disc=Number(srv.discount);
-    if(srv.total!=null) order.total=Number(srv.total);
-    if(srv.wa_url) order.wa_url=srv.wa_url;
-  } else order._pending=true;
+  if(!srv||!srv.id){
+    /* Pas de réponse : on garde le panier et le formulaire, le client renvoie lui-même. */
+    ordBusy=false; if(sb) sb.disabled=false;
+    resetTurnstile();
+    if(en){ en.textContent=t('co_net'); en.hidden=false; }
+    return;
+  }
+  try{ sessionStorage.removeItem('rs_try'); }catch(x){}
+  order._srvId=srv.id;
+  if(srv.subTotal!=null) order.sub=Number(srv.subTotal);
+  if(srv.shipCost!=null) order.shipCost=Number(srv.shipCost);
+  if(srv.discount!=null) order.disc=Number(srv.discount);
+  if(srv.total!=null) order.total=Number(srv.total);
+  if(srv.wa_url) order.wa_url=srv.wa_url;
   orders.unshift(order); saveOrders();
   cart={}; coupon=null; form.notes=''; save(); updateHdr(); ordBusy=false;
   refreshStock(false);
   $('#app').innerHTML=viewCheckout(true); window.scrollTo(0,0);
-  if(!srv) toast('Commande enregistrée — serveur injoignable, envoi en attente');
 }
 function ckRefresh(){
   const d=cpDisc(), r=$('#ckDiscRow');
@@ -1032,27 +1048,6 @@ async function applyCoupon(){
 }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-cp]')){ e.preventDefault(); applyCoupon(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='f-cp'){ e.preventDefault(); applyCoupon(); } });
-async function pushPendingOrders(){
-  const pend=orders.filter(o=>o._pending&&!o._srvId);
-  if(!pend.length) return;
-  for(const o of pend){
-    try{
-      const r=await apiReq('/api/orders',{method:'POST',timeout:10000,body:{ref:o.id,name:o.name,phone:o.phone,wilaya:o.wil,com:o.com||'',addr:o.addr||'',notes:o.notes||'',shipMethod:o.ship,lines:o.lines}});
-      if(r&&r.id){
-        o._srvId=r.id; o._pending=false;
-        if(r.subTotal!=null) o.sub=Number(r.subTotal);
-        if(r.shipCost!=null) o.shipCost=Number(r.shipCost);
-        if(r.total!=null) o.total=Number(r.total);
-        if(r.wa_url) o.wa_url=r.wa_url;
-      }
-    }catch(x){
-      if(x&&x.status===409){ o._pending=false; break; }
-      break;
-    }
-  }
-  saveOrders();
-}
-
 function viewNotFound(){
   return '<section class="page pad w-lg"><div class="empty"><span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span><h2>Page introuvable</h2><p>La page demandée n\u2019existe pas ou n\u2019est plus disponible.</p><a class="btn" href="#/">Retour à l\u2019accueil</a></div></section>';
 }
@@ -1675,7 +1670,8 @@ function saveSeries(fm){
   $('#sf-err').hidden=true;
   const key=fm.dataset.k;
   const data={name,desc:g('desc'),short:g('short'),author:g('author'),type,lang:gd?'':g('lang'),label:gd?'':g('label'),genres:gd?[]:genres,price,old,stock,vols,style:g('style')||type,a:g('ca'),b:g('cb'),feat:!!fm.elements.namedItem('feat').checked,img:g('img'),art:gd?'':g('art')};
-  if(key){ const s=SERIES.find(x=>x.k===key); if(s) Object.assign(s,data); }
+  const stIn=fm.elements.namedItem('stock'), stockEdited=stIn.value!==stIn.defaultValue;
+  if(key){ if(!stockEdited) delete data.stock; const s=SERIES.find(x=>x.k===key); if(s) Object.assign(s,data); }
   else{
     let k; do{ k=(name.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'s')+Math.random().toString(36).slice(2,5); }while(SERIES.some(x=>x.k===k));
     SERIES.unshift(Object.assign({k},data));
@@ -1683,7 +1679,7 @@ function saveSeries(fm){
   SERIES.forEach(normSeries);
   const target=key?SERIES.find(x=>x.k===key):SERIES[0];
   if(persist()){ rebuild(); toast(key?'Produit modifié':'Produit ajouté'); go('/admin/products'); }
-  if(target) (key?pushSeries(target):pushNewSeries(target)).catch(syncFail);
+  if(target) (key?pushSeries(target,stockEdited):pushNewSeries(target)).catch(syncFail);
 }
 
 function couponsBlock(){
@@ -2428,8 +2424,7 @@ applyLang();
 sync();
 refreshAll();
 document.addEventListener('click',e=>{ if(e.target.closest('[data-retry]')){ e.preventDefault(); refreshAll(); } });
-pushPendingOrders().catch(()=>{});
-window.addEventListener('online',()=>{ pushPendingOrders().catch(()=>{}); refreshAll(); });
+window.addEventListener('online',()=>{ refreshAll(); });
 })();
 
 /* ===== Menu burger ===== */

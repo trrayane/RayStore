@@ -65,6 +65,16 @@ function aggLines(lines) {
   return need;
 }
 
+/* Titre d'un article d'après la base (même règle que itemTitle dans app.js), jamais celui du client. */
+const BOOKS = ['manga', 'manhwa', 'novel'];
+const LANGFR = { fr: 'Français', en: 'Anglais', ar: 'Arabe' };
+function lineTitle(s, vol) {
+  const name = String(s.name || '');
+  if (!BOOKS.includes(s.type) || /tome/i.test(name)) return name;
+  return name + (s.type === 'manga' && LANGFR[s.lang] ? ' ' + LANGFR[s.lang] : '') + (vol ? ' \u2014 ' + (s.label === 'book' ? 'Livre' : 'Tome') + ' ' + vol : '');
+}
+const hexColor = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '');
+
 function buildWaUrl({ ref, storeWhatsapp, name, phone, wilaya, addr, shipMethod, shipCost, subTotal, total, lines }) {
   const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + '\u00a0DA';
   const lineStr = lines.map((l) => `• ${l.title} ×${l.qty} = ${fmt(l.price * l.qty)}`).join('\n');
@@ -264,17 +274,18 @@ router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), 
       }
       return res.status(403).json({ error: 'Vérification anti-robot échouée. Recharge la page et réessaie.' });
     }
+    if (lines.some((l) => !serKey(l))) return res.status(400).json({ error: 'Article invalide' });
     const cleanLines = lines.map((l) => ({
-      id: l.id,
+      id: String((l && l.id) || '').slice(0, 140),
       k: serKey(l),
-      title: String(l.title || ''),
-      qty: Math.max(1, Math.min(999, Number(l.qty) || 1)),
+      title: '',
+      qty: Math.max(1, Math.min(999, Math.floor(Number(l && l.qty)) || 1)),
       price: 0,
       img: cleanOrderImg(l.img),
       style: String(l.style || ''),
-      a: String(l.a || ''),
-      b: String(l.b || ''),
-      vol: l.vol == null ? '' : l.vol,
+      a: hexColor(l.a),
+      b: hexColor(l.b),
+      vol: Number(l.vol) > 0 ? Number(l.vol) : '',
       short: String(l.short || ''),
       author: String(l.author || '')
     }));
@@ -298,17 +309,17 @@ router.post('/', rateLimit({ windowMs: 10 * 60 * 1000, max: 5, scale: 'cmd' }), 
       }
       need = aggLines(cleanLines);
       const bad = [];
-      const priceByKey = new Map();
+      const byKey = new Map();
       for (const [k, q] of need) {
-        const r = await client.query('SELECT price, stock FROM series WHERE k=$1 FOR UPDATE', [k]);
+        const r = await client.query('SELECT name, type, lang, label, price, stock FROM series WHERE k=$1 AND active=TRUE FOR UPDATE', [k]);
         if (!r.rows.length || (Number(r.rows[0].stock) || 0) < q) { bad.push(k); continue; }
-        priceByKey.set(k, Math.max(0, Number(r.rows[0].price) || 0));
+        byKey.set(k, r.rows[0]);
       }
       if (bad.length) {
         await client.query('ROLLBACK');
         return res.status(409).json({ error: 'Stock insuffisant ou produit indisponible', items: bad });
       }
-      finalLines = cleanLines.map((l) => Object.assign({}, l, { price: priceByKey.get(l.k) || 0 }));
+      finalLines = cleanLines.map((l) => Object.assign({}, l, { title: lineTitle(byKey.get(l.k), l.vol), price: Math.max(0, Number(byKey.get(l.k).price) || 0) }));
       st = finalLines.reduce((a, l) => a + l.price * l.qty, 0);
       if (body.coupon) {
         const cp = await rules.findCoupon(body.coupon);
@@ -488,8 +499,9 @@ router.delete('/:id', authRequired, async (req, res) => {
   let touched = [];
   try {
     await client.query('BEGIN');
-    const r = await client.query('SELECT lines, stock_done FROM orders WHERE id=$1 FOR UPDATE', [id]);
-    if (r.rows.length && r.rows[0].stock_done === true) {
+    const r = await client.query('SELECT lines, status, stock_done FROM orders WHERE id=$1 FOR UPDATE', [id]);
+    /* Commande livrée : les articles sont vendus, ils ne reviennent pas en stock. */
+    if (r.rows.length && r.rows[0].stock_done === true && r.rows[0].status !== 'delivered') {
       for (const [k, q] of aggLines(safeParse(r.rows[0].lines, []))) {
         const up = await client.query('UPDATE series SET stock=stock+$1 WHERE k=$2 RETURNING stock, name', [q, k]);
         if (up.rows[0]) {
@@ -513,9 +525,11 @@ router.delete('/:id', authRequired, async (req, res) => {
 /* Statut du transporteur → statut de la commande. N'avance que : jamais de retour en arrière,
    et une commande annulée, livrée ou retournée n'est plus touchée. */
 const plain = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* « Non livré », « Pas encore livré » : surtout pas une livraison. */
+const NEGATED = /(^|[^a-z])(non|pas|not)([^a-z]|$)|undelivered/;
 function trackingToStatus(label) {
   const v = plain(label);
-  if (!v) return '';
+  if (!v || NEGATED.test(v)) return '';
   if (/retour en cours|return_in_transit|returning/.test(v)) return 'shipped';
   if (/retourn|retour recu|returned/.test(v)) return 'returned';
   if (/en cours de livraison|tentative|failed|attempt/.test(v)) return 'shipped';
@@ -536,7 +550,8 @@ function eventKind(label) {
   const v = plain(label).replace(/[_\s-]+/g, ' ');
   if (/retour en cours|return in transit|returning/.test(v)) return 'returning';
   if (/retourn|retour recu|returned/.test(v)) return 'returned';
-  if (/tentative|echou|failed|attempt|reporte|injoignable/.test(v)) return 'failed';
+  if (/tentative|echou|failed|attempt|reporte|injoignable|non livre|not delivered|undelivered/.test(v)) return 'failed';
+  if (NEGATED.test(v)) return 'info';
   if (/en cours de livraison|sorti en livraison|out for delivery|livreur|en livraison/.test(v)) return 'out';
   if (/\blivree?\b|delivered/.test(v)) return 'delivered';
   if (/annul|cancel|perdu|lost|incident|exception/.test(v)) return 'problem';

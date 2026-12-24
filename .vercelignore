@@ -8,5 +8,6 @@ uploads/
 .vercel/
 .agents/
 docs/
+test/
 README.md
 skills-lock.json
