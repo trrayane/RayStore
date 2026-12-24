@@ -2045,11 +2045,20 @@ html[dir="rtl"] .pd-back svg{transform:none}
 .wil-l .g{width:64px;margin-left:10px;background:linear-gradient(90deg,#b6d5f8,#0e3d7e)}
 .wil-l.ret .g{background:linear-gradient(90deg,#fbcdb0,#8a2f0a)}
 .wil-l small{margin-left:auto}
-.cost-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:14px}
-.cost-r{display:grid;grid-template-columns:40px minmax(0,1fr) 124px;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px}
-.cost-r.fee{grid-template-columns:minmax(0,1fr) 124px;background:var(--hi);margin-bottom:16px}
+.cost-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:10px;align-items:start}
+.cost-c{border:1px solid var(--line);border-radius:14px}
+.cost-c.fee{background:var(--hi)}
+.cost-c:has(.cost-in:not([hidden])){grid-column:1/-1}
+.cost-r{display:grid;grid-template-columns:minmax(0,1fr) 118px 36px;gap:10px;align-items:center;min-height:72px;padding:10px 10px 10px 14px}
+.cost-r .hc-tx small{display:block}
+.cost-o{width:36px;height:44px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.cost-o svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .25s}
+.cost-o[aria-expanded="true"] svg{transform:rotate(180deg)}
+.cost-in{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 18px;padding:0 0 8px;border-top:1px solid var(--line)}
+.cost-in[hidden]{display:none}
+.cost-r.in{grid-template-columns:40px minmax(0,1fr) 118px}
 .cost-r .th{width:40px}
-.cost-r .hc-tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cost-r.in b{font-size:14px;overflow-wrap:anywhere}
 .cost-i{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .cost-i input{width:100%;height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;text-align:right;-moz-appearance:textfield}
 .cost-i input::-webkit-inner-spin-button{display:none}

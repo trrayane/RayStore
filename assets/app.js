@@ -1472,9 +1472,9 @@ function admClients(){
 /* ---- Bénéfices et carte des wilayas ---- */
 let REP=null, WMAP=null;
 const costOf=k=>PRIV&&PRIV.costs&&PRIV.costs[k]!=null?PRIV.costs[k]:null;
-function costSave(k,v){
-  const c=v===''?null:Math.max(0,Math.round(+v||0));
-  return apiReq('/api/settings/private',{method:'PUT',auth:true,body:{costs:{[k]:c}}}).then(()=>{ if(PRIV&&PRIV.costs) PRIV.costs[k]=c; });
+function costSave(keys,v){
+  const c=v===''?null:Math.max(0,Math.round(+v||0)), costs={}; [].concat(keys).forEach(k=>{ costs[k]=c; });
+  return apiReq('/api/settings/private',{method:'PUT',auth:true,body:{costs}}).then(()=>{ if(PRIV&&PRIV.costs) Object.assign(PRIV.costs,costs); });
 }
 const marginTxt=s=>{ const c=costOf(s.k); return 'Vendu '+fmtA(s.price)+(c==null?'':' \u00b7 '+(s.price<c?'perte ':'marge ')+fmtA(Math.abs(s.price-c))); };
 const mName=m=>{ const x=new Date(m+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}); return x[0].toUpperCase()+x.slice(1); };
@@ -1524,18 +1524,41 @@ function wilBlock(rt){
    +(WMAP?'<svg class="wmap'+(ret?' ret':'')+'" viewBox="'+WMAP[zone]+'" role="img" aria-label="Carte des '+(ret?'retours':'ventes')+' par wilaya, détail dans le tableau">'
       +Object.keys(WMAP.p).sort((a,b)=>(+a===sel)-(+b===sel)).map(w=>'<path data-a="wsel" data-w="'+w+'"'+(+w===sel?' class="on"':'')+' style="fill:'+fill(w)+'" d="'+WMAP.p[w]+'"><title>'+esc(say(w))+'</title></path>').join('')+'</svg>':'<p class="a-empty">Chargement de la carte…</p>')
    +'<p class="wil-i" aria-live="polite">'+(sel?esc(say(sel)):'Touche une wilaya pour voir ses chiffres.')+'</p>'
-   +'<p class="wil-l'+(ret?' ret':'')+'"><i class="z"></i>0'+(mx?'<i class="g"></i>'+(mx>1?'1 à '+mx:'1')+' '+(ret?'retour':'livrée')+(mx>1?'s':''):'')+'<small>\u00a9 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></small></p></div>'
+   +'<p class="wil-l'+(ret?' ret':'')+'"><i class="z"></i>0'+(mx?'<i class="g"></i>'+(mx>1?'1 à '+mx:'1')+' '+(ret?'retour':'livrée')+(mx>1?'s':''):'')+'</p></div>'
    +'<div class="ap"><h2>'+(ret?'Où tu as le plus de retours':'Où tu vends le plus')+'</h2>'+(rows.length?rt(['Wilaya','Livrées','Retours','Taux'],rows.map(x=>'<tr><td title="'+esc(nm(x.w))+'">'+esc(nm(x.w))+'</td><td>'+x.delivered+'</td><td>'+x.returned+'</td><td>'+rate(x)+'</td></tr>')):'<p class="a-empty">Aucune commande livrée ou retournée sur cette période.</p>')+'</div></div>';
 }
+/* Une case par groupe (même type, même prix de vente) : 70 produits = une dizaine de cases. */
+function costGroups(){
+  const g={}; SERIES.forEach(s=>{ const k=s.type+'-'+s.price; (g[k]=g[k]||{k,type:s.type,price:s.price,l:[]}).l.push(s); });
+  return Object.values(g).sort((a,b)=>b.l.length-a.l.length||b.price-a.price);
+}
+/* Prix le plus fréquent du groupe : changer la case ne touche pas les produits réglés à part. */
+function costMain(g){
+  const n={}; g.l.forEach(s=>{ const c=costOf(s.k); if(c!=null) n[c]=(n[c]||0)+1; });
+  const b=Object.keys(n).sort((x,y)=>n[y]-n[x])[0]; return b===undefined?null:+b;
+}
+function costTxt(g){
+  const c=costMain(g), miss=g.l.filter(s=>costOf(s.k)==null).length, diff=g.l.filter(s=>costOf(s.k)!=null&&costOf(s.k)!==c).length;
+  return plur(g.l.length,'produit')+(c==null?' \u00b7 à remplir':' \u00b7 '+(g.price<c?'perte ':'marge ')+fmtA(Math.abs(g.price-c))+(miss?' \u00b7 '+miss+' à remplir':'')+(diff?' \u00b7 '+diff+' à part':''));
+}
+/* Met à jour les cases sans tout redessiner : on garde la case en cours de saisie. */
+function costSync(){
+  const put=(el,v,txt)=>{ if(el!==document.activeElement) el.value=v==null?'':v; el.closest('.cost-r').querySelector('small').textContent=txt; };
+  $$('[data-a-cost]').forEach(el=>{ const x=SERIES.find(y=>y.k===el.dataset.aCost); if(x) put(el,costOf(x.k),marginTxt(x)); });
+  const gs=costGroups(); $$('[data-a-costg]').forEach(el=>{ const g=gs.find(y=>y.k===el.dataset.aCostg); if(g) put(el,costMain(g),costTxt(g)); });
+}
 function costBlock(){
-  if(PRIV===null) return '<div class="ap"><h2>Prix d\u2019achat</h2><p class="a-empty">Chargement…</p></div>';
-  if(PRIV.err) return '<div class="ap"><h2>Prix d\u2019achat</h2><p class="a-empty">Indisponible (serveur injoignable). Recharge la page.</p></div>';
-  const miss=SERIES.filter(s=>costOf(s.k)==null), f=AD.costf||(miss.length?'miss':'all');
-  const l=(f==='miss'?miss:SERIES).slice().sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
-  return '<div class="ap"><h2>Prix d\u2019achat</h2><p class="a-sub" style="margin:0 0 14px">Visibles par toi seul, enregistrés dès que tu quittes la case. Pour un livre, c\u2019est le prix d\u2019un volume.</p>'
-   +'<div class="cost-r fee"><div class="hc-tx"><b>Frais d\u2019un colis retourné</b><small>Ce que le transporteur te facture</small></div><label class="cost-i"><input id="rfee" type="number" min="0" step="50" inputmode="numeric" value="'+(PRIV.return_fee==null?'':PRIV.return_fee)+'" placeholder="0" aria-label="Frais d\u2019un colis retourné en DA"><span>DA</span></label></div>'
-   +'<div class="tabs" role="group" aria-label="Filtrer les prix d\u2019achat">'+[['miss','À remplir',miss.length],['all','Tous',SERIES.length]].map(x=>'<button class="chip" type="button" data-a="cost-f" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+' <span class="mono">'+x[2]+'</span></button>').join('')+'</div>'
-   +(l.length?'<div class="cost-g">'+l.map(s=>'<div class="cost-r">'+serThumb(s)+'<div class="hc-tx"><b>'+esc(s.name)+'</b><small id="cm-'+esc(s.k)+'">'+marginTxt(s)+'</small></div><label class="cost-i"><input data-a-cost="'+esc(s.k)+'" type="number" min="0" step="50" inputmode="numeric" value="'+(costOf(s.k)==null?'':costOf(s.k))+'" placeholder="\u2014" aria-label="Prix d\u2019achat de '+esc(s.name)+' en DA"><span>DA</span></label></div>').join('')+'</div>':'<p class="a-empty">Tous les prix d\u2019achat sont remplis.</p>')+'</div>';
+  const top='<div class="ap"><h2>Prix d\u2019achat</h2>';
+  if(PRIV===null) return top+'<p class="a-empty">Chargement…</p></div>';
+  if(PRIV.err) return top+'<p class="a-empty">Indisponible (serveur injoignable). Recharge la page.</p></div>';
+  const box=(at,v,ph,lab)=>'<label class="cost-i"><input '+at+' type="number" min="0" step="50" inputmode="numeric" value="'+(v==null?'':v)+'" placeholder="'+ph+'" aria-label="'+lab+' en DA"><span>DA</span></label>';
+  const one=s=>'<div class="cost-r in">'+serThumb(s)+'<div class="hc-tx"><b>'+esc(s.name)+'</b><small>'+marginTxt(s)+'</small></div>'+box('data-a-cost="'+esc(s.k)+'"',costOf(s.k),'\u2014','Prix d\u2019achat de '+esc(s.name))+'</div>';
+  return top+'<p class="a-sub" style="margin:0 0 14px">Une case par groupe de produits au même prix de vente. Ouvre un groupe si un produit t\u2019a coûté un prix différent.</p><div class="cost-g">'
+   +'<div class="cost-c fee"><div class="cost-r"><div class="hc-tx"><b>Colis retourné</b><small>Frais du transporteur</small></div>'+box('id="rfee"',PRIV.return_fee,'0','Frais d\u2019un colis retourné')+'<span></span></div></div>'
+   +costGroups().map(g=>{ const n=esc(I18N.fr['ty_'+g.type]||g.type)+' à '+fmtA(g.price);
+     return '<div class="cost-c"><div class="cost-r"><div class="hc-tx"><b>'+n+'</b><small>'+costTxt(g)+'</small></div>'+box('data-a-costg="'+g.k+'"',costMain(g),'\u2014','Prix d\u2019achat : '+n)
+      +'<button class="cost-o" type="button" data-a="cost-o" aria-expanded="false" aria-label="Voir les produits : '+n+'"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>'
+      +'<div class="cost-in" hidden>'+g.l.slice().sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true})).map(one).join('')+'</div></div>'; }).join('')+'</div></div>';
 }
 function parcelBlock(o){
   if(!o._srvId) return '';
@@ -2022,7 +2045,7 @@ document.addEventListener('click',e=>{
   }
   if(a==='clear-img'){ setImg(b.dataset.fld,''); return; }
   if(a==='wsel'){ AD.wsel=+b.dataset.w; repPaint(); return; }
-  if(a==='cost-f'){ AD.costf=b.dataset.v; render(); return; }
+  if(a==='cost-o'){ const c=b.closest('.cost-c'), i=c.querySelector('.cost-in'); i.hidden=!i.hidden; b.setAttribute('aria-expanded',!i.hidden); return; }
   if(a==='cf'){ AD.cf=b.dataset.v; render(); return; }
   if(a==='bl-add'){ const p=b.dataset.p; amConfirm('Bloquer ce numéro ?','Les prochaines commandes passées avec le '+p+' seront refusées sur le site.','Bloquer',()=>privSet('blacklist',PRIV.blacklist.concat([{phone:p,reason:'Bloqué depuis l\u2019admin',at:new Date().toISOString()}]),'Numéro bloqué')); return; }
   if(a==='bl-del'){ const k2=pkey(b.dataset.p); privSet('blacklist',PRIV.blacklist.filter(x=>pkey(x.phone)!==k2),'Numéro débloqué'); return; }
@@ -2166,7 +2189,11 @@ document.addEventListener('change',e=>{
   if(el.id==='wm'||el.id==='wz'){ AD[el.id]=el.value; repPaint(); return; }
   if(el.id==='rm'){ AD.rm=el.value; repLoad(); return; }
   if(el.id==='rfee'){ const v=el.value; apiReq('/api/settings/private',{method:'PUT',auth:true,body:{return_fee:v}}).then(()=>{ PRIV.return_fee=v===''?null:+v; toast('Frais de retour enregistrés'); repLoad(); }).catch(syncFail); return; }
-  if(el.dataset.aCost){ costSave(el.dataset.aCost,el.value).then(()=>{ const m=$('#cm-'+CSS.escape(el.dataset.aCost)), s=SERIES.find(x=>x.k===el.dataset.aCost); if(m&&s) m.textContent=marginTxt(s); toast('Prix d\u2019achat enregistré'); repLoad(); }).catch(syncFail); return; }
+  if(el.dataset.aCost||el.dataset.aCostg){
+    const g=el.dataset.aCostg&&costGroups().find(x=>x.k===el.dataset.aCostg), c=g&&costMain(g);
+    const keys=g?g.l.filter(s=>costOf(s.k)==null||costOf(s.k)===c).map(s=>s.k):[el.dataset.aCost];
+    costSave(keys,el.value).then(()=>{ costSync(); toast(keys.length>1?'Prix d\u2019achat enregistré pour '+keys.length+' produits':'Prix d\u2019achat enregistré'); repLoad(); }).catch(syncFail); return;
+  }
   if(el.id==='atype'){ AD.type=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.id==='astock'){ AD.stock=el.value; $('#atb').innerHTML=prodRows(); return; }
   if(el.dataset.aFile){
