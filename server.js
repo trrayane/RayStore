@@ -117,8 +117,6 @@ app.get('/sw.js', (req, res) => {
 
 const PUBLIC = process.env.PUBLIC_URL || 'https://raystore.space';
 const OG_IMG = PUBLIC + '/p/og-banner.png?v=4';
-const LANGFR = { fr: 'Français', en: 'Anglais', ar: 'Arabe' };
-const BOOKS = ['manga', 'manhwa', 'novel'];
 const DEFAULT_SEO = {
   title: 'raystore — Manga, goodies et plus',
   desc: 'Mangas, manhwas, novels et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.',
@@ -215,15 +213,12 @@ async function buildSeo(req) {
     const k = dash > 0 ? id.slice(0, dash) : id;
     const vol = dash > 0 ? parseInt(id.slice(dash + 1), 10) : 0;
     const r = await query(
-      'SELECT k,name,type,lang,author,description,img,stock,price,used FROM series WHERE k=$1 AND active=TRUE',
+      'SELECT k,name,type,lang,author,description,img,stock,price,used,label FROM series WHERE k=$1 AND active=TRUE',
       [k]
     );
     if (r.rows.length) {
       const s = r.rows[0];
-      const isBook = BOOKS.indexOf(s.type) >= 0;
-      const base = (isBook
-        ? s.name + (s.type === 'manga' && LANGFR[s.lang] ? ' ' + LANGFR[s.lang] : '') + (vol ? ' — Tome ' + vol : '')
-        : s.name) + (s.used ? ' (Occasion)' : '');
+      const base = ordersRoutes.lineTitle(s, vol); // même titre que dans les commandes
       const st = Math.max(0, Number(s.stock) || 0);
       const price = (Number(s.price) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
       const syn = String(s.description || '').replace(/\s+/g, ' ').trim();

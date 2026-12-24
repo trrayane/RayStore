@@ -642,3 +642,4 @@ module.exports = router;
 module.exports.syncTracking = syncTracking;
 module.exports.trackingToStatus = trackingToStatus;
 module.exports.eventKind = eventKind;
+module.exports.lineTitle = lineTitle;
