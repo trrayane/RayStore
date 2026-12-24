@@ -116,7 +116,7 @@ app.get('/sw.js', (req, res) => {
 });
 
 const PUBLIC = process.env.PUBLIC_URL || 'https://raystore.space';
-const OG_IMG = PUBLIC + '/p/og-banner.png?v=4';
+const OG_IMG = PUBLIC + '/p/og-banner.png?v=6';
 const DEFAULT_SEO = {
   title: 'raystore — Manga, figurines et goodies en Algérie',
   desc: 'raystore, la boutique en ligne de mangas, manhwas, novels, figurines et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.',

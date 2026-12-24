@@ -2295,7 +2295,7 @@ function isKnownRoute(p){
 function applySeo(){
   if(document.body.classList.contains('adm')) return;
   const defD='raystore, la boutique en ligne de mangas, manhwas, novels, figurines et goodies en Algérie. Paiement à la livraison dans les 69 wilayas.';
-  const OG_DEF='https://raystore.space/p/og-banner.png?v=5';
+  const OG_DEF='https://raystore.space/p/og-banner.png?v=6';
   let ti=t('title'), de=defD, img=OG_DEF, url=location.origin+location.pathname+location.search;
   const p=route.path;
   if(p.indexOf('/p/')===0){
