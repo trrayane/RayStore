@@ -25,11 +25,11 @@ test('un article : un seul message avec photo, texte échappé et boutons', asyn
   const m = sent[0];
   assert.equal(m.method, 'sendPhoto');
   assert.match(m.photo, /f_jpg/);
-  const rows = m.caption.match(/<pre>([\s\S]*)<\/pre>/)[1].replace(/&[a-z]+;/g, '_').split('\n');
-  assert.ok(rows.every((r) => r.length <= 28), rows.join('\n'));
-  assert.match(m.caption, /TOTAL {15,}3 000 DA/);
-  assert.match(m.caption, /One Piece &lt;T1&gt;/);
-  assert.match(m.caption, /Yacine &amp; co<\/b>\n\+213550123456\nEl Harrach, 16 Alger/);
+  assert.equal(m.caption.replace(/[\u202f\u00a0]/g, ' '), [
+    '<b>Nouvelle commande, 3 000 DA</b>', 'Alger, livraison à domicile', '',
+    '<b>Yacine &amp; co</b>', '+213550123456', '<code>Rue 12, El Harrach, 16 Alger</code>', '',
+    '<b>2 articles</b>', '2 × One Piece &lt;T1&gt;, 2 400 DA', 'Livraison, 600 DA', '', '#RS1'
+  ].join('\n'));
   assert.match(m.reply_markup.inline_keyboard[0][0].url, /^https:\/\/wa\.me\/213550123456\?text=/);
   assert.equal(m.reply_markup.inline_keyboard[1][0].url, 'https://exemple.test/admin/orders');
 });
@@ -55,9 +55,16 @@ test('très longue commande : morceaux valides, boutons sur le dernier', async (
   assert.ok(sent.length > 1);
   sent.forEach((s, i) => {
     assert.ok(s.text.length <= 4096);
-    assert.equal(s.text.split('<pre>').length, s.text.split('</pre>').length);
+    for (const b of ['b', 'i', 'code']) assert.equal(s.text.split(`<${b}>`).length, s.text.split(`</${b}>`).length);
     assert.equal(!!s.reply_markup, i === sent.length - 1);
   });
+});
+
+test('code promo, point relais et note sur plusieurs lignes', async () => {
+  await notifyNewOrder(order({ discount: 200, promo: 'RAY', shipMethod: 'desk', addr: '', notes: 'Appeler <avant>\nMerci' }));
+  const c = sent[0].caption.replace(/[\u202f\u00a0]/g, ' ');
+  assert.match(c, /Alger, point relais[\s\S]*<code>El Harrach, 16 Alger<\/code>[\s\S]*Code RAY, -200 DA/);
+  assert.match(c, /<b>Note du client<\/b>\n<i>Appeler &lt;avant&gt;<\/i>\n<i>Merci<\/i>/);
 });
 
 test('numéro illisible : pas de bouton WhatsApp, message envoyé', async () => {

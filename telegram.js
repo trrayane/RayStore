@@ -21,50 +21,32 @@ async function call(method, payload) {
   return data.result;
 }
 
-function fmtDate(d) {
-  return (d ? new Date(d) : new Date()).toLocaleString('fr-FR', { timeZone: 'Africa/Algiers', dateStyle: 'short', timeStyle: 'short' });
-}
-
 /* 0550123456 -> +213550123456 : Telegram rend ce format cliquable pour appeler. */
 function intlPhone(p) {
   const d = String(p || '').replace(/\D/g, '').replace(/^(00)?213/, '').replace(/^0/, '');
   return /^\d{8,9}$/.test(d) ? '213' + d : '';
 }
 
-/* Ticket de caisse : bloc à chasse fixe, assez étroit pour ne pas se couper sur un téléphone. */
-const W = 28;
-const RULE = '-'.repeat(W);
-const cash = (n) => fmt(n).replace(/[\u202f\u00a0]/g, ' ');
-function wrap(text) {
-  const out = [];
-  let cur = '';
-  for (let w of String(text || '').trim().split(/\s+/)) {
-    while (w.length > W) { if (cur) { out.push(cur); cur = ''; } out.push(w.slice(0, W)); w = w.slice(W); }
-    if (cur && (cur + ' ' + w).length > W) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
-  }
-  return cur ? out.concat(cur) : out;
-}
-/* Libellé à gauche, prix à droite ; le prix passe à la ligne si le libellé est trop long. */
-function row(left, right) {
-  const rows = wrap(left), last = rows[rows.length - 1] || '';
-  if (last.length + right.length + 1 <= W) rows[Math.max(0, rows.length - 1)] = last + right.padStart(W - last.length);
-  else rows.push(right.padStart(W));
-  return rows;
-}
-const ticket = (rows) => '<pre>' + h(rows.join('\n')) + '</pre>';
-
 function buildText(o) {
   const tel = intlPhone(o.phone);
   const wilaya = String(o.wilaya || '').replace(/^(\d+)\s*-\s*/, '$1 ');
-  const rows = ['RAYSTORE', ...row(String(o.ref || ''), fmtDate(o.created).replace(/\/\d{4}/, '')), RULE];
-  o.lines.forEach((l) => rows.push(...row(`${l.qty}x ${l.title}`, cash(l.price * l.qty))));
-  rows.push(RULE);
-  if (o.discount) rows.push(...row('Code ' + (o.promo || ''), '-' + cash(o.discount)));
-  rows.push(...row('Livraison', cash(o.shipCost)), RULE, ...row('TOTAL', cash(o.total)));
-  const parts = [ticket(rows), `<b>${h(o.name)}</b>`, tel ? '+' + tel : h(o.phone), h(o.com ? `${o.com}, ${wilaya}` : wilaya)];
-  if (o.addr) parts.push(h(o.addr));
-  parts.push(o.shipMethod === 'home' ? 'Livraison à domicile' : 'Point relais (stopdesk)');
-  if (o.notes) parts.push('', `<b>Note :</b> ${h(o.notes)}`);
+  const address = [o.addr, o.com, wilaya].map((x) => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(', ');
+  const count = o.lines.reduce((n, l) => n + Number(l.qty), 0);
+  const parts = [
+    `<b>Nouvelle commande, ${fmt(o.total)}</b>`,
+    h(`${wilaya.replace(/^\d+ /, '')}, ${o.shipMethod === 'home' ? 'livraison à domicile' : 'point relais (stopdesk)'}`),
+    '', `<b>${h(o.name)}</b>`, tel ? '+' + tel : h(o.phone), `<code>${h(address)}</code>`,
+    '', `<b>${count} article${count > 1 ? 's' : ''}</b>`
+  ];
+  o.lines.forEach((l) => parts.push(h(`${l.qty > 1 ? l.qty + ' × ' : ''}${l.title}, ${fmt(l.price * l.qty)}`)));
+  if (o.discount) parts.push(h(`Code ${o.promo || ''}, -${fmt(o.discount)}`));
+  parts.push(`Livraison, ${fmt(o.shipCost)}`);
+  /* Une balise par ligne : chunkText coupe entre les lignes. */
+  const notes = String(o.notes || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  if (notes.length) parts.push('', '<b>Note du client</b>', ...notes.map((x) => `<i>${h(x)}</i>`));
+  /* Un hashtag Telegram s'arrête au premier tiret. */
+  const tag = String(o.ref || '').replace(/[^A-Za-z0-9]/g, '');
+  if (tag) parts.push('', '#' + tag);
   return parts.join('\n');
 }
 
@@ -77,17 +59,12 @@ function orderButtons(o) {
   return { inline_keyboard: [row, adminBtn('Voir les commandes', '/admin/orders')].filter((r) => r.length) };
 }
 
-/* Découpe entre deux lignes, sans jamais laisser le ticket ouvert dans un morceau. */
+/* Découpe entre deux lignes : chaque ligne ferme ses propres balises. */
 function chunkText(text, max) {
   const out = [];
-  let cur = '', open = false;
+  let cur = '';
   for (const ln of text.split('\n')) {
-    if (cur && (cur + '\n' + ln).length > max) {
-      out.push(cur + (open ? '</pre>' : ''));
-      cur = (open ? '<pre>' : '') + ln;
-    } else cur = cur ? cur + '\n' + ln : ln;
-    if (ln.includes('<pre>')) open = true;
-    if (ln.includes('</pre>')) open = false;
+    if (cur && (cur + '\n' + ln).length > max) { out.push(cur); cur = ln; } else cur = cur ? cur + '\n' + ln : ln;
   }
   if (cur) out.push(cur);
   return out;
@@ -144,8 +121,8 @@ async function notifyStock(a) {
   }
   const n = Math.max(1, Number(a.stock) || 0);
   const txt = a.kind === 'oos'
-    ? ticket(['RAYSTORE', 'Rupture de stock', RULE, ...wrap(a.name), RULE, ...row('En stock', '0')])
-    : ticket(['RAYSTORE', 'De retour en stock', RULE, ...wrap(a.name), RULE, ...row('En stock', String(n))]);
+    ? `<b>Rupture de stock</b>\n${h(a.name)}`
+    : `<b>De retour en stock</b>\n${h(a.name)}\n${n} en stock`;
   const btns = (/^https:\/\//.test(a.url || '') ? [{ text: 'Voir le produit', url: a.url }] : []).concat(adminBtn('Gérer le stock', '/admin/products'));
   try {
     await call('sendMessage', { chat_id: CHAT, text: txt, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: btns.length ? [btns] : [] } });
