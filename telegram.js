@@ -31,27 +31,40 @@ function intlPhone(p) {
   return /^\d{8,9}$/.test(d) ? '213' + d : '';
 }
 
+/* Ticket de caisse : bloc à chasse fixe, assez étroit pour ne pas se couper sur un téléphone. */
+const W = 28;
+const RULE = '-'.repeat(W);
+const cash = (n) => fmt(n).replace(/[\u202f\u00a0]/g, ' ');
+function wrap(text) {
+  const out = [];
+  let cur = '';
+  for (let w of String(text || '').trim().split(/\s+/)) {
+    while (w.length > W) { if (cur) { out.push(cur); cur = ''; } out.push(w.slice(0, W)); w = w.slice(W); }
+    if (cur && (cur + ' ' + w).length > W) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
+  }
+  return cur ? out.concat(cur) : out;
+}
+/* Libellé à gauche, prix à droite ; le prix passe à la ligne si le libellé est trop long. */
+function row(left, right) {
+  const rows = wrap(left), last = rows[rows.length - 1] || '';
+  if (last.length + right.length + 1 <= W) rows[Math.max(0, rows.length - 1)] = last + right.padStart(W - last.length);
+  else rows.push(right.padStart(W));
+  return rows;
+}
+const ticket = (rows) => '<pre>' + h(rows.join('\n')) + '</pre>';
+
 function buildText(o) {
-  const home = o.shipMethod === 'home';
   const tel = intlPhone(o.phone);
   const wilaya = String(o.wilaya || '').replace(/^(\d+)\s*-\s*/, '$1 ');
-  const n = o.lines.reduce((a, l) => a + l.qty, 0);
-  const quote = (rows) => '<blockquote>' + rows.filter(Boolean).join('\n') + '</blockquote>';
-  const parts = [
-    '<b>Nouvelle commande</b>',
-    `<code>${h(o.ref)}</code>  ·  ${fmtDate(o.created)}`,
-    '',
-    `<b>${fmt(o.total)}</b> à encaisser`,
-    '',
-    '<b>Client</b>',
-    quote([h(o.name), tel ? '+' + tel : h(o.phone), h(o.com ? `${o.com}, ${wilaya}` : wilaya), h(o.addr), home ? 'Livraison à domicile' : 'Point relais (stopdesk)']),
-    `<b>${n} article${n > 1 ? 's' : ''}</b>`,
-    quote(o.lines.map((l) => `${l.qty} × ${h(l.title)}\n<b>${fmt(l.price * l.qty)}</b>${l.qty > 1 ? ` (${fmt(l.price)} l’unité)` : ''}`))
-  ];
-  if (o.notes) parts.push('<b>Note du client</b>', quote([h(o.notes)]));
-  parts.push(`Sous-total : ${fmt(o.subTotal)}`);
-  if (o.discount) parts.push(`Code ${h(o.promo)} : −${fmt(o.discount)}`);
-  parts.push(`Livraison : ${fmt(o.shipCost)}`, `<b>Total : ${fmt(o.total)}</b>`);
+  const rows = ['RAYSTORE', ...row(String(o.ref || ''), fmtDate(o.created).replace(/\/\d{4}/, '')), RULE];
+  o.lines.forEach((l) => rows.push(...row(`${l.qty}x ${l.title}`, cash(l.price * l.qty))));
+  rows.push(RULE);
+  if (o.discount) rows.push(...row('Code ' + (o.promo || ''), '-' + cash(o.discount)));
+  rows.push(...row('Livraison', cash(o.shipCost)), RULE, ...row('TOTAL', cash(o.total)));
+  const parts = [ticket(rows), `<b>${h(o.name)}</b>`, tel ? '+' + tel : h(o.phone), h(o.com ? `${o.com}, ${wilaya}` : wilaya)];
+  if (o.addr) parts.push(h(o.addr));
+  parts.push(o.shipMethod === 'home' ? 'Livraison à domicile' : 'Point relais (stopdesk)');
+  if (o.notes) parts.push('', `<b>Note :</b> ${h(o.notes)}`);
   return parts.join('\n');
 }
 
@@ -64,17 +77,17 @@ function orderButtons(o) {
   return { inline_keyboard: [row, adminBtn('Voir les commandes', '/admin/orders')].filter((r) => r.length) };
 }
 
-/* Découpe entre deux lignes, sans jamais laisser une citation ouverte dans un morceau. */
+/* Découpe entre deux lignes, sans jamais laisser le ticket ouvert dans un morceau. */
 function chunkText(text, max) {
   const out = [];
   let cur = '', open = false;
   for (const ln of text.split('\n')) {
     if (cur && (cur + '\n' + ln).length > max) {
-      out.push(cur + (open ? '</blockquote>' : ''));
-      cur = (open ? '<blockquote>' : '') + ln;
+      out.push(cur + (open ? '</pre>' : ''));
+      cur = (open ? '<pre>' : '') + ln;
     } else cur = cur ? cur + '\n' + ln : ln;
-    if (ln.includes('<blockquote>')) open = true;
-    if (ln.includes('</blockquote>')) open = false;
+    if (ln.includes('<pre>')) open = true;
+    if (ln.includes('</pre>')) open = false;
   }
   if (cur) out.push(cur);
   return out;
@@ -131,11 +144,11 @@ async function notifyStock(a) {
   }
   const n = Math.max(1, Number(a.stock) || 0);
   const txt = a.kind === 'oos'
-    ? `<b>Rupture de stock</b>\n<blockquote>${h(a.name)}</blockquote>\nCe produit n’est plus disponible sur le site.`
-    : `<b>De retour en stock</b>\n<blockquote>${h(a.name)}</blockquote>\n${n} exemplaire${n > 1 ? 's' : ''} en vente.`;
-  const row = (/^https:\/\//.test(a.url || '') ? [{ text: 'Voir le produit', url: a.url }] : []).concat(adminBtn('Gérer le stock', '/admin/products'));
+    ? ticket(['RAYSTORE', 'Rupture de stock', RULE, ...wrap(a.name), RULE, ...row('En stock', '0')])
+    : ticket(['RAYSTORE', 'De retour en stock', RULE, ...wrap(a.name), RULE, ...row('En stock', String(n))]);
+  const btns = (/^https:\/\//.test(a.url || '') ? [{ text: 'Voir le produit', url: a.url }] : []).concat(adminBtn('Gérer le stock', '/admin/products'));
   try {
-    await call('sendMessage', { chat_id: CHAT, text: txt, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: row.length ? [row] : [] } });
+    await call('sendMessage', { chat_id: CHAT, text: txt, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: btns.length ? [btns] : [] } });
     return true;
   } catch (err) {
     console.error('[telegram] alerte stock (' + a.kind + ', ' + a.name + ') :', err.message);

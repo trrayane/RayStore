@@ -25,8 +25,11 @@ test('un article : un seul message avec photo, texte échappé et boutons', asyn
   const m = sent[0];
   assert.equal(m.method, 'sendPhoto');
   assert.match(m.photo, /f_jpg/);
+  const rows = m.caption.match(/<pre>([\s\S]*)<\/pre>/)[1].replace(/&[a-z]+;/g, '_').split('\n');
+  assert.ok(rows.every((r) => r.length <= 28), rows.join('\n'));
+  assert.match(m.caption, /TOTAL {15,}3 000 DA/);
   assert.match(m.caption, /One Piece &lt;T1&gt;/);
-  assert.match(m.caption, /Yacine &amp; co\n\+213550123456\nEl Harrach, 16 Alger/);
+  assert.match(m.caption, /Yacine &amp; co<\/b>\n\+213550123456\nEl Harrach, 16 Alger/);
   assert.match(m.reply_markup.inline_keyboard[0][0].url, /^https:\/\/wa\.me\/213550123456\?text=/);
   assert.equal(m.reply_markup.inline_keyboard[1][0].url, 'https://exemple.test/admin/orders');
 });
@@ -52,7 +55,7 @@ test('très longue commande : morceaux valides, boutons sur le dernier', async (
   assert.ok(sent.length > 1);
   sent.forEach((s, i) => {
     assert.ok(s.text.length <= 4096);
-    assert.equal(s.text.split('<blockquote>').length, s.text.split('</blockquote>').length);
+    assert.equal(s.text.split('<pre>').length, s.text.split('</pre>').length);
     assert.equal(!!s.reply_markup, i === sent.length - 1);
   });
 });
