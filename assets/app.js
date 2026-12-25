@@ -1411,6 +1411,11 @@ function admDash(){
    +'<div class="ap"><h2>Dernières commandes</h2>'+(orders.length?ordTable(orders.slice(0,5),false):'<p class="a-empty">Aucune commande pour le moment. Les commandes passées depuis la boutique apparaissent ici.</p>')+'</div>';
 }
 
+/* Menu d'actions en sélecteur : chaque option porte le data-a que le bouton aurait eu. */
+const actSel=(name,opts)=>'<select class="sel sm a-sel" data-a-act aria-label="'+esc(name)+'"><option value="" hidden selected>Actions</option>'
+  +opts.filter(Boolean).map((o,i)=>'<option value="'+i+'"'+Object.keys(o).filter(k=>k!=='t'&&k!=='off').map(k=>' data-'+k+'="'+esc(o[k])+'"').join('')+(o.off?' disabled':'')+'>'+esc(o.t)+'</option>').join('')+'</select>';
+const filSel=(id,name,l,cur)=>'<select class="sel sm" id="'+id+'" aria-label="'+name+'">'+l.map(x=>'<option value="'+x[0]+'"'+(cur===x[0]?' selected':'')+'>'+x[1]+' ('+x[2]+')</option>').join('')+'</select>';
+
 /* ---- Commandes ---- */
 /* Lien WhatsApp vers le client. Nouvelle commande : message de confirmation prêt à envoyer. */
 function waLink(o){
@@ -1428,8 +1433,8 @@ function ordTable(list,full){
   return '<div class="tw mc oc"><table class="t"><thead><tr><th>Réf.</th><th>Date</th><th>Client</th><th>Wilaya</th><th>Total</th><th>Statut</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'
    +list.map(o=>'<tr><td>'+'<b class="mono">'+esc(o.id)+'</b></td><td data-l="Date">'+esc(fdate(o.date))+'</td><td data-l="Client">'+esc(o.name)+'<br><small class="mut">'+esc(o.phone)+'</small></td><td data-l="Wilaya">'+esc(o.wil)+'</td><td class="oc-tot"><b>'+fmtA(o.total)+'</b></td>'
     +'<td data-l="Statut">'+(full?'<select class="sel sm" data-a-status="'+esc(o.id)+'" aria-label="Statut de '+esc(o.id)+'">'+Object.keys(STAT).map(k=>'<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+STAT[k]+'</option>').join('')+'</select>':'<span class="st '+esc(o.status)+'">'+esc(STAT[o.status]||o.status)+'</span>')+'</td>'
-    +'<td><div class="acts">'+(full&&canParcel(o)?'<label class="btn soft sm ib o-pick" title="Sélectionner pour créer le colis"><input type="checkbox" data-a-osel="'+esc(o.id)+'"'+(AD.osel[o.id]?' checked':'')+' aria-label="Sélectionner '+esc(o.id)+' pour créer son colis"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>':(pk?'<span class="o-pick-sp" aria-hidden="true"></span>':''))+'<button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>'
-    +(full?'<a class="btn soft sm" href="'+esc(waLink(o))+'" target="_blank" rel="noopener" aria-label="'+(o.status==='new'?'Confirmer sur WhatsApp':'WhatsApp')+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 7.7 19.4L3 21z"/></svg></span><span class="t-lbl">WhatsApp</span></a><button class="btn danger sm ib" type="button" data-a="odel" data-id="'+esc(o.id)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button>':'')
+    +'<td><div class="acts">'+(full&&canParcel(o)?'<label class="btn soft sm ib o-pick" title="Sélectionner pour créer le colis"><input type="checkbox" data-a-osel="'+esc(o.id)+'"'+(AD.osel[o.id]?' checked':'')+' aria-label="Sélectionner '+esc(o.id)+' pour créer son colis"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>':(pk?'<span class="o-pick-sp" aria-hidden="true"></span>':''))+(full?actSel('Actions de '+o.id,[{t:'Détails',a:'odet',id:o.id},{t:'WhatsApp',a:'go',href:waLink(o)},{t:'Supprimer',a:'odel',id:o.id,danger:1}])
+      :'<button class="btn soft sm" type="button" data-a="odet" data-id="'+esc(o.id)+'">Détails</button>')
     +'</div></td></tr>').join('')+'</tbody></table></div>';
 }
 function admOrders(){
@@ -1441,9 +1446,9 @@ function admOrders(){
    +'<button class="btn soft sm" type="button" data-a="o-selall">'+(nSel===elig.length?'Tout décocher':'Tout cocher')+'</button>'
    +(cs.length>1?'<select class="sel sm" id="o-bc" aria-label="Transporteur">'+cs.map(c=>'<option value="'+c+'">'+CARRN[c]+'</option>').join('')+'</select>':'')
    +(nSel?'<button class="btn sm" type="button" data-a="o-bulk">'+(nSel>1?'Créer les '+nSel+' colis':'Créer le colis')+'</button>':'')+'</div></div>':'';
-  const tabs=[['all','Toutes']].concat(Object.keys(STAT).map(k=>[k,STAT[k]]));
+  const tabs=[['all','Toutes',orders.length]].concat(Object.keys(STAT).map(k=>[k,STAT[k],orders.filter(o=>o.status===k).length]));
   return '<div class="a-top"><div><h1 class="a-h">Commandes</h1><p class="a-sub">Suis et mets à jour l\u2019état de chaque commande.</p></div></div>'
-   +'<div class="a-row"><div class="tabs" role="group" aria-label="Filtrer par statut">'+tabs.map(x=>'<button class="chip" type="button" data-a="ost" data-v="'+x[0]+'" aria-pressed="'+(AD.ost===x[0])+'">'+x[1]+' <span class="mono">'+(x[0]==='all'?orders.length:orders.filter(o=>o.status===x[0]).length)+'</span></button>').join('')+'</div><div class="a-acts"><button class="btn soft sm" type="button" data-a="o-sync">Actualiser les suivis</button><button class="btn soft sm" type="button" data-a="ocsv"'+(orders.length?'':' disabled')+'>Exporter en CSV</button></div></div>'
+   +'<div class="a-row a-fil">'+filSel('ost','Filtrer par statut',tabs,AD.ost)+actSel('Actions sur les commandes',[{t:'Actualiser les suivis',a:'o-sync'},{t:'Exporter en CSV',a:'ocsv',off:!orders.length}])+'</div>'
    +bulk+(list.length?ordTable(list,true):'<div class="empty"><h2>Aucune commande</h2><p>Les commandes envoyées depuis la boutique apparaissent ici.</p></div>');
 }
 function admClients(){
@@ -1458,11 +1463,11 @@ function admClients(){
   const tr=rows.map(r=>{ const bl=isBl(r.phone);
     return '<tr><td><b>'+esc(r.name)+'</b><br><small class="mut">'+esc(r.phone)+'</small></td><td data-l="Commandes">'+r.n+'</td><td data-l="Livrées">'+r.ok+'</td><td data-l="Annulées / retournées">'+(r.bad?'<b style="color:#c0392b">'+r.bad+'</b>':'0')+'</td><td data-l="Dépensé">'+fmtA(r.spent)+'</td>'
      +'<td data-l="Statut">'+(bl?'<span class="st cancelled">Bloqué</span>':risky(r)?'<span class="st returned">À risque</span>':'<span class="st delivered">Fiable</span>')+'</td>'
-     +'<td><div class="acts"><a class="btn soft sm" href="https://wa.me/'+intl(r.phone)+'" target="_blank" rel="noopener">WhatsApp</a>'+(can?'<button class="btn '+(bl?'soft':'danger')+' sm" type="button" data-a="'+(bl?'bl-del':'bl-add')+'" data-p="'+esc(r.phone)+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div></td></tr>'; }).join('');
+     +'<td><div class="acts">'+actSel('Actions pour '+r.name,[{t:'WhatsApp',a:'go',href:'https://wa.me/'+intl(r.phone)},can&&(bl?{t:'Débloquer',a:'bl-del',p:r.phone}:{t:'Bloquer',a:'bl-add',p:r.phone,danger:1})])+'</div></td></tr>'; }).join('');
   const blList=can&&PRIV.blacklist.length?'<div class="hc-list">'+PRIV.blacklist.map(b=>'<div class="hc-row"><div class="hc-tx"><b class="mono">'+esc(b.phone)+'</b><small>'+esc(b.reason||'Sans motif')+(b.at?' \u00b7 '+esc(fdate(b.at)):'')+'</small></div><button class="btn soft sm" type="button" data-a="bl-del" data-p="'+esc(b.phone)+'">Débloquer</button></div>').join('')+'</div>'
     :'<p class="a-empty">'+(PRIV===null?'Chargement…':PRIV.err?'Liste noire indisponible (serveur injoignable).':'Aucun numéro bloqué.')+'</p>';
   return '<div class="a-top"><div><h1 class="a-h">Clients</h1><p class="a-sub">Historique par numéro de téléphone. Un client est « à risque » après 2 commandes annulées ou retournées.</p></div></div>'
-   +'<div class="a-row"><div class="tabs" role="group" aria-label="Filtrer les clients">'+tabs.map(x=>'<button class="chip" type="button" data-a="cf" data-v="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+' <span class="mono">'+x[2]+'</span></button>').join('')+'</div></div>'
+   +'<div class="a-row a-fil">'+filSel('cf','Filtrer les clients',tabs,f)+'</div>'
    +(rows.length?'<div class="tw mc cc"><table class="t"><thead><tr><th>Client</th><th>Commandes</th><th>Livrées</th><th>Annulées / retournées</th><th>Dépensé</th><th>Statut</th><th><span class="sr">Actions</span></th></tr></thead><tbody>'+tr+'</tbody></table></div>':'<div class="empty"><h2>Aucun client ici</h2><p>Les clients apparaissent dès leur première commande.</p></div>')
    +'<div class="ap" style="margin-top:22px"><h2>Liste noire</h2><p class="a-sub" style="margin:0 0 14px">Les commandes passées avec ces numéros sont refusées sur le site.</p>'+blList
    +(can?'<form id="blf" class="bl-add" novalidate><input name="phone" inputmode="tel" placeholder="Numéro (ex : 0550123456)" aria-label="Numéro à bloquer" maxlength="20"><input name="reason" placeholder="Motif (facultatif)" aria-label="Motif" maxlength="200"><button class="btn sm" type="submit">Bloquer</button></form><p class="err" id="blf-e" role="alert" hidden></p>':'')+'</div>';
@@ -1673,7 +1678,7 @@ function prodRows(){
     +'<td data-l="Prix">'+(s.old?'<s>'+fmtA(s.old)+'</s><br>':'')+'<b>'+fmtA(s.price)+'</b></td><td data-l="Volumes">'+(isGood(s.type)?'—':s.vols.length+' <small class="mut">('+esc(volsTxt(s.vols))+')</small>')+'</td>'
     +'<td data-l="Stock">'+(s.stock>0?'<b>'+s.stock+'</b>':'<span class="st" style="color:#c0392b">Épuisé</span>')+'</td>'
     +'<td class="pf"><button class="rb s fv" type="button" data-a="feat" data-k="'+esc(s.k)+'" aria-pressed="'+(!!s.feat)+'" aria-label="Mettre en avant : '+esc(s.name)+'">'+ICA.star+'</button></td>'
-    +'<td class="pa"><div class="acts"><a class="btn soft sm" href="#/admin/edit/'+esc(s.k)+'">Modifier</a><button class="btn soft sm ib" type="button" data-a="dup" data-k="'+esc(s.k)+'" aria-label="Dupliquer" title="Dupliquer"><span class="ic">'+ICA.copy+'</span></button><button class="btn danger sm ib" type="button" data-a="del" data-k="'+esc(s.k)+'" aria-label="Supprimer" title="Supprimer"><span class="ic">'+ICA.trash+'</span></button></div></td></tr>').join('');
+    +'<td class="pa"><div class="acts">'+actSel('Actions sur '+s.name,[{t:'Modifier',a:'go',href:'#/admin/edit/'+s.k},{t:'Dupliquer',a:'dup',k:s.k},{t:'Supprimer',a:'del',k:s.k,danger:1}])+'</div></td></tr>').join('');
 }
 function admProducts(){
   return '<div class="a-top"><div><h1 class="a-h">Produits</h1><p class="a-sub">Séries et volumes affichés dans la boutique.</p></div><div class="a-acts"><a class="btn sm" href="#/admin/new">'+ICA.plus+'Ajouter un produit</a></div></div>'
@@ -1833,7 +1838,7 @@ function homeSecRows(){
 /* ---- Prochaines sorties (ancienne section, plus affichée) ---- */
 function admSoon(){
   return '<div class="a-top"><div><h1 class="a-h">Prochaines sorties</h1><p class="a-sub">Affichées dans la section « Bientôt » de l\u2019accueil.</p></div><button class="btn sm" type="button" data-a="soon-new">'+ICA.plus+'Ajouter</button></div>'
-   +(SOON.length?'<div class="soon-grid">'+SOON.map((s,i)=>'<article class="ap soon-c"><div class="soon-cv">'+cover({title:s.name,vol:null,style:s.style,a:s.a,b:s.b,img:s.img})+'</div><h3>'+esc(s.name)+'</h3><div class="acts"><button class="btn soft sm" type="button" data-a="soon-edit" data-i="'+i+'">Modifier</button><button class="btn danger sm" type="button" data-a="soon-del" data-i="'+i+'">Supprimer</button></div></article>').join('')+'</div>':'<div class="empty"><h2>Aucune sortie annoncée</h2><button class="btn" type="button" data-a="soon-new">Ajouter une sortie</button></div>');
+   +(SOON.length?'<div class="soon-grid">'+SOON.map((s,i)=>'<article class="ap soon-c"><div class="soon-cv">'+cover({title:s.name,vol:null,style:s.style,a:s.a,b:s.b,img:s.img})+'</div><h3>'+esc(s.name)+'</h3><div class="acts">'+actSel('Actions sur '+s.name,[{t:'Modifier',a:'soon-edit',i},{t:'Supprimer',a:'soon-del',i,danger:1}])+'</div></article>').join('')+'</div>':'<div class="empty"><h2>Aucune sortie annoncée</h2><button class="btn" type="button" data-a="soon-new">Ajouter une sortie</button></div>');
 }
 function soonForm(i){
   const s=i>=0?SOON[i]:{name:'',style:'manga',a:'#5a2fb5',b:'#26a6d9',img:''};
@@ -2044,7 +2049,6 @@ document.addEventListener('click',e=>{
   if(a==='clear-img'){ setImg(b.dataset.fld,''); return; }
   if(a==='wsel'){ AD.wsel=+b.dataset.w; repPaint(); return; }
   if(a==='cost-o'){ const c=b.closest('.cost-c'), i=c.querySelector('.cost-in'); i.hidden=!i.hidden; b.setAttribute('aria-expanded',!i.hidden); return; }
-  if(a==='cf'){ AD.cf=b.dataset.v; render(); return; }
   if(a==='bl-add'){ const p=b.dataset.p; amConfirm('Bloquer ce numéro ?','Les prochaines commandes passées avec le '+p+' seront refusées sur le site.','Bloquer',()=>privSet('blacklist',PRIV.blacklist.concat([{phone:p,reason:'Bloqué depuis l\u2019admin',at:new Date().toISOString()}]),'Numéro bloqué')); return; }
   if(a==='bl-del'){ const k2=pkey(b.dataset.p); privSet('blacklist',PRIV.blacklist.filter(x=>pkey(x.phone)!==k2),'Numéro débloqué'); return; }
   if(a==='cp-new'){ cpForm(-1); return; }
@@ -2085,7 +2089,12 @@ document.addEventListener('click',e=>{
     amConfirm('Supprimer cette sortie ?','\u00ab '+s.name+' \u00bb sera retirée de la section « Bientôt ».','Supprimer',()=>{ SOON.splice(i,1); persist(); render(); toast('Sortie supprimée'); pushSoon().catch(syncFail); });
     return;
   }
-  if(a==='ost'){ AD.ost=b.dataset.v; render(); return; }
+  if(a==='go'){
+    const u=b.dataset.href;
+    if(u[0]==='#'){ location.hash=u; return; }
+    const w=window.open(u,'_blank'); if(w) w.opener=null; else location.href=u; // fenêtre bloquée : même onglet
+    return;
+  }
   if(a==='odet'){ const o=orders.find(x=>x.id===b.dataset.id); if(o) ordModal(o); return; }
   if(a==='px-create'||a==='px-go'){
     const id=b.dataset.id, c=b.dataset.c;
@@ -2127,10 +2136,10 @@ document.addEventListener('click',e=>{
     return;
   }
   if(a==='o-sync'){
-    b.disabled=true; b.textContent='Vérification…';
+    b.disabled=true; toast('Vérification des colis…');
     apiReq('/api/orders/sync-tracking',{method:'POST',auth:true,timeout:120000})
       .then(async d=>{ await syncOrders(); render(); const n=(d&&d.changed&&d.changed.length)||0; toast((d&&d.checked||0)+' colis vérifié'+((d&&d.checked)>1?'s':'')+' · '+n+' commande'+(n>1?'s':'')+' mise'+(n>1?'s':'')+' à jour'); })
-      .catch(e=>{ b.disabled=false; b.textContent='Actualiser les suivis'; toast((e.body&&e.body.error)||'Suivi indisponible'); });
+      .catch(e=>{ b.disabled=false; toast((e.body&&e.body.error)||'Suivi indisponible'); });
     return;
   }
   if(a==='px-refresh'){
@@ -2183,6 +2192,8 @@ document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id&&(el.id.indexOf('hero-')===0||el.id.indexOf('col-')===0)){ const it=el.value?byId(el.value):null; const row=el.closest('.imgrow'); const box=row&&row.querySelector('.imgprev'); if(box) box.innerHTML=it?itemCover(it):'<span>Aucune</span>'; return; }
   if(el.dataset.aStatus){ const o=orders.find(x=>x.id===el.dataset.aStatus); if(o){ o.status=el.value; saveOrders(); render(); toast('Statut mis à jour'); if(o._srvId){ apiReq('/api/orders/'+encodeURIComponent(o._srvId)+'/status',{method:'PATCH',auth:true,body:{status:o.status,notes:o.notes||''}}).catch(()=>toast('Statut non synchronisé avec le serveur')); } } return; }
+  if(el.dataset.aAct!==undefined){ const o=el.selectedOptions[0]; el.value=''; if(o) o.click(); return; }
+  if(el.id==='ost'||el.id==='cf'){ AD[el.id]=el.value; render(); return; }
   if(el.dataset.aOsel!==undefined){ AD.osel[el.dataset.aOsel]=el.checked; render(); return; }
   if(el.id==='wm'||el.id==='wz'){ AD[el.id]=el.value; repPaint(); return; }
   if(el.id==='rm'){ AD.rm=el.value; repLoad(); return; }
@@ -2710,8 +2721,9 @@ window.addEventListener('online',()=>{ refreshAll(); });
     const items=[], imgs=[]; let i=0, lastG=null;
     Array.from(sel.children).forEach(ch=>{
       const add=o=>{
+        if(o.hidden) return;
         const idx=items.length; const img=csImg(sel,o); items.push(o); imgs.push(img);
-        html+='<li class="cs-opt'+(img?' img':'')+(o.value===''&&sel.options.length>1?' ph':'')+'" role="option" id="'+btn.id+'-o'+idx+'" data-i="'+idx+'" aria-selected="'+o.selected+'"'+(o.disabled?' aria-disabled="true"':'')+'><span></span>'+CHK+'</li>';
+        html+='<li class="cs-opt'+(img?' img':'')+(o.dataset.danger?' danger':'')+(o.value===''&&sel.options.length>1?' ph':'')+'" role="option" id="'+btn.id+'-o'+idx+'" data-i="'+idx+'" aria-selected="'+o.selected+'"'+(o.disabled?' aria-disabled="true"':'')+'><span></span>'+CHK+'</li>';
       };
       if(ch.tagName==='OPTGROUP'){ html+='<li class="cs-grp" role="presentation">'+ch.label.replace(/[<&]/g,'')+'</li>'; Array.from(ch.children).forEach(add); }
       else if(ch.tagName==='OPTION') add(ch);
@@ -2790,9 +2802,8 @@ window.addEventListener('online',()=>{ refreshAll(); });
   function pick(i){
     if(!cur) return; const o=cur.items[i]; if(!o||o.disabled) return;
     const {sel,btn}=cur.api, changed=sel.value!==o.value;
-    close(); sel.value=o.value;
+    close(); sel.value=o.value; btn.focus({preventScroll:true}); // avant l'action : une fenêtre ouverte garde le focus
     if(changed){ sel.dispatchEvent(new Event('input',{bubbles:true})); sel.dispatchEvent(new Event('change',{bubbles:true})); }
-    btn.focus({preventScroll:true});
   }
 
   function close(quick){

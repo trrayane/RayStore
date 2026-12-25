@@ -2081,3 +2081,21 @@ html[dir="rtl"] .pd-back svg{transform:none}
   .sidebar .item[aria-current="page"] .ic{color:#fff}
   .sidebar .item .lbl-s{line-height:14px}
 }
+
+/* ===== Admin : à plat, sans ombres, actions et filtres en sélecteurs ===== */
+.adm-shell,.am-box{--e1:none;--e2:none;--e3:none}
+.adm-shell .btn:hover,.am-box .btn:hover{transform:none;box-shadow:none}
+.cs-opt.danger{color:var(--err)}
+.a-fil{justify-content:flex-start;gap:10px}
+.a-fil .cs{width:220px}
+.acts .cs.a-sel{width:132px;flex:none}
+@media (max-width:639px){
+  .adm-shell .sidebar nav,.adm-shell .sidebar .item[aria-current="page"]::before{box-shadow:none}
+  .a-fil{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .a-fil .cs{width:100%}
+  .a-fil .cs:only-of-type{grid-column:1/-1}
+  .acts .cs.a-sel{width:auto;flex:1 1 0;min-width:0}
+  .oc .t tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.cards .pa .acts{display:flex}
+.npanel,body:has(.adm-shell) .cs-panel{box-shadow:none}
